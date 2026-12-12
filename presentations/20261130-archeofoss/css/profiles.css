@@ -1,0 +1,158 @@
+/* Célian Ringwald's slides inside the X-DigCheck deck
+ *   .x-odp    CHS-ODP graph + RupeMagna RTI / CeramiX overlays   (3DArcheo #/6)
+ *   .x-hubs   many profiles, one pattern                         (3DArcheo #/9)
+ *   .x-sch    Ca' Nova workbook → graphlets → modelets            (3DArcheo #/crowdsource)
+ *   .x-strata the ICCD US profile as a schema                    (Stratashape #/45)
+ * Rules ported from 3DArcheo-usecase-slides/index.html and Stratashape/slides/css/stratashape.css
+ * (dark variant); em sizes of the 30px 3DArcheo base converted to px. */
+
+.reveal .x-odp, .reveal .x-hubs, .reveal .x-sch, .reveal .x-strata {
+  --tile: #1f2022; --text: var(--snow); --muted: #a3a3a3;
+  --str: #6aab73; --kw: #cf8e6d; --num: #2aacb8; --red: #ef6b5b;
+  --l-survey: #ef6b5b; --l-obs: #8fc15a; --l-tech: #f0a24a; --l-interp: var(--sun);
+}
+.reveal .x-odp .m, .reveal .x-hubs .m, .reveal .x-sch .m { color: var(--muted); }
+.reveal .x-odp a, .reveal .x-hubs a, .reveal .x-sch a { color: var(--sun); text-decoration: none; }
+.reveal .x-odp code, .reveal .x-sch code { font-family: var(--mono); font-size: .92em; color: var(--text); }
+
+/* ───────── CHS-ODP graph ───────── */
+.reveal .x-odp .frame { top: 124px; flex-direction: column; gap: 8px; }
+.reveal .x-odp .odp-bar { display: flex; justify-content: space-between; gap: 16px; }
+.reveal .x-odp .odp-bar .grp { display: flex; align-items: center; gap: 8px; }
+.reveal .x-odp .odp-bar .kicker { margin: 0 4px 0 0; color: var(--muted); }
+.reveal .x-odp .odp-bar .btn { --c: var(--sun); border-color: var(--c); color: var(--c); padding: 6px 12px; font-size: 13px; }
+.reveal .x-odp .odp-bar .btn:hover, .reveal .x-odp .odp-bar .btn:focus-visible, .reveal .x-odp .odp-bar .btn.on { background: var(--c); color: var(--ink); }
+.reveal .x-odp .odp-info { font-size: 14px; line-height: 1.42; padding: 7px 14px; min-height: 62px; }
+.reveal .x-odp .odp-info b { color: var(--c, var(--sun)); font-weight: 700; }
+.reveal .x-odp .odp-graph { flex: 1; min-height: 0; display: flex; }
+.odpg { width: 100%; height: 100%; font-family: var(--font); overflow: visible; }
+.odpg .nd { cursor: pointer; outline: none; transition: opacity .25s; }
+.odpg .nd rect { fill: color-mix(in srgb, var(--c) 16%, #1f2022); stroke: var(--c); stroke-width: 1.6; transition: fill .25s, stroke-width .25s; }
+.odpg .nd.imp rect { stroke-dasharray: 5 4; }
+.odpg .nd text { fill: var(--text); font-size: 12.5px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.odpg .nd:hover rect, .odpg .nd:focus-visible rect { stroke-width: 3; }
+.odpg .nd.sel rect { fill: color-mix(in srgb, var(--c) 45%, #1f2022); stroke-width: 3; }
+.odpg .ed { fill: none; stroke: #6b6b6b; stroke-width: 1.3; marker-end: url(#odp-arr); transition: opacity .25s, stroke .25s; }
+.odpg .ed.sub { stroke-dasharray: 5 4; marker-end: url(#odp-sub); }
+.odpg .el { fill: var(--sun); font-size: 11.5px; text-anchor: middle; paint-order: stroke; stroke: var(--ink); stroke-width: 4px; stroke-linejoin: round; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.odpg.focus .nd:not(.hi) { opacity: .22; }
+.odpg.focus .ed:not(.hi) { opacity: .12; }
+.odpg .ed.hi { stroke: var(--sun); stroke-width: 2; }
+.odpg .el.hi { opacity: 1; }
+.odpg .chip { opacity: 0; transition: opacity .35s; pointer-events: none; }
+.odpg .chip rect { fill: var(--ink); stroke: var(--pc); stroke-width: 1.6; }
+.odpg .chip text { fill: var(--pc); font-size: 12px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.odpg .chip line { stroke: var(--pc); stroke-width: 1.4; }
+.odpg[data-profile="rti"] .chip.rti, .odpg[data-profile="cer"] .chip.cer { opacity: 1; }
+
+/* ───────── many profiles, one pattern ───────── */
+.reveal .x-hubs .frame { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; }
+.reveal .x-hubs [data-hub-svg] { min-height: 0; display: flex; }
+.reveal .x-hubs svg.hubg { width: 100%; height: 100%; font-family: var(--font); overflow: visible; }
+.hubg .spoke { stroke: rgba(255,255,255,.18); stroke-width: 1.5; }
+.hubg .spoke.done { stroke: var(--sun); stroke-width: 2.5; }
+.hubg .spoke.wip { stroke: var(--sun); stroke-dasharray: 6 5; stroke-width: 2; }
+.hubg .n { cursor: pointer; outline: none; }
+.hubg .n circle { fill: var(--ink); stroke: var(--c); stroke-width: 2.5; transition: fill .25s; }
+.hubg .n.idea circle { stroke-dasharray: 4 4; }
+.hubg .n text { fill: var(--text); font-size: 12px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.hubg .n text.s { fill: var(--muted); font-size: 10.5px; font-weight: 400; }
+.hubg .n:hover circle, .hubg .n:focus-visible circle, .hubg .n.on circle { fill: color-mix(in srgb, var(--c) 30%, var(--ink)); }
+.hubg .core circle { fill: #3a3720; stroke: var(--sun); stroke-width: 3; }
+.hubg .core text { fill: var(--sun); font-size: 14px; font-weight: 700; text-anchor: middle; }
+.reveal .x-hubs .hub-panel { align-self: center; font-size: 17px; line-height: 1.5; display: flex; flex-direction: column; gap: 12px; }
+.reveal .x-hubs .hub-panel h3 { margin: 0; font-size: 24px; line-height: 1.2; color: var(--c, var(--sun)); }
+.reveal .x-hubs .hub-panel p { margin: 0; }
+.reveal .x-hubs .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-top: 6px; }
+.reveal .x-hubs .legend i { display: inline-block; width: 22px; height: 0; border-top: 2.5px solid var(--sun); vertical-align: middle; margin-right: 6px; }
+.reveal .x-hubs .legend i.wip { border-top-style: dashed; }
+.reveal .x-hubs .legend i.idea { border-top: 1.5px solid rgba(255,255,255,.3); }
+
+/* ───────── Ca' Nova workbook: draft schema → graphlets → modelets ───────── */
+.reveal .x-sch .frame { display: grid; grid-template-columns: 1fr 340px; gap: 22px; }
+.reveal .x-sch .sch-main { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.reveal .x-sch .sch-bar { display: flex; gap: 10px; }
+.reveal .x-sch .sch-bar .btn { border-color: var(--sun); color: var(--sun); padding: 6px 12px; font-size: 13px; }
+.reveal .x-sch .sch-bar .btn:hover, .reveal .x-sch .sch-bar .btn:focus-visible, .reveal .x-sch .sch-bar .btn.on { background: var(--sun); color: var(--ink); }
+.reveal .x-sch .sch-svg { flex: 1; min-height: 0; display: flex; }
+.schg { width: 100%; height: 100%; font-family: var(--font); overflow: visible; }
+.schg .hull { opacity: 0; cursor: pointer; outline: none; transition: opacity .5s; }
+.schg[data-stage="0"] .hull { pointer-events: none; }
+.schg:not([data-stage="0"]) .hull { opacity: 1; }
+.schg .hull rect { fill: color-mix(in srgb, var(--c) 7%, transparent); stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 6 5; transition: fill .25s; }
+.schg .hull:hover rect, .schg .hull:focus-visible rect, .schg .hull.on rect { fill: color-mix(in srgb, var(--c) 16%, transparent); }
+.schg .hull text { fill: var(--c); font-size: 12.5px; font-weight: 700; pointer-events: none; }
+.schg .e { fill: none; stroke: rgba(255,255,255,.3); stroke-width: 1.1; marker-end: url(#odp-arr); transition: stroke .4s, opacity .3s; }
+.schg:not([data-stage="0"]) .e.in { stroke: var(--c); opacity: .85; }
+.schg:not([data-stage="0"]) .e.x { stroke-dasharray: 3 4; opacity: .5; }
+.schg .n { cursor: pointer; outline: none; transition: opacity .3s; }
+.schg .n rect { fill: var(--tile); stroke: rgba(255,255,255,.32); stroke-width: 1.4; transition: stroke .4s, fill .25s; }
+.schg:not([data-stage="0"]) .n rect { stroke: var(--c); }
+.schg .n:hover rect, .schg .n:focus-visible rect { fill: #33343a; }
+.schg .n text { fill: var(--text); font-size: 11.5px; font-weight: 700; pointer-events: none; }
+.schg .n text.d { fill: var(--muted); font-family: var(--mono); font-size: 9.5px; font-weight: 400; }
+.schg .n text.c { fill: var(--sun); font-size: 9.5px; font-weight: 400; display: none; }
+.schg[data-stage="2"] .n text.c { display: inline; }
+.schg[data-stage="2"] .n text.d { display: none; }
+.schg.focus .n:not(.sel):not(.nb) { opacity: .3; }
+.schg.focus .hull:not(.on) { opacity: .35; }
+.schg.focus .e:not(.on) { opacity: .07; }
+.schg.focus .e.on { stroke: var(--sun); stroke-width: 1.8; stroke-dasharray: none; opacity: 1; }
+.schg .n.sel rect { stroke: var(--sun); stroke-width: 2.6; }
+.reveal .x-sch .sch-panel { font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.reveal .x-sch .sch-panel .kicker { margin: 0; color: var(--lilac); }
+.reveal .x-sch .sch-panel h3 { margin: 0; font-size: 22px; line-height: 1.2; color: var(--sun); }
+.reveal .x-sch .step-f { position: absolute; width: 0; height: 0; overflow: hidden; }
+.reveal .x-sch .sch-panel p { margin: 0; }
+.reveal .x-sch .sch-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.reveal .x-sch .sch-stats div { background: var(--tile); border-radius: 10px; padding: 8px 12px; color: var(--muted); }
+.reveal .x-sch .sch-stats b { display: block; font-size: 28px; font-weight: 400; color: var(--sun); line-height: 1.15; }
+.reveal .x-sch .sch-gl { display: grid; gap: 6px; }
+.reveal .x-sch .sch-gl button { all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 8px; padding: 5px 12px; border-radius: 8px; background: var(--tile); box-shadow: inset 3px 0 0 var(--c); transition: box-shadow .2s; }
+.reveal .x-sch .sch-gl button:hover, .reveal .x-sch .sch-gl button:focus-visible, .reveal .x-sch .sch-gl button.on { box-shadow: inset 3px 0 0 var(--c), 0 0 0 1px var(--c); }
+.reveal .x-sch .sch-gl b { color: var(--c); font-weight: 700; }
+.reveal .x-sch .sch-gl span { margin-left: auto; color: var(--muted); font-family: var(--mono); font-size: 12.5px; }
+.reveal .x-sch .sch-samod { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.reveal .x-sch .sch-samod li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
+.reveal .x-sch .sch-samod li > b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--lilac); color: var(--lilac); font-family: var(--mono); font-size: 12.5px; font-weight: 400; }
+.reveal .x-sch .sch-samod strong { color: var(--sun); font-weight: 700; }
+.reveal .x-sch .sch-xd { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; padding: 8px 12px; border-radius: 10px; background: #2f2e22; box-shadow: inset 0 0 0 1px var(--sun); }
+.reveal .x-sch .sch-xd img { width: 40px; margin: 0; }
+.reveal .x-sch .sch-xd b { color: var(--sun); font-weight: 700; }
+.reveal .x-sch .sch-detail { margin-top: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 3px; box-shadow: inset 3px 0 0 var(--c, var(--muted)), 0 0 0 1px rgba(255,255,255,.06); }
+.reveal .x-sch .sch-detail b { color: var(--c, var(--sun)); font-weight: 700; }
+
+/* ───────── Stratashape: the ICCD US profile as a schema (dark variant) ───────── */
+.reveal .x-strata { --fg: var(--snow); --fg2: #a4b0aa; --surface: #1e2726; --hair: #3c4845; --t3: #5d5443; --st: #cfd6d0; --sacc: #8cc4ba; --sacc-soft: #1f3532; }
+.reveal .x-strata .frame { flex-direction: column; gap: 10px; }
+.reveal .x-strata .schema-wrap { position: relative; flex: 1; min-height: 0; display: flex; }
+/* the schema's top-left corner is empty: the caption sits there */
+.reveal .x-strata .schema-cap { position: absolute; left: 0; top: 0; width: 250px; margin: 0; font: 600 12px/17px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--fg2); }
+.reveal .x-strata .schema-cap b { display: block; color: var(--fg); letter-spacing: .06em; }
+.reveal .x-strata svg.schema { width: 100%; height: 100%; overflow: visible; }
+.x-strata .schema .sb rect { fill: var(--surface); stroke: var(--hair); stroke-width: 1.3; }
+.x-strata .schema .sb.hl rect { fill: var(--t3); stroke: var(--st); stroke-width: 2; }
+.x-strata .schema .sb.obs rect { fill: #26323d; }
+.x-strata .schema .sb.gen rect { fill: var(--sacc-soft); stroke: var(--sacc); }
+.x-strata .schema .sb.ghost rect { stroke-dasharray: 5 4; fill: transparent; }
+.x-strata .schema .t1 { font: 700 16px var(--font); fill: var(--fg); }
+.x-strata .schema .t2 { font: 400 13px var(--font); fill: var(--fg2); }
+.x-strata .schema .se path { fill: none; stroke: var(--fg2); stroke-width: 1.4; }
+.x-strata .schema .se text, .x-strata .schema .pl { font: 500 12.5px var(--mono); fill: var(--fg2); paint-order: stroke; stroke: var(--ink); stroke-width: 4px; }
+.x-strata .schema .se.phys path { stroke: var(--st); stroke-width: 2.2; stroke-dasharray: 7 5; }
+.x-strata .schema .se.phys text { fill: var(--fg); }
+.x-strata .schema .se.temp path { stroke: var(--sacc); stroke-width: 2.4; }
+.x-strata .schema .se.temp text { fill: var(--sacc); }
+.x-strata .schema .pl { text-anchor: middle; }
+.reveal .x-strata .strata-note { margin: 0; font-size: 15px; line-height: 1.3; color: var(--fg2); }
+.reveal .x-strata .strata-note em { color: var(--fg); font-style: normal; }
+.reveal .x-strata .strata-note .chip { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: 13px; color: var(--fg); }
+.reveal .x-strata .strata-note .chip.c-st { background: var(--t3); }
+.reveal .x-strata .strata-note .chip.c-tm { background: var(--sacc-soft); color: var(--sacc); }
+.reveal .x-strata .strata-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1.2fr; gap: 12px; }
+.reveal .x-strata .strata-row .card { display: grid; align-content: start; gap: 3px; padding: 9px 14px; }
+.reveal .x-strata .strata-row b { font-size: 15px; color: var(--acc); }
+.reveal .x-strata .strata-row span { font-size: 13.5px; line-height: 1.3; opacity: .85; }
+.reveal .x-strata .strata-row .xd { grid-template-columns: 34px 1fr; column-gap: 12px; align-items: center; background: #2f2e22; box-shadow: inset 0 0 0 1px var(--sun); }
+.reveal .x-strata .strata-row .xd img { grid-row: span 2; width: 34px; margin: 0; }
+.reveal .x-strata .strata-row .xd b { color: var(--sun); }

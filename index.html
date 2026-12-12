@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hüseyin Erdoğan — Archaeologist</title>
+<meta name="description" content="Hüseyin Erdoğan, archaeologist and PhD student at the University of Bologna: Reflectance Transformation Imaging, rock art, knowledge graphs and FAIR data.">
+<meta property="og:title" content="Hüseyin Erdoğan — Archaeologist">
+<meta property="og:description" content="Reflectance Transformation Imaging, rock art, knowledge graphs and FAIR data.">
+<meta property="og:image" content="https://e-huseyin.github.io/assets/images/rupemagna.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Ctext x='16' y='21.5' font-family='Arial' font-weight='700' font-size='14' fill='%23fff' text-anchor='middle'%3EHE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-30KXQ65G24"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-30KXQ65G24');</script>
+<style>
+:root{
+  --ink:#111;--mute:#8a8a8a;--line:#e4e4e4;--soft:#f6f6f5;--bg:#fff;
+  /* palette: black, white and one yellow */
+  --yel:#ffd60a;
+  --acc:var(--yel);
+  --bar:40px;--tabs:56px;--top:calc(var(--bar) + var(--tabs));
+  --pad:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01","cv11"}
+a{color:inherit}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cap{font-size:12px;letter-spacing:.06em;text-transform:uppercase;line-height:1.3}
+.mono{font-variant-numeric:tabular-nums}
+
+/* ───── top bar + tabs ───── */
+.top{position:fixed;inset:0 0 auto 0;z-index:50;background:var(--bg)}
+.bar{height:var(--bar);background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;transition:height .7s cubic-bezier(.7,0,.2,1)}
+.bar a{text-decoration:none;font-size:12px;font-weight:600;letter-spacing:.12em}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);height:var(--tabs);border-bottom:1px solid var(--ink)}
+.tabs a{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:clamp(18px,2.2vw,26px);font-weight:700;letter-spacing:-.02em;text-transform:uppercase;color:var(--ink);border-right:1px solid var(--ink);position:relative;transition:color .25s,background .25s}
+.tabs a:last-child{border-right:0}
+.tabs a:hover{background:var(--yel)}
+.tabs a[aria-current=page]{color:var(--ink);background:var(--yel)}
+
+
+/* ───── intro ───── */
+.intro{position:fixed;inset:0;z-index:100;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .8s cubic-bezier(.7,0,.2,1)}
+.intro span{font-size:12px;font-weight:600;letter-spacing:.12em;opacity:0;animation:fade .6s .15s forwards}
+.intro.out{transform:translateY(calc(-100% + var(--bar)))}
+.intro.gone{display:none}
+body.loading .tabs{transform:translateY(-100%);opacity:0}
+.tabs{transition:transform .6s .1s cubic-bezier(.2,.7,.2,1),opacity .4s .1s}
+@keyframes fade{to{opacity:1}}
+
+/* ───── views ───── */
+main{padding-top:var(--top)}
+.view:not(.on){display:none!important}
+.view.on{animation:rise .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+
+/* home */
+.home{min-height:calc(100svh - var(--top));display:grid;grid-template-rows:1fr auto;padding:28px var(--pad) var(--pad)}
+.hero{align-self:center;display:flex;flex-direction:column;align-items:center;gap:56px;padding:0 0 40px}
+.typed{max-width:760px;margin:0 auto;text-align:center;min-height:3em;text-wrap:balance;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#555}
+.typed::after{content:"";display:inline-block;width:7px;height:13px;background:var(--ink);margin-left:3px;vertical-align:-1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.cover{width:min(660px,88vw);margin:0}
+.cover img{width:100%;aspect-ratio:600/369;object-fit:cover;filter:grayscale(1) contrast(1.05);opacity:0;transition:opacity 1.2s,filter .8s}
+.cover img.ok{opacity:1}
+.cover:hover img{filter:none}
+.cover figcaption{margin-top:10px;color:var(--mute);display:flex;justify-content:space-between;gap:16px}
+
+/* footer (shared) */
+.foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;flex-wrap:wrap}
+.links{display:flex;gap:18px;align-items:center}
+.contact{display:flex;flex-direction:column;gap:12px}
+.links a{display:block;width:22px;height:22px;color:var(--ink);transition:color .2s,transform .2s}
+.links a:hover{color:var(--yel);transform:translateY(-2px)}
+.mail{font-size:12px;line-height:1.3;letter-spacing:.06em;text-transform:none;color:var(--mute);text-decoration:none;align-self:flex-start;transition:color .2s}
+.mail:hover{color:var(--ink)}
+.links svg{display:block;width:100%;height:100%;fill:currentColor}
+.foot .right a{text-decoration:none;color:var(--mute);transition:color .2s}
+.foot .right a:hover{color:var(--ink)}
+.foot .right{display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+
+/* page grid: fixed left third, scrolling right two thirds */
+.page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.side{position:sticky;top:var(--top);height:calc(100svh - var(--top));padding:36px var(--pad) var(--pad);display:flex;flex-direction:column;border-right:1px solid var(--ink)}
+.side h1{margin:0;font-size:clamp(48px,6vw,84px);line-height:.9;font-weight:800;letter-spacing:-.045em;text-transform:uppercase}
+.sub{display:flex;flex-direction:column;gap:10px;margin-top:36px}
+.sub a{text-decoration:none;font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--mute);transition:color .2s}
+.sub a.in{font-size:16px;font-weight:500;text-transform:none;letter-spacing:0;margin-left:20px}
+.sub a:hover,.sub a.on{color:var(--ink)}
+.side .contact{margin-top:auto}
+.content{padding:36px var(--pad) var(--pad);min-width:0}
+
+/* type */
+.lead{font-size:clamp(20px,2vw,26px);line-height:1.3;font-weight:500;letter-spacing:-.015em;margin:0 0 28px;max-width:34ch}
+h2.sec{margin:0;font-size:clamp(30px,3.4vw,44px);line-height:1;font-weight:800;letter-spacing:-.035em}
+h3.grp{margin:40px 0 12px;font-size:19px;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 12px}
+.rule{height:1px;background:var(--ink);margin:56px 0 40px;border:0}
+
+/* bio */
+.bio{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.bio .pic img{width:100%;max-width:240px;aspect-ratio:1;object-fit:cover;filter:grayscale(1);transition:filter .6s}
+.bio .pic:hover img{filter:none}
+.pin{display:flex;align-items:center;gap:7px;margin-bottom:10px;color:#555}
+.pin i{width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.bio .txt{font-size:14px;line-height:1.55;color:#333}
+
+/* CV rows */
+.cvhead{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;background:var(--ink);color:#fff;text-decoration:none;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;transition:background .2s}
+.btn:hover{background:var(--yel);color:var(--ink)}
+.rows{border-top:1px solid var(--ink)}
+.row{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:11px 8px;margin:0 -8px;border-bottom:1px solid var(--line);text-decoration:none;font-weight:500;transition:background .18s,color .18s}
+.row .y{color:#666;font-weight:400}
+.row small{display:block;font-weight:400;color:var(--mute);margin-top:3px;font-size:13px;transition:color .18s}
+.row .go{font-size:12px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.row:hover{background:var(--yel);color:var(--ink)}
+.row:hover .y,.row:hover small{color:var(--ink)}
+.tag{display:inline-block;margin-left:8px;padding:1px 6px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;border:0;background:var(--yel);color:var(--ink);vertical-align:2px}
+
+/* news grid */
+.news{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink)}
+.card{display:flex;flex-direction:column;gap:10px;min-height:230px;padding:18px 16px 14px;border-bottom:1px solid var(--line);text-decoration:none;transition:background .25s}
+.card:nth-child(odd){border-right:1px solid var(--line)}
+.card:hover{background:var(--yel)}
+.card:hover p,.card:hover .meta{color:var(--ink)}
+.card h3{margin:0;font-size:17px;line-height:1.25;font-weight:600;letter-spacing:-.01em}
+.card p{font-size:14px;color:#444;margin:0}
+.card img{width:100%;max-width:260px;aspect-ratio:3/2;object-fit:cover;filter:grayscale(1);margin-top:4px;transition:filter .5s}
+.card:hover img{filter:none}
+.card .meta{margin-top:auto;display:flex;justify-content:space-between;color:var(--mute);padding-top:10px}
+
+/* work: projects */
+.proj{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:20px;padding:16px 8px;margin:0 -8px;border-bottom:1px solid var(--line);text-decoration:none;align-items:start;transition:background .2s}
+.proj img{width:100%;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1);transition:filter .5s}
+.proj:hover{background:var(--yel)}
+.proj:hover p,.proj:hover .meta{color:var(--ink)}
+.proj:hover img{filter:none}
+.proj h3{margin:0 0 6px;font-size:20px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.proj p{font-size:14px;color:#444;margin:0;max-width:52ch}
+.proj .meta{text-align:right;color:var(--mute);display:flex;flex-direction:column;justify-content:space-between;height:100%;gap:12px}
+
+/* popup panel */
+.pop{position:fixed;inset:0;z-index:80;display:flex;justify-content:flex-end;background:rgba(17,17,17,.28);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .35s}
+.pop.open{opacity:1;pointer-events:auto}
+.pop .panel{width:66.666%;height:100%;overflow-y:auto;background:var(--bg);color:var(--ink);border-left:1px solid var(--ink);padding:calc(var(--top) + 24px) 28px 48px;transform:translateX(30px);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.pop.open .panel{transform:none}
+.pop .x{position:fixed;top:calc(var(--top) + 14px);right:22px;width:40px;height:40px;font-size:28px;line-height:1;color:var(--ink);z-index:2;transition:background .2s}
+.pop .x:hover{background:var(--yel)}
+.pop h2{margin:0 0 20px;font-size:clamp(30px,3.6vw,48px);line-height:.98;font-weight:800;letter-spacing:-.035em;max-width:16ch}
+.pop .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:24px;color:var(--mute)}
+.pop .facts b{display:block;color:var(--ink);font-weight:500;font-size:14px;text-transform:none;letter-spacing:0;margin-top:4px}
+.pop .ld{font-size:18px;line-height:1.45;color:var(--ink);max-width:60ch}
+.pop .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:28px 0}
+.pop .gal img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--line)}
+.pop .two{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:8px}
+.pop h4{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.pop p{color:#333;font-size:15px;line-height:1.6}
+.pop .go{display:inline-flex;margin-top:24px;gap:24px;flex-wrap:wrap}
+.pop .go a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink);padding:2px 0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;transition:background .2s}
+.pop .go a:hover{background:var(--yel)}
+
+/* panel header: title left, its links right, drawn over with a yellow marker */
+.pop .phead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:24px;padding-right:56px}
+.pop .phead h2{margin-bottom:20px}
+.pop .go.mark{margin:6px 0 0;flex-direction:column;align-items:flex-end;gap:14px}
+.pop .go.mark a{position:relative;isolation:isolate;border:0;padding:4px 10px;font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--ink);background:none;white-space:nowrap}
+.pop .go.mark a::before{content:"";position:absolute;inset:0 -4px -1px -5px;z-index:-1;opacity:.9;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M2.5 5.2C22 4.1 44 5.4 66 4.6S90 3.9 97.8 4.4L99.2 15.6C80 16.3 58 15.2 37 16.1S12 16.8 1.2 16.2Z' fill='%23ffd60a'/%3E%3C/svg%3E") center/100% 100% no-repeat;transform:rotate(-.7deg);transition:transform .25s}
+.pop .go.mark a:nth-child(2)::before{transform:rotate(.5deg) scaleY(.94)}
+.pop .go.mark a:hover{background:none}
+.pop .go.mark a:hover::before{transform:rotate(0) scale(1.03,1.08)}
+
+/* CV: DearFlip in a frosted dialog */
+.cv{position:fixed;inset:0;z-index:88;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(17,17,17,.28);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s}
+.cv.open{opacity:1;pointer-events:auto}
+.cvframe{position:relative;width:min(1280px,100%);height:min(900px,calc(100svh - 32px))}
+.cvframe .df-container{background:transparent!important}
+.cvtop{position:absolute;top:16px;right:16px;z-index:5;display:flex;gap:8px}
+.cvx,.cvdl{display:flex;align-items:center;justify-content:center;height:40px;min-width:40px;background:var(--bg);border:1px solid var(--ink);color:var(--ink);text-decoration:none;transition:background .2s}
+.cvx{font-size:28px;line-height:1}
+.cvdl{padding:0 12px;font-size:12px;font-weight:600;letter-spacing:.06em}
+.cvx:hover,.cvdl:hover{background:var(--yel)}
+.cvframe .df-link-content a{background:transparent}
+.cvframe .df-link-content a:hover{background:rgba(255,214,10,.35)!important}
+.cvload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
+.cvframe .df-ui-controls{background:var(--bg)!important;border:1px solid var(--ink)!important;border-radius:0!important;box-shadow:none!important}
+.cvframe .df-ui-btn{color:var(--ink)!important;background:transparent!important;border-radius:0!important;transition:background .2s}
+.cvframe .df-ui-btn:hover{background:var(--yel)!important}
+.cvframe .df-ui-page,.cvframe .df-ui-page input,.cvframe .df-ui-page label{color:var(--ink)!important;font-family:Inter,system-ui,sans-serif!important}
+body.lock{overflow:hidden}
+
+
+/* inline links, related rows, arrival flash */
+.bio .txt a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;transition:background .2s}
+.bio .txt a:hover{background:var(--yel)}
+.rel{margin-top:40px}
+.rel .row{grid-template-columns:72px minmax(0,1fr) auto}
+.rel .y{font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.hit{animation:hit 2.2s ease-out}
+@keyframes hit{0%,45%{background:var(--yel)}100%{background:transparent}}
+
+/* phone strip: the side menu of the page, one line under the tabs */
+.strip{display:none}
+
+/* search */
+.bar{position:relative}
+.sbtn{position:absolute;right:var(--pad);top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;color:#fff;font-size:12px;letter-spacing:.06em;opacity:.85;transition:opacity .2s}
+.sbtn:hover{opacity:1}
+.sbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+kbd{font:500 11px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;padding:3px 5px;border:1px solid currentColor;border-radius:3px}
+.srch{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(17,17,17,.28);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .25s}
+.srch.open{opacity:1;pointer-events:auto}
+.sbox{width:min(640px,100%);height:min(520px,80svh);display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--ink);transform:translateY(10px) scale(.98);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.srch.open .sbox{transform:none}
+.sin{display:flex;align-items:center;gap:12px;padding:0 16px;height:60px;border-bottom:1px solid var(--ink)}
+.sin svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--ink);stroke-width:2}
+.sin input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;font:500 18px Inter,system-ui,sans-serif;letter-spacing:-.01em;color:var(--ink)}
+.sin input::placeholder{color:var(--mute)}
+.sin input::-webkit-search-cancel-button{display:none}
+.sin kbd{color:var(--mute);cursor:pointer}
+.sres{list-style:none;margin:0;padding:6px 0;overflow-y:auto;flex:1}
+.sres .lbl{padding:12px 16px 6px;color:var(--mute)}
+.sres a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;padding:9px 16px;text-decoration:none}
+.sres a b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sres a small{grid-column:1;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sres a .k{grid-row:1/3;grid-column:2;align-self:center;color:var(--mute)}
+.sres a[aria-selected=true]{background:var(--yel)}
+.sres a[aria-selected=true] small,.sres a[aria-selected=true] .k{color:var(--ink)}
+.sres .none{padding:24px 16px;color:var(--mute)}
+.sfoot{display:flex;gap:18px;padding:10px 16px;border-top:1px solid var(--line);color:var(--mute)}
+
+.pagefoot{margin-top:72px;padding-top:16px;border-top:1px solid var(--line)}
+.only-m{display:none}
+
+/* ───── mobile ───── */
+@media (max-width:820px){
+  :root{--tabs:48px;--pad:16px;--strip:38px}
+  .page{grid-template-columns:minmax(0,1fr)}
+  .lead{max-width:none}
+  .tabs a{font-size:17px}
+  .side{position:static;height:auto;border-right:0;padding-bottom:0}
+  .side .contact,.sub{display:none}
+  .strip{display:flex;gap:4px;height:var(--strip);padding:0 10px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--ink);background:var(--bg)}
+  .strip::-webkit-scrollbar{display:none}
+  .strip:empty{display:none}
+  .strip a{flex:none;display:flex;align-items:center;padding:0 10px;font-size:13px;font-weight:500;text-decoration:none;color:var(--mute);white-space:nowrap;transition:background .2s,color .2s}
+  .strip a.on{color:var(--ink);background:var(--yel)}
+  body.has-strip{--top:calc(var(--bar) + var(--tabs) + var(--strip))}
+  .sbtn span,.sbtn kbd{display:none}
+  .sfoot{display:none}
+  .srch{align-items:flex-start;padding-top:12svh}
+  .content{padding-top:20px}
+  .bio{grid-template-columns:1fr}
+  .row{grid-template-columns:78px minmax(0,1fr)}
+  .row .go{grid-column:2}
+  .news{grid-template-columns:1fr}
+  .card{min-height:0}
+  .card:nth-child(odd){border-right:0}
+  .proj{grid-template-columns:1fr}
+  .proj img{aspect-ratio:16/9}
+  .proj .meta{text-align:left;flex-direction:row}
+  .pop .panel{width:100%;padding:calc(var(--top) + 16px) 16px 40px}
+  .pop .facts{grid-template-columns:1fr 1fr}
+  .pop .two{grid-template-columns:1fr}
+  .pop .phead{grid-template-columns:1fr;gap:0;padding-right:40px}
+  .pop .go.mark{flex-direction:row;flex-wrap:wrap;align-items:center;margin:0 0 20px}
+  .only-m{display:flex}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.cover img{opacity:1}}
+</style>
+</head>
+<body class="loading">
+
+<div class="intro" id="intro" aria-hidden="true"><span>HÜSEYİN ERDOĞAN</span></div>
+
+<header class="top">
+  <div class="bar"><a href="#home">HÜSEYİN ERDOĞAN</a><button class="sbtn" id="sbtn" type="button" aria-label="Search the site" aria-keyshortcuts="Meta+K Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd id="skey">⌘K</kbd></button></div>
+  <nav class="tabs" aria-label="Main">
+    <a href="#about">About</a>
+    <a href="#news">News</a>
+    <a href="#work">Work</a>
+  </nav>
+  <nav class="strip" id="strip" aria-label="Sections"></nav>
+</header>
+
+<main>
+
+<!-- ═════════════ HOME ═════════════ -->
+<section class="view home" id="v-home" aria-label="Home">
+  <div class="hero">
+  <p class="typed" id="typed" data-text="Archaeologist working on the digitalisation of cultural heritage. Reflectance Transformation Imaging, rock art and the Semantic Web."></p>
+  <figure class="cover">
+    <img src="assets/images/rupemagna.webp" alt="Hüseyin Erdoğan placing the portable RTI dome on the engraved rock surface of the Rupe Magna" onload="this.classList.add('ok')">
+    <figcaption class="cap"><span>Rupe Magna, Grosio, September 2025</span><span>RTI campaign</span></figcaption>
+  </figure>
+  </div>
+  <div class="foot">
+    <div class="contact"><div class="links"><a href="https://orcid.org/0000-0002-2965-0918" target="_blank" rel="noopener" aria-label="ORCID" title="ORCID"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zM7.369 4.378c.525 0 .947.431.947.947s-.422.947-.947.947a.95.95 0 0 1-.947-.947c0-.525.422-.947.947-.947zm-.722 3.038h1.444v10.041H6.647V7.416zm3.562 0h3.9c3.712 0 5.344 2.653 5.344 5.025 0 2.578-2.016 5.025-5.325 5.025h-3.919V7.416zm1.444 1.303v7.444h2.297c3.272 0 4.022-2.484 4.022-3.722 0-2.016-1.284-3.722-4.097-3.722h-2.222z"/></svg></a><a href="https://github.com/e-huseyin" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></div><a class="mail" href="mailto:huseyin.erdogan@unibo.it">huseyin.erdogan@unibo.it</a></div>
+    <div class="right cap">
+      <a href="documents/cv/erdogan-huseyin-curriculum-vitae.pdf" target="_blank" rel="noopener" data-cv>Curriculum vitae</a>
+      <span style="color:var(--mute)">© 2026 Hüseyin Erdoğan</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ ABOUT ═════════════ -->
+<section class="view page" id="v-about" aria-label="About">
+  <aside class="side">
+    <h1>About</h1>
+    <nav class="sub">
+      <a href="#about/bio">Bio</a>
+      <a href="#about/cv" data-s="">CV</a>
+      <a class="in" href="#about/education">Education</a>
+      <a class="in" href="#about/positions" data-s="Positions">Research positions</a>
+      <a class="in" href="#about/rti" data-s="RTI">Documentation &amp; RTI</a>
+      <a class="in" href="#about/semantic">Semantic Web</a>
+      <a class="in" href="#about/fieldwork">Excavations</a>
+      <a class="in" href="#about/experience" data-s="Experience">Work experience</a>
+      <a class="in" href="#about/awards">Awards</a>
+      <a class="in" href="#about/skills" data-s="Skills">Languages &amp; skills</a>
+    </nav>
+    <div class="contact"><div class="links"><a href="https://orcid.org/0000-0002-2965-0918" target="_blank" rel="noopener" aria-label="ORCID" title="ORCID"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zM7.369 4.378c.525 0 .947.431.947.947s-.422.947-.947.947a.95.95 0 0 1-.947-.947c0-.525.422-.947.947-.947zm-.722 3.038h1.444v10.041H6.647V7.416zm3.562 0h3.9c3.712 0 5.344 2.653 5.344 5.025 0 2.578-2.016 5.025-5.325 5.025h-3.919V7.416zm1.444 1.303v7.444h2.297c3.272 0 4.022-2.484 4.022-3.722 0-2.016-1.284-3.722-4.097-3.722h-2.222z"/></svg></a><a href="https://github.com/e-huseyin" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></div><a class="mail" href="mailto:huseyin.erdogan@unibo.it">huseyin.erdogan@unibo.it</a></div>
+  </aside>
+  <div class="content">
+    <div id="bio">
+      <div class="bio">
+        <div class="pic">
+          <p class="pin cap"><i></i>Now at the University of Bologna</p>
+          <img src="assets/images/portrait.webp" alt="Portrait of Hüseyin Erdoğan" loading="lazy">
+        </div>
+        <div class="txt">
+          <p>Hüseyin Erdoğan's work sits at the intersection of the humanities and computational sciences. During his master's degree at the University of Bologna he developed a methodological profile that combines the critical analysis of historical data with advanced digital technologies.</p>
+          <p>He has taken part in <a href="#about/fieldwork">research missions</a> in Italy (Pompeii, Marzabotto, Vivara), Turkey (Hierapolis, Dorylaion) and Tunisia (Thuburbo Maius), working with stratigraphic excavation, geomatic survey and 3D modelling (photogrammetry and laser scanning).</p>
+          <p>In recent years he has focused on Reflectance Transformation Imaging, designing and validating a <a href="#work/p-dome">custom portable dome</a> that he applied at the <a href="#work/p-fieldwork">Rupe Magna</a> in Valtellina. His research brings knowledge engineering and Semantic Web technologies to the creation of knowledge graphs, so that archaeological data are managed according to the FAIR principles.</p>
+          <p>Since November 2026 he is a PhD student in Historical and Archaeological Sciences at the University of Bologna, with the project <a href="#work/p-phd"><em>A Semantically-Driven FAIR Workflow for Archaeological Documentation</em></a>. He is a member of DArchLab and STLab and works on the INFINITY Horizon Europe project.</p>
+        </div>
+      </div>
+    </div>
+
+    <hr class="rule">
+
+    <div id="cv">
+      <div class="cvhead">
+        <h2 class="sec">Curriculum vitae</h2>
+        <a class="btn" href="documents/cv/erdogan-huseyin-curriculum-vitae.pdf" target="_blank" rel="noopener" data-cv>Open CV</a>
+      </div>
+
+      <h3 class="grp" id="education">Education</h3>
+      <div class="rows">
+        <a class="row" id="c-phd" href="#work/p-phd"><span class="y mono">2026 — 2029</span><span>PhD in Historical and Archaeological Sciences, University of Bologna<small>A Semantically-Driven FAIR Workflow for Archaeological Documentation · Supervisor: Prof. Cristiano Putzolu</small></span><span class="go">Read →</span></a>
+        <a class="row" id="c-ma" href="https://doi.org/10.5281/zenodo.21300400" target="_blank" rel="noopener"><span class="y mono">2025</span><span>MA in Archaeology and Cultures of the Ancient World, University of Bologna<small>Thesis: Digital Documentation of the Rupe Magna. A FAIR Data Framework and a Portable RTI Dome · Supervisor: Prof. Cristiano Putzolu · Co-supervisor: Prof. Valentina Presutti · 101/110</small></span><span class="go">Thesis →</span></a>
+        <div class="row"><span class="y mono">2019</span><span>Conservation and Restoration of Cultural Heritage, Ankara Hacı Bayram Veli University<small>Exams passed as a non-degree student: Concepts and Principles of Conservation; Materials Technology</small></span></div>
+        <div class="row"><span class="y mono">2016</span><span>SARAT online programme, Koç University, Istanbul<small>Safeguarding Archaeological Assets of Turkey, by BIAA with KU ANAMED and ICOM UK</small></span></div>
+        <div class="row"><span class="y mono">2016</span><span>BA in Classical Archaeology, Anadolu University, Eskişehir<small>Thesis: The Origin of the Megaron · Supervisor: Prof. Hüseyin Sabri Alanyalı</small></span></div>
+      </div>
+
+      <h3 class="grp" id="positions">Research positions</h3>
+      <div class="rows">
+        <div class="row"><span class="y mono">2026 —</span><span>PhD student, Department of History and Cultures (DiSCi), University of Bologna<small>DArchLab · STLab · INFINITY (Horizon Europe), 3DARCHEO use case</small></span></div>
+        <div class="row"><span class="y mono">02 — 11.2026</span><span>Research fellow, DiSCi, University of Bologna<small>An open methodological standard for documenting rock art with RTI, formalised as an ontology extension of ArCo for interoperable knowledge graphs · Supervisor: Prof. Cristiano Putzolu</small></span></div>
+      </div>
+
+      <h3 class="grp" id="rti">Digital documentation &amp; RTI</h3>
+      <div class="rows">
+        <a class="row" id="c-rupemagna" href="#work/p-fieldwork"><span class="y mono">09.2025</span><span>Rupe Magna, Grosio rock art park<small>11 engraved figures, 40 RTI datasets, processed in a FAIR workflow · Supervisor: Prof. Federico Zoni</small></span><span class="go">Read →</span></a>
+        <div class="row"><span class="y mono">01.2025</span><span>RTI of fossils, Piero Leonardi Museum of Palaeontology and Prehistory, Ferrara<small>Technical collaboration with Inception srl (Marco Medici)</small></span></div>
+        <div class="row"><span class="y mono">07.2024</span><span>RTI of inscribed Etruscan pottery, National Archaeological Museum of Ferrara<small>Etruscan Epigraphy Laboratory, University of Bologna · Prof. Andrea Gaucci</small></span></div>
+        <a class="row" id="c-dome" href="#work/p-dome"><span class="y mono">2021 —</span><span>Design and construction of a portable RTI dome<small>48 high-CRI LEDs, automated capture circuit, modular mount for DSLR and mirrorless cameras</small></span><span class="go">Read →</span></a>
+      </div>
+
+      <h3 class="grp" id="semantic">Semantic Web, FAIR &amp; ontologies</h3>
+      <div class="rows">
+        <a class="row" id="c-ontology" href="https://codeberg.org/infinity-project/rupe-magna-rti-ontology" target="_blank" rel="noopener"><span class="y mono">07 — 11.2025</span><span>Rupe Magna ontology and knowledge graph<small>An ArCo extension for RTI acquisition, generalised to any digital documentation process · Prof. Cristiano Putzolu</small></span><span class="go">Open →</span></a>
+        <div class="row"><span class="y mono">12.2025</span><span>Workshop on Ontology Modelling, V Una Quantum conference, University of Bologna<small>Protégé, reasoning, tabular data to RDF/OWL, SPARQL</small></span></div>
+        <div class="row"><span class="y mono">06.2024</span><span>Knowledge Engineering, University of Bologna, 30 cum laude<small>FAIR principles, RDF, OWL, SPARQL, Protégé; an ontology and knowledge graph for RTI acquisition · Prof. Valentina Presutti</small></span></div>
+      </div>
+
+      <h3 class="grp" id="fieldwork">Excavations</h3>
+      <div class="rows">
+        <div class="row"><span class="y mono">2024</span><span>Marzabotto (Kainua), 37th season, University of Bologna<small>Trench in the square of the Temple of Uni; 3D models of layers; total station survey · Director: Prof. Elisabetta Govi</small></span></div>
+        <div class="row"><span class="y mono">2023</span><span>Hierapolis of Phrygia, 66th season, University of Salento<small>Trench north of the Nymphaeum of the Sanctuary of Apollo; 3D models; phase plans · Director: Prof. Grazia Semeraro</small></span></div>
+        <a class="row" href="documents/portfolio/erdogan-huseyin-portfolio-pompei.pdf" target="_blank" rel="noopener"><span class="y mono">2022</span><span>Pompeii, Casa degli Archi (Regio I, Insula 17), Vesuviana programme, University of Bologna<small>Trench B; 3D models of the house; masonry unit records · Director: Prof. Antonella Coralini</small></span><span class="go">Portfolio →</span></a>
+        <a class="row" href="documents/portfolio/erdogan-huseyin-portfolio-thuburbo-maius.pdf" target="_blank" rel="noopener"><span class="y mono">2022</span><span>Thuburbo Maius, Tunisia, University of Bologna<small>3D models of 33 rooms of the Winter Baths; orthophotos; finds at the National Museum of Carthage · Director: Prof. Antonella Coralini</small></span><span class="go">Portfolio →</span></a>
+        <a class="row" href="documents/portfolio/erdogan-huseyin-portfolio-vivara.pdf" target="_blank" rel="noopener"><span class="y mono">2019</span><span>Vivara, "From excavation to museum display", Suor Orsola Benincasa University<small>Archaeologist, conservator and restorer: photogrammetry, laser scanning; Mycenaean pottery · Director: Prof. Massimiliano Marazzi</small></span><span class="go">Portfolio →</span></a>
+        <div class="row"><span class="y mono">2012</span><span>Şarhöyük / Dorylaion, Anadolu University<small>Bronze Age to Ottoman levels; finds photography, inventories, AutoCAD plans · Director: Prof. Taciser Tüfekçi Sivas</small></span></div>
+      </div>
+
+      <h3 class="grp" id="experience">Work experience</h3>
+      <div class="rows">
+        <div class="row"><span class="y mono">2025 — 2026</span><span>Archaeological assistant, Eos Arc srl<small>San Lazzaro di Savena roundabout site: photography, stratigraphic unit lists and records</small></span></div>
+        <div class="row"><span class="y mono">2021</span><span>Restorer, Koman Palace, Edirne<small>Wall documentation and stacco a massello transfer of original walls</small></span></div>
+        <div class="row"><span class="y mono">2020</span><span>Restorer, Ankara State Museum of Painting and Sculpture<small>Earlier paint layers, gilded theatre decoration, marble façades · under the Ministry of Culture</small></span></div>
+        <div class="row"><span class="y mono">2007 — 2014</span><span>Photographer, Alper Photo Studio<small>Analogue and digital cameras; stereo photography, photogrammetry, 3D capture, video mapping</small></span></div>
+      </div>
+
+      <h3 class="grp" id="awards">Awards</h3>
+      <div class="rows">
+        <a class="row" href="https://hdl.handle.net/11585/1068097" target="_blank" rel="noopener"><span class="y mono">10.05.2026</span><span>Best Paper Award, SemDH 2026 at ESWC 2026, Dubrovnik<small>Cultural Heritage Survey: An Ontology Design Pattern</small></span><span class="go">Paper →</span></a>
+      </div>
+
+      <h3 class="grp" id="skills">Languages &amp; skills</h3>
+      <div class="rows">
+        <div class="row"><span class="y">Languages</span><span>Turkish (native) · Italian C1 (CISIA L2 test, 2021) · English B1</span></div>
+        <div class="row"><span class="y">Semantic Web</span><span>RDF, OWL, Protégé, SPARQL Anything, knowledge graph engineering, Linked Open Data, CIDOC CRM, ArCo</span></div>
+        <div class="row"><span class="y">Imaging</span><span>RTI, digital photogrammetry, 3D modelling</span></div>
+        <div class="row"><span class="y">Software</span><span>RelightLab, Blender, Agisoft Metashape, AutoCAD, Adobe Creative Cloud</span></div>
+        <div class="row"><span class="y">Survey</span><span>Laser scanner, total station, GPS/GNSS</span></div>
+        <div class="row"><span class="y">Code</span><span>Python, HTML, CSS, JavaScript, LaTeX, Git, GitHub, Codeberg</span></div>
+      </div>
+
+      <p class="cap" style="margin-top:28px;color:var(--mute)">Talks and publications are listed under <a href="#work/talks" style="color:var(--ink)">Work</a>.</p>
+    </div>
+
+    <div class="foot pagefoot cap only-m">
+      <div class="contact"><div class="links"><a href="https://orcid.org/0000-0002-2965-0918" target="_blank" rel="noopener" aria-label="ORCID" title="ORCID"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zM7.369 4.378c.525 0 .947.431.947.947s-.422.947-.947.947a.95.95 0 0 1-.947-.947c0-.525.422-.947.947-.947zm-.722 3.038h1.444v10.041H6.647V7.416zm3.562 0h3.9c3.712 0 5.344 2.653 5.344 5.025 0 2.578-2.016 5.025-5.325 5.025h-3.919V7.416zm1.444 1.303v7.444h2.297c3.272 0 4.022-2.484 4.022-3.722 0-2.016-1.284-3.722-4.097-3.722h-2.222z"/></svg></a><a href="https://github.com/e-huseyin" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></div><a class="mail" href="mailto:huseyin.erdogan@unibo.it">huseyin.erdogan@unibo.it</a></div>
+      <span style="color:var(--mute)">© 2026</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ NEWS ═════════════ -->
+<section class="view page" id="v-news" aria-label="News">
+  <aside class="side">
+    <h1>News</h1>
+    <nav class="sub">
+      <a href="#news/y2026">2026</a>
+      <a href="#news/y2025">2025</a>
+    </nav>
+    <div class="contact"><div class="links"><a href="https://orcid.org/0000-0002-2965-0918" target="_blank" rel="noopener" aria-label="ORCID" title="ORCID"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zM7.369 4.378c.525 0 .947.431.947.947s-.422.947-.947.947a.95.95 0 0 1-.947-.947c0-.525.422-.947.947-.947zm-.722 3.038h1.444v10.041H6.647V7.416zm3.562 0h3.9c3.712 0 5.344 2.653 5.344 5.025 0 2.578-2.016 5.025-5.325 5.025h-3.919V7.416zm1.444 1.303v7.444h2.297c3.272 0 4.022-2.484 4.022-3.722 0-2.016-1.284-3.722-4.097-3.722h-2.222z"/></svg></a><a href="https://github.com/e-huseyin" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></div><a class="mail" href="mailto:huseyin.erdogan@unibo.it">huseyin.erdogan@unibo.it</a></div>
+  </aside>
+  <div class="content">
+    <div class="news">
+      <a class="card" id="y2026" href="presentations/20261215-knowledge-graphs-for-archaeologists/" target="_blank" rel="noopener">
+        <h3>Guest lecture: Knowledge Graphs for Archaeologists</h3>
+        <p>A first encounter with knowledge graphs for archaeology students, built around a single find: from a museum record to triples, ontologies and queries.</p>
+        <span class="meta cap"><span class="mono">15.12.26</span><span>Slides →</span></span>
+      </a>
+      <a class="card" href="presentations/20261130-archeofoss/" target="_blank" rel="noopener">
+        <h3>X-DigCheck at ArcheoFOSS 2026, Bologna</h3>
+        <p>Towards iterative and modular application profiles for archaeological documentation: from X-DigCheck and the semRTI profile to future developments. With Célian Ringwald.</p>
+        <span class="meta cap"><span class="mono">30.11.26</span><span>Slides →</span></span>
+      </a>
+      <a class="card" id="n-phd" href="#work/p-phd">
+        <h3>Starting my PhD at the University of Bologna</h3>
+        <p>First day of the 42nd cycle in Historical and Archaeological Sciences, with a project on semantically driven FAIR workflows for archaeological documentation.</p>
+        <span class="meta cap"><span class="mono">01.11.26</span><span>Read →</span></span>
+      </a>
+      <a class="card" id="n-valcamonica" href="presentations/20261022-valcamonica-symposium/" target="_blank" rel="noopener">
+        <h3>Beyond the Tracing at the Valcamonica Symposium</h3>
+        <p>Digital documentation and interactive analysis of the zoomorphic figures of the Rupe Magna, presented at the 29th Valcamonica Symposium, <em>Animals in rock art</em>.</p>
+        <span class="meta cap"><span class="mono">22.10.26</span><span>Slides →</span></span>
+      </a>
+      <a class="card" href="https://doi.org/10.48550/arXiv.2609.07694" target="_blank" rel="noopener">
+        <h3>X-DigCheck poster at ISWC 2026</h3>
+        <p>Co-evolving application profiles and knowledge graphs, demonstrated on the RTI documentation of the Rupe Magna. Posters and Demos track.</p>
+        <span class="meta cap"><span class="mono">2026</span><span>Read →</span></span>
+      </a>
+      <a class="card" id="n-bestpaper" href="https://hdl.handle.net/11585/1068097" target="_blank" rel="noopener">
+        <h3>Best Paper Award at SemDH, ESWC 2026</h3>
+        <p><em>Cultural Heritage Survey: An Ontology Design Pattern</em> won the best paper award at the Third International Workshop on Semantic Digital Humanities in Dubrovnik.</p>
+        <span class="meta cap"><span class="mono">10.05.26</span><span>Read →</span></span>
+      </a>
+      <a class="card" id="y2025" href="#work/p-dome">
+        <h3>Invited webinar, Ankara Hacı Bayram Veli University</h3>
+        <p>A technical talk for the master's programme in conservation and restoration on the Rupe Magna case study: the RTI dome hardware and FAIR archaeological data.</p>
+        <span class="meta cap"><span class="mono">18.12.25</span><span>Read →</span></span>
+      </a>
+      <a class="card" id="n-archeofoss25" href="#work/p-dome">
+        <h3>A FAIR methodology and a portable dome at ArcheoFOSS 2025</h3>
+        <p>The digital documentation of the Rupe Magna presented in Busto Arsizio, with Federico Zoni, Valentina Presutti and Cristiano Putzolu.</p>
+        <img src="assets/images/dome2.webp" alt="" loading="lazy">
+        <span class="meta cap"><span class="mono">28.11.25</span><span>Read →</span></span>
+      </a>
+      <a class="card" id="n-rupemagna" href="#work/p-fieldwork">
+        <h3>Five days on the Rupe Magna</h3>
+        <p>Fieldwork with the portable RTI dome at the Rupe Magna engraving park in Grosio, with authorisation from the Italian Ministry of Culture.</p>
+        <img src="assets/images/rupemagna3.webp" alt="" loading="lazy">
+        <span class="meta cap"><span class="mono">04–08.09.25</span><span>Read →</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ WORK ═════════════ -->
+<section class="view page" id="v-work" aria-label="Work">
+  <aside class="side">
+    <h1>Work</h1>
+    <nav class="sub">
+      <a href="#work/projects">Research</a>
+      <a href="#work/publications">Publications</a>
+      <a href="#work/talks" data-s="Talks">Talks &amp; teaching</a>
+      <a href="#work/code">Data &amp; code</a>
+    </nav>
+    <div class="contact"><div class="links"><a href="https://orcid.org/0000-0002-2965-0918" target="_blank" rel="noopener" aria-label="ORCID" title="ORCID"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zM7.369 4.378c.525 0 .947.431.947.947s-.422.947-.947.947a.95.95 0 0 1-.947-.947c0-.525.422-.947.947-.947zm-.722 3.038h1.444v10.041H6.647V7.416zm3.562 0h3.9c3.712 0 5.344 2.653 5.344 5.025 0 2.578-2.016 5.025-5.325 5.025h-3.919V7.416zm1.444 1.303v7.444h2.297c3.272 0 4.022-2.484 4.022-3.722 0-2.016-1.284-3.722-4.097-3.722h-2.222z"/></svg></a><a href="https://github.com/e-huseyin" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></div><a class="mail" href="mailto:huseyin.erdogan@unibo.it">huseyin.erdogan@unibo.it</a></div>
+  </aside>
+  <div class="content">
+    <h2 class="sec" id="projects">Research</h2>
+    <div style="margin-top:20px;border-top:1px solid var(--ink)">
+      <a class="proj" href="#work/p-dome">
+        <img src="assets/images/dome.webp" alt="The portable RTI dome with a camera mounted on top" loading="lazy">
+        <div><h3>The Custom Portable RTI Dome</h3><p>A portable, automated RTI dome for laboratory-grade documentation in unpredictable outdoor environments.</p></div>
+        <div class="meta cap"><span class="mono">2021 —</span><span>Read →</span></div>
+      </a>
+      <a class="proj" href="#work/p-fieldwork">
+        <img src="assets/images/rupemagna2.webp" alt="RTI acquisition on the Rupe Magna rock surface" loading="lazy">
+        <div><h3>Rupe Magna RTI Fieldwork</h3><p>Five days on the Rupe Magna: 40 RTI datasets under changing light, from anthropomorphic to geometric motifs.</p></div>
+        <div class="meta cap"><span class="mono">2025</span><span>Read →</span></div>
+      </a>
+      <a class="proj" href="#work/p-viewer">
+        <img src="assets/images/rupemagnaviewer.webp" alt="Index of the Rupe Magna Viewer with the engraved figures" loading="lazy">
+        <div><h3>Rupe Magna Viewer</h3><p>A web platform built on OpenLIME to relight the engravings in the browser, with lens and contact-tracing overlays.</p></div>
+        <div class="meta cap"><span class="mono">2025</span><span>Read →</span></div>
+      </a>
+      <a class="proj" href="#work/p-phd">
+        <img src="assets/images/rupemagna5.webp" alt="Detail of the engraved rock surface" loading="lazy">
+        <div><h3>A Semantically-Driven FAIR Workflow</h3><p>PhD project: documenting not only archaeological data but how they were acquired, processed and interpreted.</p></div>
+        <div class="meta cap"><span class="mono">2026 — 2029</span><span>Read →</span></div>
+      </a>
+    </div>
+
+    <hr class="rule">
+    <h2 class="sec" id="publications">Publications</h2>
+    <h3 class="grp">Peer-reviewed papers</h3>
+    <div class="rows">
+      <a class="row" id="w-chsodp" href="https://hdl.handle.net/11585/1068097" target="_blank" rel="noopener"><span class="y mono">2026</span><span>Cappa S., Chirivì A., Erdoğan H., Frangipane M.C., Greco M., Lodi G., Nuzzolese A.G., Presutti V., Putzolu C. Cultural Heritage Survey: An Ontology Design Pattern<span class="tag">Best paper</span><small>SemDH 2026 at ESWC 2026, CEUR Workshop Proceedings 4212</small></span><span class="go">Read →</span></a>
+      <a class="row" id="w-xdigcheck" href="https://doi.org/10.48550/arXiv.2609.07694" target="_blank" rel="noopener"><span class="y mono">2026</span><span>Ringwald C., Presutti V., Erdoğan H., Putzolu C. X-DigCheck: Co-Evolving Application Profiles and Knowledge Graphs, Demonstrated on the RTI Documentation of Rupe Magna<small>ISWC 2026 Posters and Demos (CEUR)</small></span><span class="go">Read →</span></a>
+      <div class="row"><span class="y mono">2026</span><span>Putzolu C., Erdoğan H., Presutti V., Ringwald C. From Fieldwork to Dissemination through FLOSS and FLOSH<small>ArcheoFOSS 2026 panel paper</small></span></div>
+    </div>
+    <h3 class="grp">Theses</h3>
+    <div class="rows">
+      <a class="row" id="w-thesis" href="https://doi.org/10.5281/zenodo.21300400" target="_blank" rel="noopener"><span class="y mono">2025</span><span>Digital Documentation of the Rupe Magna: A FAIR Data Framework and a Portable RTI Dome<small>MA thesis, University of Bologna</small></span><span class="go">Read →</span></a>
+      <div class="row"><span class="y mono">2016</span><span>The Origin of the Megaron<small>BA thesis, Anadolu University</small></span></div>
+    </div>
+
+    <hr class="rule">
+    <h2 class="sec" id="talks">Talks &amp; teaching</h2>
+    <div class="rows" style="margin-top:20px">
+      <a class="row" id="t-kg101" href="presentations/20261215-knowledge-graphs-for-archaeologists/" target="_blank" rel="noopener"><span class="y mono">15.12.26</span><span>Knowledge Graphs for Archaeologists: A First Encounter<small>Guest lecture, University of Bologna</small></span><span class="go">Slides →</span></a>
+      <a class="row" href="presentations/20261130-archeofoss/" target="_blank" rel="noopener"><span class="y mono">30.11.26</span><span>Towards Iterative and Modular Application Profiles for Archaeological Documentation<small>ArcheoFOSS 2026, Bologna · with C. Ringwald</small></span><span class="go">Slides →</span></a>
+      <a class="row" id="t-valcamonica" href="presentations/20261022-valcamonica-symposium/" target="_blank" rel="noopener"><span class="y mono">22.10.26</span><span>Beyond the Tracing: Zoomorphic Figures at Rupe Magna, Valtellina<small>29th Valcamonica Symposium</small></span><span class="go">Slides →</span></a>
+      <a class="row" href="https://cringwald.codeberg.page/3darcheo-usecase-slides/" target="_blank" rel="noopener"><span class="y mono">10.26</span><span>3DARCHEO use case<small>INFINITY online plenary meeting</small></span><span class="go">Slides →</span></a>
+      <a class="row" href="https://hdl.handle.net/11585/1068097" target="_blank" rel="noopener"><span class="y mono">10.05.26</span><span>Cultural Heritage Survey: An Ontology Design Pattern<small>SemDH 2026 at ESWC 2026, Dubrovnik · Best Paper Award</small></span><span class="go">Paper →</span></a>
+      <a class="row" id="t-ankara" href="#work/p-dome"><span class="y mono">18.12.25</span><span>The Rupe Magna case study: RTI dome and FAIR data<small>Invited webinar, Ankara Hacı Bayram Veli University</small></span><span class="go">Project →</span></a>
+      <div class="row"><span class="y mono">16.12.25</span><span>Studying digital cultural heritage in Bologna<small>Invited webinar, Anadolu University</small></span></div>
+      <a class="row" id="t-archeofoss25" href="#work/p-dome"><span class="y mono">28.11.25</span><span>A FAIR Methodology and a Portable Dome for Reflectance Transformation Imaging<small>ArcheoFOSS 2025, Busto Arsizio</small></span><span class="go">Project →</span></a>
+      <div class="row"><span class="y mono">13.06.22</span><span>A New Life for Contact Recording through Digital Methods<small>V AIRPA colloquium STRADE, University of Bologna</small></span></div>
+    </div>
+
+    <hr class="rule">
+    <h2 class="sec" id="code">Data &amp; code</h2>
+    <div class="rows" style="margin-top:20px">
+      <a class="row" id="d-datasets" href="https://zenodo.org/records/21300390" target="_blank" rel="noopener"><span class="y mono">Dataset</span><span>Rupe Magna RTI datasets<small>Zenodo</small></span><span class="go">Open →</span></a>
+      <a class="row" id="d-ontology" href="https://codeberg.org/infinity-project/rupe-magna-rti-ontology" target="_blank" rel="noopener"><span class="y mono">Ontology</span><span>Rupe Magna Ontology, an ArCo extension for RTI acquisition<small>Codeberg</small></span><span class="go">Open →</span></a>
+      <a class="row" id="d-semrti" href="https://codeberg.org/erdoganhuseyin/semRTI" target="_blank" rel="noopener"><span class="y mono">Software</span><span>semRTI: RTI workflow metadata to RDF<small>Codeberg</small></span><span class="go">Open →</span></a>
+      <a class="row" id="d-viewer" href="https://github.com/e-huseyin/rupemagnaviewer" target="_blank" rel="noopener"><span class="y mono">Software</span><span>Rupe Magna Viewer<small>GitHub</small></span><span class="go">Open →</span></a>
+      <a class="row" href="af2026/mediakit/index.html" target="_blank" rel="noopener"><span class="y mono">Design</span><span>ArcheoFOSS 2026 media kit<small>Badges, posters and programme</small></span><span class="go">Open →</span></a>
+    </div>
+
+    <div class="foot pagefoot cap only-m">
+      <div class="contact"><div class="links"><a href="https://orcid.org/0000-0002-2965-0918" target="_blank" rel="noopener" aria-label="ORCID" title="ORCID"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zM7.369 4.378c.525 0 .947.431.947.947s-.422.947-.947.947a.95.95 0 0 1-.947-.947c0-.525.422-.947.947-.947zm-.722 3.038h1.444v10.041H6.647V7.416zm3.562 0h3.9c3.712 0 5.344 2.653 5.344 5.025 0 2.578-2.016 5.025-5.325 5.025h-3.919V7.416zm1.444 1.303v7.444h2.297c3.272 0 4.022-2.484 4.022-3.722 0-2.016-1.284-3.722-4.097-3.722h-2.222z"/></svg></a><a href="https://github.com/e-huseyin" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></div><a class="mail" href="mailto:huseyin.erdogan@unibo.it">huseyin.erdogan@unibo.it</a></div>
+      <span style="color:var(--mute)">© 2026</span>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ═════════════ CV (DearFlip) ═════════════ -->
+<div class="cv" id="cv-book" role="dialog" aria-modal="true" aria-label="Curriculum vitae" data-pdf="documents/cv/erdogan-huseyin-curriculum-vitae.pdf">
+  <div class="cvtop"><a class="cvdl" href="documents/cv/erdogan-huseyin-curriculum-vitae.pdf" download>PDF&nbsp;↓</a><button class="cvx" type="button" data-cvclose aria-label="Close">×</button></div>
+  <div class="cvframe"><div class="cvload" id="cvload">Opening the CV…</div><div id="cvflip" style="height:100%"></div></div>
+</div>
+
+<!-- ═════════════ SEARCH ═════════════ -->
+<div class="srch" id="srch" role="dialog" aria-modal="true" aria-label="Search">
+  <div class="sbox">
+    <div class="sin"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search projects, talks, papers, CV…" autocomplete="off" spellcheck="false" aria-controls="sres"><kbd data-sclose>Esc</kbd></div>
+    <div class="sres" id="sres" role="listbox"></div>
+    <div class="sfoot cap"><span>↑ ↓ move</span><span>↵ open</span><span>Esc close</span></div>
+  </div>
+</div>
+
+<!-- ═════════════ PROJECT PANELS ═════════════ -->
+<div class="pop" id="p-dome" role="dialog" aria-modal="true" aria-label="The Custom Portable RTI Dome">
+  <article class="panel">
+    <button class="x" data-close aria-label="Close">×</button>
+    <h2>The Custom Portable RTI Dome</h2>
+    <div class="facts cap"><span>Project<b>Personalised RTI dome</b></span><span>Since<b>2021</b></span><span>System<b>Automated hemispherical lighting</b></span><span>Built in<b>Turkey and Italy</b></span></div>
+    <p class="ld">Driven by the need for laboratory-grade precision in unpredictable outdoor environments, I designed and built a portable RTI dome for high-fidelity archaeological documentation. It replaces the inconsistencies of manual highlight-based methods with an automated hemispherical shell that gives perfectly repeatable lighting geometries.</p>
+    <div class="gal">
+      <img src="assets/images/dome.webp" alt="The dome seen from above with the camera mount" loading="lazy">
+      <img src="assets/images/dome2.webp" alt="" loading="lazy">
+      <img src="assets/images/dome4.webp" alt="" loading="lazy">
+    </div>
+    <p>The dome is a lightweight 46 cm aluminium structure weighing only 2.3 kg, easy to carry across rugged terrain. It houses 48 LEDs on six horizontal tiers, with 360° azimuthal coverage and elevation angles from 15° to 65°. A custom electronic circuit, powered by a standard 5 V power bank, automates the acquisition of 48 lighting angles per dataset and produces standardised, high-resolution reflectance models ready for analysis.</p>
+    <div class="two">
+      <div><h4>Mathematical geometry &amp; lighting</h4><p>To ensure a homogeneous illumination pattern, the height of each tier follows a proportional arc-length formula relative to the dome's quarter-arc, removing shadowing artefacts and keeping the lights aligned with the illumination model.</p></div>
+      <div><h4>Field-ready adaptation</h4><p>Robust wiring and an adjustable stainless steel camera mount keep the system stable during long surveys, giving the sub-millimetre accuracy needed for digital recording.</p></div>
+    </div>
+    <div class="rel"><h4>Related</h4><div class="rows">
+      <a class="row" href="#work/p-fieldwork"><span class="y">Project</span><span>Rupe Magna RTI Fieldwork</span><span class="go">Go →</span></a>
+      <a class="row" href="#work/p-viewer"><span class="y">Project</span><span>Rupe Magna Viewer</span><span class="go">Go →</span></a>
+      <a class="row" href="#news/n-archeofoss25"><span class="y">News</span><span>A FAIR methodology and a portable dome at ArcheoFOSS 2025</span><span class="go">Go →</span></a>
+      <a class="row" href="#work/t-ankara"><span class="y">Talk</span><span>The Rupe Magna case study: RTI dome and FAIR data</span><span class="go">Go →</span></a>
+      <a class="row" href="#work/w-thesis"><span class="y">Thesis</span><span>Digital Documentation of the Rupe Magna</span><span class="go">Go →</span></a>
+      <a class="row" href="#about/c-dome"><span class="y">CV</span><span>Design and construction of a portable RTI dome</span><span class="go">Go →</span></a>
+    </div></div>
+  </article>
+</div>
+
+<div class="pop" id="p-fieldwork" role="dialog" aria-modal="true" aria-label="Rupe Magna RTI Fieldwork">
+  <article class="panel">
+    <button class="x" data-close aria-label="Close">×</button>
+    <div class="phead">
+      <h2>Rupe Magna RTI Fieldwork</h2>
+      <div class="go mark"><a href="https://zenodo.org/records/21300390" target="_blank" rel="noopener">Datasets on Zenodo →</a></div>
+    </div>
+    <div class="facts cap"><span>Method<b>RTI &amp; Semantic Web (RDF, ArCo)</b></span><span>Site<b>Rupe Magna, Grosio, Italy</b></span><span>Dates<b>4–8 September 2025</b></span><span>Institution<b>University of Bologna</b></span></div>
+    <p class="ld">Five days of fieldwork on the Rupe Magna with a portable RTI dome designed for outdoor work. The campaign captured 40 datasets under varying conditions and turned the micro-topography of the rock surface into high-resolution interactive models.</p>
+    <div class="gal">
+      <img src="assets/images/rupemagna.webp" alt="Placing the dome on the rock surface" loading="lazy">
+      <img src="assets/images/rupemagna3.webp" alt="" loading="lazy">
+      <img src="assets/images/rupemagna4.webp" alt="" loading="lazy">
+    </div>
+    <p>The survey protocol was designed for the challenges of an open-air site: changing ambient light and the uneven, glaciated rock. Every documented figure, including the well-known Praying Figure with Spiral, went through the same workflow for consistent acquisition and processing.</p>
+    <div class="two">
+      <div><h4>Field experience</h4><p>The campaign ran from 4 to 8 September with authorisation from the Italian Ministry of Culture. Working in the glacial landscape of Valtellina was a real test of the dome's portability and endurance in a professional survey.</p></div>
+      <div><h4>Dataset acquisition</h4><p>40 RTI datasets of anthropomorphic, zoomorphic and geometric motifs, each logged and graded into quality tiers (gold, silver, bronze) as a transparent basis for processing and semantic analysis.</p></div>
+    </div>
+    <div class="rel"><h4>Related</h4><div class="rows">
+      <a class="row" href="#work/p-dome"><span class="y">Project</span><span>The Custom Portable RTI Dome</span><span class="go">Go →</span></a>
+      <a class="row" href="#work/p-viewer"><span class="y">Project</span><span>Rupe Magna Viewer</span><span class="go">Go →</span></a>
+      <a class="row" href="#news/n-rupemagna"><span class="y">News</span><span>Five days on the Rupe Magna</span><span class="go">Go →</span></a>
+      <a class="row" href="#work/t-valcamonica"><span class="y">Talk</span><span>Beyond the Tracing: Zoomorphic Figures at Rupe Magna</span><span class="go">Go →</span></a>
+      <a class="row" href="#work/d-datasets"><span class="y">Data</span><span>Rupe Magna RTI datasets</span><span class="go">Go →</span></a>
+      <a class="row" href="#about/c-rupemagna"><span class="y">CV</span><span>Rupe Magna, Grosio rock art park</span><span class="go">Go →</span></a>
+    </div></div>
+  </article>
+</div>
+
+<div class="pop" id="p-viewer" role="dialog" aria-modal="true" aria-label="Rupe Magna Viewer">
+  <article class="panel">
+    <button class="x" data-close aria-label="Close">×</button>
+    <div class="phead">
+      <h2>Rupe Magna Viewer</h2>
+      <div class="go mark"><a href="https://e-huseyin.github.io/rupemagnaviewer/" target="_blank" rel="noopener">Go to viewer →</a><a href="https://github.com/e-huseyin/rupemagnaviewer" target="_blank" rel="noopener">Source code →</a></div>
+    </div>
+    <div class="facts cap"><span>Type<b>Interactive RTI visualisation</b></span><span>Built with<b>OpenLIME &amp; Relight</b></span><span>Year<b>2025</b></span><span>Access<b>Open, in the browser</b></span></div>
+    <p class="ld">A web platform that moves beyond static archaeological images. Built on the OpenLIME framework, it lets researchers explore high-resolution RTI datasets directly in the browser, changing the light and the rendering mode in real time to reveal details that ordinary photography misses.</p>
+    <div class="gal">
+      <img src="assets/images/rupemagnaviewer.webp" alt="Index page of the viewer with the engraved figures" loading="lazy">
+      <img src="assets/images/rupemagnaviewer2.webp" alt="" loading="lazy">
+      <img src="assets/images/rupemagna6.webp" alt="" loading="lazy">
+    </div>
+    <div class="two">
+      <div><h4>Data processing &amp; visualisation</h4><p>The raw datasets went through HSH (hemispherical harmonics) fitting and conversion to .rti and web formats. Unlike a photograph, the viewer lets the user move the light to improve the legibility of the surface.</p></div>
+      <div><h4>Customised experience</h4><p>The layout follows the sectors of the Rupe Magna. A lens compares visualisation layers inside a small area, and vector overlays from the traditional contact tracings (rilievo a contatto) can be switched on to compare earlier readings with the new data.</p></div>
+    </div>
+    <div class="rel"><h4>Related</h4><div class="rows">
+      <a class="row" href="#work/p-fieldwork"><span class="y">Project</span><span>Rupe Magna RTI Fieldwork</span><span class="go">Go →</span></a>
+      <a class="row" href="#work/p-dome"><span class="y">Project</span><span>The Custom Portable RTI Dome</span><span class="go">Go →</span></a>
+      <a class="row" href="#work/t-valcamonica"><span class="y">Talk</span><span>Beyond the Tracing: Zoomorphic Figures at Rupe Magna</span><span class="go">Go →</span></a>
+      <a class="row" href="#work/d-viewer"><span class="y">Code</span><span>Rupe Magna Viewer on GitHub</span><span class="go">Go →</span></a>
+    </div></div>
+  </article>
+</div>
+
+<div class="pop" id="p-phd" role="dialog" aria-modal="true" aria-label="A Semantically-Driven FAIR Workflow for Archaeological Documentation">
+  <article class="panel">
+    <button class="x" data-close aria-label="Close">×</button>
+    <h2>A Semantically-Driven FAIR Workflow</h2>
+    <div class="facts cap"><span>Type<b>PhD project</b></span><span>Years<b>2026 – 2029</b></span><span>Programme<b>Historical and Archaeological Sciences</b></span><span>Case studies<b>Rupe Magna, Ca' Nova di Albareto</b></span></div>
+    <p class="ld">Records from high-density survey and measurement (photogrammetry, laser scanning, RTI) keep what was found, but rarely how it was found: acquisition, processing, interpretation and provenance. This project models those documentation workflows as an ontology and a knowledge graph.</p>
+    <div class="two">
+      <div><h4>Approach</h4><p>An ontology extending ArCo and CIDOC CRM, designed with eXtreme Design and starting from the Cultural Heritage Survey pattern (CHS-ODP), with semi-automatic generation of knowledge graphs from the documentation itself.</p></div>
+      <div><h4>Principles</h4><p>FAIR and CARE data, open formats and open tools, tested on two very different case studies: RTI of rock art at the Rupe Magna and structure-from-motion at Ca' Nova di Albareto.</p></div>
+    </div>
+    <div class="rel"><h4>Related</h4><div class="rows">
+      <a class="row" href="#work/p-fieldwork"><span class="y">Project</span><span>Rupe Magna RTI Fieldwork</span><span class="go">Go →</span></a>
+      <a class="row" href="#work/w-chsodp"><span class="y">Paper</span><span>Cultural Heritage Survey: An Ontology Design Pattern</span><span class="go">Go →</span></a>
+      <a class="row" href="#work/w-xdigcheck"><span class="y">Paper</span><span>X-DigCheck: Co-Evolving Application Profiles and Knowledge Graphs</span><span class="go">Go →</span></a>
+      <a class="row" href="#work/t-kg101"><span class="y">Talk</span><span>Knowledge Graphs for Archaeologists: A First Encounter</span><span class="go">Go →</span></a>
+      <a class="row" href="#work/d-semrti"><span class="y">Code</span><span>semRTI: RTI workflow metadata to RDF</span><span class="go">Go →</span></a>
+      <a class="row" href="#work/d-ontology"><span class="y">Ontology</span><span>Rupe Magna Ontology, an ArCo extension</span><span class="go">Go →</span></a>
+      <a class="row" href="#news/n-phd"><span class="y">News</span><span>Starting my PhD at the University of Bologna</span><span class="go">Go →</span></a>
+      <a class="row" href="#about/c-phd"><span class="y">CV</span><span>PhD in Historical and Archaeological Sciences</span><span class="go">Go →</span></a>
+    </div></div>
+  </article>
+</div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const views = ["home", "about", "news", "work"];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const instant = y => scrollTo({ top: y, behavior: "instant" });
+  let typedDone = false, shown = null, keepY = 0, seq = 0, first = true, popFromSite = false;
+
+  const here = () => { const v = (location.hash.slice(1) || "home").split("/")[0]; return views.includes(v) ? v : "home"; };
+  const topH = () => $(".top").offsetHeight;
+
+  function typeLine() {
+    const el = $("#typed"); if (typedDone || !el) return; typedDone = true;
+    const t = el.dataset.text;
+    if (reduce) { el.textContent = t; return; }
+    let i = 0; (function step() { el.textContent = t.slice(0, ++i); if (i < t.length) setTimeout(step, 18 + Math.random() * 30); })();
+  }
+
+  function closePops() { $$(".pop.open").forEach(p => p.classList.remove("open")); document.body.classList.remove("lock"); }
+
+  function flash(el) {
+    if (!el.matches(".row, .card, .proj")) return;
+    $$(".hit").forEach(h => h.classList.remove("hit")); void el.offsetWidth; el.classList.add("hit");
+    setTimeout(() => el.classList.remove("hit"), 2400);
+  }
+
+  // ── phone strip: the current page's side menu, one line under the tabs
+  function buildStrip(view) {
+    const strip = $("#strip"); strip.innerHTML = "";
+    $$("#v-" + view + " .sub a").forEach(a => {
+      const label = a.dataset.s ?? a.textContent; if (!label) return;
+      const b = document.createElement("a"); b.href = a.getAttribute("href"); b.textContent = label; strip.append(b);
+    });
+    document.body.classList.toggle("has-strip", strip.children.length > 0);
+  }
+
+  // ── every history entry remembers its scroll position, so Back returns to the same place
+  let saveT;
+  addEventListener("scroll", () => {
+    clearTimeout(saveT);
+    saveT = setTimeout(() => {
+      const st = history.state;
+      if (st && st.k && !document.body.classList.contains("lock") && !$("#srch.open")) history.replaceState({ ...st, y: scrollY }, "");
+    }, 150);
+  }, { passive: true });
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
+  function route(fresh) {
+    const [v, part] = (location.hash.slice(1) || "home").split("/");
+    const view = views.includes(v) ? v : "home";
+    const st = history.state;
+    const traversal = fresh !== true && !!(st && st.k);   // Back / Forward / reload
+    if (!st || !st.k) history.replaceState({ k: ++seq, y: 0 }, "");
+
+    $$(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + view));
+    $$(".tabs a").forEach(a => a.getAttribute("href") === "#" + view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    const wasPop = !!$(".pop.open");
+    const sameView = view === shown;
+    if (!sameView) buildStrip(view);
+    shown = view;
+    closePops();
+
+    if (part && part.startsWith("p-") && $("#" + part)) {
+      if (!wasPop) { keepY = sameView ? scrollY : 0; popFromSite = !first; if (!sameView) instant(0); }
+      $("#" + part).classList.add("open"); document.body.classList.add("lock"); $("#" + part + " .panel").scrollTop = 0;
+    } else if (traversal && st.y != null && !first) {
+      instant(st.y);
+    } else if (wasPop && sameView && !part) {
+      instant(keepY);
+    } else if (part && $("#" + part)) {
+      const el = $("#" + part);
+      const y = el.getBoundingClientRect().top + scrollY - topH() - 24;
+      scrollTo({ top: y, behavior: reduce || !sameView ? "instant" : "smooth" });
+      flash(el);
+    } else {
+      instant(0);
+    }
+    first = false;
+    if (view === "home") typeLine();
+    const pop = $(".pop.open");
+    document.title = (pop ? pop.getAttribute("aria-label") + " — " : "") + (view === "home" ? "Hüseyin Erdoğan — Archaeologist" : view[0].toUpperCase() + view.slice(1) + " — Hüseyin Erdoğan");
+    requestAnimationFrame(spy);
+  }
+
+  // highlight the side menu (and the phone strip) for the section in view
+  let lastOn = -1;
+  function spy() {
+    const view = $(".view.on"); if (!view) return;
+    const links = $$(".sub a", view); if (!links.length) return;
+    let cur = 0;
+    links.forEach((a, i) => { const id = a.getAttribute("href").split("/")[1]; const el = id && $("#" + id); if (el && el.getBoundingClientRect().top < innerHeight * .4) cur = i; });
+    links.forEach((a, i) => a.classList.toggle("on", i === cur));
+    const href = links[cur].getAttribute("href");
+    $$("#strip a").forEach(b => {
+      const on = b.getAttribute("href") === href; b.classList.toggle("on", on);
+      if (on && cur !== lastOn) { const s = $("#strip"); s.scrollTo({ left: b.offsetLeft - 12, behavior: reduce ? "auto" : "smooth" }); }
+    });
+    lastOn = cur;
+  }
+  addEventListener("scroll", spy, { passive: true });
+
+  // closing a panel: one step back in history if the site opened it, otherwise to its page
+  function back() {
+    if (popFromSite) history.back();
+    else { history.replaceState({ k: ++seq, y: keepY }, "", "#" + here()); route(true); }
+  }
+
+  document.addEventListener("click", e => {
+    if (e.target.closest("[data-close]") || e.target.classList.contains("pop")) return back();
+    const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const href = a.getAttribute("href");
+    const m = href.match(/^#\w+\/(p-[\w-]+)$/);
+    if (m) {
+      // a project panel opens on top of the page you are on
+      e.preventDefault();
+      const target = "#" + here() + "/" + m[1];
+      if ($(".pop.open")) { history.replaceState({ k: ++seq, y: 0 }, "", target); route(true); }   // panel to panel: × still closes to the page
+      else location.hash = target;
+    } else if (href === location.hash) {
+      e.preventDefault(); route(true);   // same link again: scroll there again
+    }
+  });
+  addEventListener("keydown", e => { if (e.key === "Escape" && $(".pop.open") && !$("#srch.open")) back(); });
+  // DearFlip moves between CV pages with #page.N: that is not a page of this site
+  addEventListener("hashchange", () => { if (!/^#(page\.|df-|dflip)/.test(location.hash)) route(); });
+
+  // ── search (⌘K / Ctrl K / "/")
+  const srch = $("#srch"), q = $("#q"), res = $("#sres");
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  if (!mac) $("#skey").textContent = "Ctrl K";
+  const norm = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i").toLowerCase();
+  const slug = t => norm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  const items = [];
+  (function index() {
+    const used = new Set($$("[id]").map(e => e.id));
+    const idFor = (el, pre, title) => { if (el.id) return el.id; let id = pre + slug(title), n = 2; while (used.has(id)) id = pre + slug(title) + "-" + n++; used.add(id); el.id = id; return id; };
+    const add = (title, sub, kind, href, extra = "") => items.push({ title, sub, kind, href, hay: norm([title, sub, kind, extra].join(" ")) });
+    add("About", "Bio and curriculum vitae", "Page", "#about"); add("News", "Latest talks, papers and fieldwork", "Page", "#news"); add("Work", "Research, publications, talks, data and code", "Page", "#work");
+    $$(".pop").forEach(p => add($("h2", p).textContent, $(".ld", p)?.textContent.slice(0, 120) || "", "Project", "#work/" + p.id, p.textContent));
+    $$(".view .sub a").forEach(a => { const v = a.getAttribute("href").split("/")[0].slice(1); add(a.textContent, v[0].toUpperCase() + v.slice(1), "Section", a.getAttribute("href")); });
+    // what a link leads to is searchable too: "slides", "paper", "zenodo", "github", "pdf"…
+    const linkWords = el => {
+      const href = el.getAttribute("href") || "", label = $(".go, .meta span:last-child", el)?.textContent || "";
+      const w = [label];
+      if (/presentations\/|slides/i.test(href) || /slides/i.test(label)) w.push("slides presentation talk");
+      if (/doi\.org|handle\.net|arxiv/i.test(href)) w.push("paper article publication read");
+      if (/\.pdf$/i.test(href)) w.push("pdf portfolio document");
+      if (/zenodo/i.test(href)) w.push("zenodo dataset");
+      const host = href.match(/^https?:\/\/(?:www\.)?([^/]+)/);
+      if (host && !/github\.io$/.test(host[1])) w.push(host[1].replace(/\./g, " "));   // the site's own pages live on github.io: not "GitHub"
+      return w.join(" ");
+    };
+    $$("#v-news .card").forEach(c => { const t = $("h3", c).textContent; add(t, $(".meta .mono", c).textContent + " · " + $("p", c).textContent, "News", "#news/" + idFor(c, "n-", t), linkWords(c)); });
+    $$("#v-about .row, #v-work .row").forEach(r => {
+      const view = r.closest(".view").id.slice(2);
+      const parts = r.children; const body = parts[1]; if (!body) return;
+      const small = $("small", body)?.textContent || "";
+      const title = body.textContent.replace(small, "").trim();
+      let h = r.closest(".rows"); let g = h && h.previousElementSibling; while (g && !g.matches("h2, h3")) g = g.previousElementSibling;
+      const grp = g ? g.textContent : "";
+      const kind = view === "about" ? "CV" : ({ "Peer-reviewed papers": "Paper", "Theses": "Thesis", "Talks & teaching": "Talk", "Data & code": "Data" }[grp] || "Work");
+      add(title, [parts[0].textContent, small].filter(Boolean).join(" · "), kind, "#" + view + "/" + idFor(r, view[0] + "-", title), grp + " " + linkWords(r));
+    });
+  })();
+
+  let hits = [], sel = 0;
+  function render() {
+    const words = norm(q.value).trim().split(/\s+/).filter(Boolean);
+    if (!words.length) hits = items.filter(i => i.kind === "Project" || i.kind === "Page");
+    else hits = items.map(i => {
+      if (!words.every(w => i.hay.includes(w))) return null;
+      const t = norm(i.title); let score = 0;
+      words.forEach(w => { if (t.startsWith(w)) score += 6; else if (new RegExp("\\b" + w).test(t)) score += 4; else if (t.includes(w)) score += 2; });
+      if (i.kind === "Project") score += 2; if (i.kind === "Page" || i.kind === "Section") score += 1;
+      return { i, score };
+    }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 40).map(x => x.i);
+    sel = 0;
+    const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    res.innerHTML = (words.length ? "" : '<div class="lbl cap">Jump to</div>') +
+      (hits.length ? hits.map((h, n) => `<a href="${h.href}" role="option" id="sr${n}" aria-selected="${n === 0}"><b>${esc(h.title)}</b><small>${esc(h.sub)}</small><span class="k cap">${esc(h.kind)}</span></a>`).join("")
+                   : `<div class="none">Nothing found for “${esc(q.value)}”.</div>`);
+    q.setAttribute("aria-activedescendant", hits.length ? "sr0" : "");
+  }
+  function mark(n) {
+    if (!hits.length) return; sel = (n + hits.length) % hits.length;
+    $$("a", res).forEach((a, i) => a.setAttribute("aria-selected", i === sel));
+    const a = $("#sr" + sel); a.scrollIntoView({ block: "nearest" }); q.setAttribute("aria-activedescendant", a.id);
+  }
+  function openSearch() {
+    if (srch.classList.contains("open")) return q.select();
+    history.pushState({ ...(history.state || {}), s: 1 }, "");   // Back closes the search
+    srch.classList.add("open"); document.body.classList.add("lock");
+    q.value = ""; render(); setTimeout(() => q.focus(), 30);
+  }
+  function hideSearch() { srch.classList.remove("open"); if (!$(".pop.open")) document.body.classList.remove("lock"); q.blur(); }
+  function closeSearch() { if (history.state && history.state.s) history.back(); else hideSearch(); }
+  function go(href) {
+    const m = href.match(/^#\w+\/(p-[\w-]+)$/);
+    if (m) href = "#" + here() + "/" + m[1];
+    hideSearch();
+    // replace the search entry, so Back from the result returns to where the search began
+    history.replaceState(null, "", href); route(true);
+  }
+  addEventListener("popstate", () => { if (srch.classList.contains("open") && !(history.state && history.state.s)) hideSearch(); });
+  $("#sbtn").addEventListener("click", openSearch);
+  srch.addEventListener("click", e => {
+    if (e.target === srch || e.target.closest("[data-sclose]")) return closeSearch();
+    const a = e.target.closest("a"); if (a) { e.preventDefault(); e.stopPropagation(); go(a.getAttribute("href")); }
+  });
+  q.addEventListener("input", render);
+  res.addEventListener("mousemove", e => { const a = e.target.closest("a"); if (a) { const n = +a.id.slice(2); if (n !== sel) mark(n); } });
+  addEventListener("keydown", e => {
+    const open = srch.classList.contains("open");
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); open ? closeSearch() : openSearch(); return; }
+    if (!open && e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); return; }
+    if (!open) return;
+    if (e.key === "Escape") { e.preventDefault(); closeSearch(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); mark(sel + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); mark(sel - 1); }
+    else if (e.key === "Enter" && hits[sel]) { e.preventDefault(); go(hits[sel].href); }
+  });
+
+  // ── CV: the PDF as a 3D flipbook (DearFlip), loaded on first open
+  (function cvBook() {
+    // DearFlip and jQuery are loaded from their own sites
+    const box = $("#cv-book"), DF = "https://dearflip.com/wp-content/plugins/dflip/assets/";
+    let started = false;
+    const css = href => new Promise(ok => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; l.onload = ok; l.onerror = ok; document.head.append(l); });
+    const js = src => new Promise((ok, no) => { const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = no; document.body.append(t); });
+    async function start() {
+      if (started) return; started = true;
+      window.dFlipLocation = DF;   // tells DearFlip where its 3D and PDF libraries live
+      await Promise.all([css(DF + "css/dflip.min.css"), css(DF + "css/themify-icons.min.css")]);
+      if (!window.jQuery) await js("https://code.jquery.com/jquery-3.7.1.min.js");
+      await js(DF + "js/dflip.min.js");
+      const el = $("#cvflip");
+      const app = window.jQuery(el).flipBook(new URL(box.dataset.pdf, location.href).href, {
+        webgl: true, height: el.clientHeight, backgroundColor: "transparent",
+        soundEnable: true, enableDownload: false, autoEnableOutline: false, paddingBottom: 72,
+        hideControls: "outline,thumbnail,share,search,print,play,more,startPage,endPage,pageMode,sound,altPrev,altNext,download"
+      });
+      const t0 = Date.now();
+      const watch = setInterval(() => {
+        if ((app.provider && app.provider.pdfDocument) || Date.now() - t0 > 20000) { clearInterval(watch); const l = $("#cvload"); if (l) l.remove(); }
+      }, 200);
+    }
+    function openCV() {
+      if (box.classList.contains("open")) return;
+      history.pushState({ ...(history.state || {}), cv: 1 }, "");   // Back closes the CV
+      box.classList.add("open"); document.body.classList.add("lock");
+      start().catch(() => { $("#cvload").textContent = "The CV could not be opened here."; });
+    }
+    function hideCV() { box.classList.remove("open"); if (!$(".pop.open") && !srch.classList.contains("open")) document.body.classList.remove("lock"); }
+    function closeCV() { if (history.state && history.state.cv) history.back(); else hideCV(); }
+    addEventListener("popstate", () => { if (box.classList.contains("open") && !(history.state && history.state.cv)) hideCV(); });
+    document.addEventListener("click", e => {
+      const t = e.target.closest("[data-cv]");
+      if (t && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); e.stopImmediatePropagation(); openCV(); }
+    }, true);
+    box.addEventListener("click", e => { if (e.target === box || e.target.closest("[data-cvclose]")) closeCV(); });
+    addEventListener("keydown", e => { if (box.classList.contains("open") && !srch.classList.contains("open") && e.key === "Escape") { e.preventDefault(); closeCV(); } });
+  })();
+
+  // intro: once per visit
+  const intro = $("#intro");
+  const landing = !location.hash || location.hash === "#home";
+  if (sessionStorage.getItem("seen") || reduce || !landing) {
+    intro.classList.add("gone"); document.body.classList.remove("loading"); route();
+  } else {
+    sessionStorage.setItem("seen", "1"); route();
+    setTimeout(() => intro.classList.add("out"), 900);
+    setTimeout(() => { document.body.classList.remove("loading"); }, 1350);
+    setTimeout(() => intro.classList.add("gone"), 1800);
+  }
+})();
+</script>
+</body>
+</html>

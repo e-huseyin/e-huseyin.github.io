@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>X-DigCheck · ArcheoFOSS 2026</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✳️</text></svg>">
+
+<!-- Calibri is used when installed; Carlito is its metric-compatible open substitute (INFINITY template) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&family=Inter:wght@700&family=JetBrains+Mono:wght@400;600&display=swap">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="css/infinity.css">
+<link rel="stylesheet" href="css/xdig.css">
+<link rel="stylesheet" href="css/profiles.css">
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ═══════════════════════════ 1 · COVER ═══════════════════════════ -->
+<section class="l-cover rays x-cover t-long" data-state="cover">
+  <div class="brand rise"><img src="assets/img/infinity-logo-white.png" alt="INFINITY"><span class="sep"></span><img src="assets/img/unibo-logo-white.png" alt="Alma Mater Studiorum – Università di Bologna"></div>
+  <p class="af-top rise">ARCHEO.FOSS 2026</p>
+  <div class="event rise" style="--i:1">
+    <p class="af">30 November 2026</p>
+  </div>
+  <!-- title proposed by Célian Ringwald (e-mail, 27 Nov 2026). Title in the ArcheoFOSS programme, to restore it remove "t-long" from the section and use:
+       <h1 class="rise" style="--i:2">X-DigCheck:</h1>
+       <h2 class="rise" style="--i:3">Co-Evolving Application Profiles and Knowledge Graphs, Demonstrated on the RTI Documentation of Rupe Magna</h2> -->
+  <h1 class="rise" style="--i:2">Towards Iterative and Modular Application Profiles for Archaeological Documentation:</h1>
+  <h2 class="rise" style="--i:3">From X-DigCheck and the semRTI Profile to Future Developments</h2>
+  <div class="byline rise" style="--i:4">
+    <p class="authors"><span class="presenter">Hüseyin Erdoğan<sup>1</sup></span> · Valentina Presutti<sup>2</sup> · Cristiano Putzolu<sup>1</sup> · <span class="presenter">Célian Ringwald<sup>3</sup></span></p>
+    <p class="univ">Alma Mater Studiorum – University of Bologna</p>
+    <ol class="depts"><li><sup>1</sup> Department of History and Cultures</li><li><sup>2</sup> Department of Modern Languages, Literatures and Cultures</li><li><sup>3</sup> Department of Computer Science and Engineering (DISI)</li></ol>
+  </div>
+  <figure class="cover-logo"><img src="assets/img/xdig-logo.png" alt="X-DigCheck logo"></figure>
+  <img class="funding" src="assets/img/eu-funding-white.png" alt="Funded by the European Union, Horizon Europe grant agreement No 101233051">
+  <aside class="notes">
+    <p>[ArcheoFOSS 2026 · 30 Nov · Aula Prodi · 14:20–14:35 · presented by Hüseyin Erdoğan and Célian Ringwald]</p>
+    <p>[~0:30 · 00:00–00:30 · talk: 15:00] · no clicks</p>
+    <p>Good afternoon, everyone. I'm Hüseyin, and today, together with my colleague Célian, we will present X-DigCheck, an open-source tool for co-evolving application profiles and knowledge graphs: it keeps the model and the data aligned while both evolve.</p>
+  </aside>
+</section>
+
+<!-- ═══════════════════════════ 2 · RUPE MAGNA ═══════════════════════════ -->
+<section class="acc-1 x-rupe">
+  <p class="kick">01 · the use case · the site</p>
+  <h2 class="sub">Rupe Magna, Grosio <small>Valtellina · Alpine rock art from the Late Neolithic to the Iron Age <span class="ref">[1]</span></small></h2>
+  <div class="frame">
+    <figure class="photo kenburns"><img class="zoom" src="assets/img/rupe-landscape.jpg" alt="The Rupe Magna outcrop in Grosio, Valtellina"><figcaption>Parco delle Incisioni Rupestri di Grosio</figcaption></figure>
+    <div class="inv">
+      <div class="inv-n">
+        <div class="rise" style="--i:2"><b data-num="5454">5,454</b><span>marks recorded in the 1990s <span class="ref">[2]</span></span></div>
+        <div class="rise" style="--i:3"><b data-num="2987">2,987</b><span>significant figures <span class="ref">[2]</span><small>dot groups and scattered pecking excluded</small></span></div>
+      </div>
+      <div class="inv-bar" role="img" aria-label="Repertoire: cup marks and channels 60.85%, anthropomorphs 29.09%, unidentified 5.21%, spirals and meanders 1.90%, geometric 1.83%, zoomorphs and others">
+        <i style="--w:60.85; --c:#858193; --i:0"></i><i style="--w:29.09; --c:var(--lilac); --i:1"></i><i style="--w:5.21; --c:#5e6374; --i:2"></i><i style="--w:1.90; --c:var(--green); --i:3"></i><i style="--w:1.83; --c:#d2c8d7; --i:4"></i><i style="--w:1.09; --c:var(--sun); --i:5"></i>
+      </div>
+      <ul class="inv-key">
+        <li style="--c:#858193"><b>60.85%</b> cup marks &amp; channels</li>
+        <li style="--c:var(--lilac)"><b>29.09%</b> anthropomorphs</li>
+        <li style="--c:#5e6374"><b>5.21%</b> unidentified figures</li>
+        <li style="--c:var(--green)"><b>1.90%</b> spirals &amp; meanders</li>
+        <li style="--c:#d2c8d7"><b>1.83%</b> geometric figures</li>
+        <li style="--c:var(--sun)"><b>23</b> zoomorphs · artefacts, crosses, a footprint</li>
+      </ul>
+      <p class="src">Repertoire, percentages as published <span class="ref">[2]</span> · category total 2,994</p>
+    </div>
+    <ol class="tl">
+      <li class="fragment" data-fragment-index="0"><img src="assets/img/contact-tracing-1990s.jpg" alt="Contact tracing on the Rupe Magna surface in the 1990s"><div><span class="yr">1990s</span><b>Contact tracing</b><small>780 plastic sheets · 342 m² of engraved surface <span class="ref">[3]</span></small></div></li>
+      <li class="fragment" data-fragment-index="1"><img src="assets/img/dome-field.jpg" alt="The portable RTI dome on the rock"><div><span class="yr">September 2025</span><b>RTI campaign</b><small><span data-num="40">40</span> sessions on <span data-num="11">11</span> engraved figures <span class="ref">[1]</span></small></div></li>
+      <li class="fragment" data-fragment-index="2"><svg class="kg" viewBox="0 0 150 102" role="img" aria-label="A knowledge graph"><g class="ke"><line x1="75" y1="51" x2="30" y2="24"/><line x1="75" y1="51" x2="122" y2="22"/><line x1="75" y1="51" x2="26" y2="80"/><line x1="75" y1="51" x2="120" y2="82"/><line x1="30" y1="24" x2="26" y2="80"/><line x1="122" y1="22" x2="120" y2="82"/><line x1="75" y1="51" x2="76" y2="12"/><line x1="75" y1="51" x2="74" y2="92"/><line x1="30" y1="24" x2="76" y2="12"/><line x1="120" y1="82" x2="74" y2="92"/></g><circle class="kn c" cx="75" cy="51" r="9" style="--i:0"/><circle class="kn" cx="30" cy="24" r="6" style="--i:1"/><circle class="kn" cx="122" cy="22" r="6" style="--i:2"/><circle class="kn" cx="26" cy="80" r="6" style="--i:3"/><circle class="kn" cx="120" cy="82" r="6" style="--i:4"/><circle class="kn s" cx="76" cy="12" r="4.5" style="--i:5"/><circle class="kn s" cx="74" cy="92" r="4.5" style="--i:6"/></svg><div><span class="yr">2026</span><b>Knowledge graph</b><small>RupeMagna-RTI · ~148k triples, checked turn by turn <span class="ref">[4]</span></small></div></li>
+    </ol>
+  </div>
+  <aside class="slide-references" aria-label="References"><ol><li><span class="reference-number">[1]</span><a href="https://doi.org/10.5281/zenodo.21300400" target="_blank" rel="noopener">H. Erdoğan, “Digital documentation of the Rupe Magna: A FAIR data framework and a portable RTI dome,” Master’s thesis, Univ. Bologna, Bologna, Italy, 2025, doi: 10.5281/zenodo.21300400.</a></li><li><span class="reference-number">[2]</span>A. Arcà, “I numeri,” in <em>Rupe Magna: La roccia incisa più grande delle Alpi</em>. Sondrio, Italy: Consorzio per il Parco delle Incisioni Rupestri di Grosio, 1995, pp. 119–124.</li><li><span class="reference-number">[3]</span>A. Arcà, “Rilevamento e documentazione,” in <em>Rupe Magna: La roccia incisa più grande delle Alpi</em>. Sondrio, Italy: Consorzio per il Parco delle Incisioni Rupestri di Grosio, 1995, pp. 111–118.</li><li><span class="reference-number">[4]</span><a href="https://arxiv.org/abs/2609.07694" target="_blank" rel="noopener">H. Erdoğan, V. Presutti, C. Putzolu, and C. Ringwald, “X-DigCheck: Co-evolving application profiles and knowledge graphs, demonstrated on the RTI documentation of Rupe Magna,” in <em>ISWC 2026 Companion Vol.</em>, Bari, Italy, Oct. 2026, arXiv:2609.07694.</a></li></ol></aside>
+  <aside class="notes">
+    <p>[~1:15 · 00:30–01:45]</p>
+    <p>Our work began at Rupe Magna, the first fieldwork of 3DArcheo, one of the use cases of INFINITY, a Horizon Europe project.</p>
+    <p>Rupe Magna is a large phyllite outcrop, about 84 by 35 metres, with rock art from the Late Neolithic to the Iron Age.</p>
+    <p><b>[→]</b> In the 1990s the rock was documented by contact tracing: 5,454 marks were recorded, 2,987 of them significant figures, mostly cup marks followed by human figures.</p>
+    <p><b>[→]</b> In September 2025, with a portable RTI dome, we carried out 40 acquisition sessions on 11 engraved figures.</p>
+    <p><b>[→]</b> Today these data live in a knowledge graph, RupeMagna-RTI, that we will publish soon. In this talk we will explain how we built it, and how we kept the data correct.</p>
+  </aside>
+</section>
+
+<!-- ═══════════════════════════ 3 · RTI DOME ═══════════════════════════ -->
+<section class="acc-1 x-dome" id="rti-dome">
+  <p class="kick">01 · the use case · RTI</p>
+  <h2 class="sub">1 figure. 48 lights. 48 images. <small>Reflectance Transformation Imaging</small></h2>
+<div class="dome-lab" data-rti-dome>
+<svg viewBox="0 0 780 590" role="group" aria-label="Interactive perspective model of the 48-light RTI dome"><title>RTI dome: sequential illumination of a fixed surface</title></svg>
+<div class="dome-console">
+<p class="d-kicker">Acquisition sequence</p>
+<output aria-label="Captured photographs">00 / 48</output>
+<progress value="0" max="48" aria-label="Capture progress"></progress>
+<div><p class="d-meta"><span>Elevation / azimuth</span><b data-elevation>— / —</b></p><p class="d-meta"><span>Field time</span><b data-field-time>0:00</b></p></div>
+<div class="d-controls"><button type="button" data-play aria-pressed="false">▶ Run sequence</button><button type="button" data-step aria-label="Next LED">+1</button><button type="button" data-reset aria-label="Reset sequence">↺</button></div>
+<label>Playback <select data-speed aria-label="Sequence playback speed"><option value="500">Demo · 6×</option><option value="3000">Field · 1×</option></select></label>
+<label>Orbit view <input data-orbit type="range" min="-180" max="180" value="-27" aria-label="Rotate the diagram horizontally"></label>
+<label>Elevation view <input data-tilt type="range" min="12" max="78" value="46" aria-label="Tilt the diagram viewpoint vertically"></label>
+<button type="button" class="d-surface-view" data-surface-view>↗ Inspect surface</button>
+<p class="d-hint">Drag to orbit · scroll to zoom<br>Double-click to reset zoom<br>Source tracing · illustrative incision depth <span class="ref">[1], [3], [5]</span></p>
+</div>
+</div>
+  <aside class="slide-references" aria-label="References"><ol><li><span class="reference-number">[1]</span><a href="https://doi.org/10.5281/zenodo.21300400" target="_blank" rel="noopener">H. Erdoğan, “Digital documentation of the Rupe Magna: A FAIR data framework and a portable RTI dome,” Master’s thesis, Univ. Bologna, Bologna, Italy, 2025, doi: 10.5281/zenodo.21300400.</a></li><li><span class="reference-number">[3]</span>A. Arcà, “Rilevamento e documentazione,” in <em>Rupe Magna: La roccia incisa più grande delle Alpi</em>. Sondrio, Italy: Consorzio per il Parco delle Incisioni Rupestri di Grosio, 1995, pp. 111–118.</li><li><span class="reference-number">[5]</span><a href="https://www.ccsp.it/wp-content/uploads/2021/04/bcsp41_pp33-46.pdf" target="_blank" rel="noopener">A. E. Fossati, “Pubblico e privato nella tradizione rupestre della Valcamonica, Italia,” <em>Bollettino del Centro Camuno di Studi Preistorici</em>, vol. 41, pp. 33–46, 2016.</a></li></ol></aside>
+  <aside class="notes">
+    <p>[~1:30 · 01:45–03:15]</p>
+    <p>RTI is based on the principle of raking light: in a way, it is the digital version of looking at the rock under grazing light. The camera stays still and the direction of the light changes at every shot, so we obtain many photographs of the same surface.</p>
+    <p><b>[click: ▶ Run sequence]</b> (about 25 seconds) In this animation you see a goat figure engraved in the rock. The 48 lights of the dome switch on one after another, and one photograph is taken for each.</p>
+    <p>(when the animation ends) The photographs are then turned into an interactive model, in which we can move the light virtually and examine the details of the surface.</p>
+    <p>RTI documents these figures and makes it possible to study them digitally. Researchers can also look at the figures traced in earlier studies and compare the two, which takes the research a step further.</p>
+  </aside>
+</section>
+
+<!-- ═══════════════════════════ 4 · FILES → LINKED KNOWLEDGE ═══════════════════════════ -->
+<section class="acc-1 x-files">
+  <p class="kick">01 · the use case · the data</p>
+  <h2 class="sub">From fragmented files to linked knowledge <small>what one RTI session leaves behind, and what we decided to do with it</small></h2>
+  <div class="frame">
+    <div class="fstage">
+      <span class="fragment trig" data-fragment-index="2"></span>
+      <svg viewBox="0 0 760 480" aria-hidden="true">
+        <path class="e" style="--i:0" pathLength="1" d="M280 45 H206"/><path class="ah" style="--i:0" d="M206 45 l9 -5 v10 z"/>
+        <text class="el" style="--i:0" x="243" y="36" text-anchor="middle">documents</text>
+        <path class="e" style="--i:1" pathLength="1" d="M480 45 H554"/><path class="ah" style="--i:1" d="M554 45 l-9 -5 v10 z"/>
+        <text class="el" style="--i:1" x="517" y="36" text-anchor="middle">produces</text>
+        <path class="e" style="--i:2" pathLength="1" d="M100 190 V86"/><path class="ah" style="--i:2" d="M100 86 l-5 9 h10 z"/>
+        <text class="el" style="--i:2" x="108" y="142">describes</text>
+        <path class="e" style="--i:3" pathLength="1" d="M380 190 V86"/><path class="ah" style="--i:3" d="M380 86 l-5 9 h10 z"/>
+        <text class="el" style="--i:3" x="388" y="142">exposure · equipment</text>
+        <path class="e" style="--i:4" pathLength="1" d="M660 80 V184"/><path class="ah" style="--i:4" d="M660 184 l-5 -9 h10 z"/>
+        <text class="el" style="--i:4" x="668" y="136">developed</text>
+        <path class="e" style="--i:5" pathLength="1" d="M660 260 V364"/><path class="ah" style="--i:5" d="M660 364 l-5 -9 h10 z"/>
+        <text class="el" style="--i:5" x="668" y="316">fitted</text>
+        <path class="e" style="--i:6" pathLength="1" d="M480 405 H554"/><path class="ah" style="--i:6" d="M554 405 l-9 -5 v10 z"/>
+        <text class="el" style="--i:6" x="517" y="396" text-anchor="middle">parameters</text>
+        <path class="e" style="--i:7" pathLength="1" d="M660 440 V464 H100 V446"/><path class="ah" style="--i:7" d="M100 446 l-5 9 h10 z"/>
+        <text class="el" style="--i:7" x="380" y="458" text-anchor="middle">published as</text>
+      </svg>
+      <div class="fn" style="--x:0px; --y:10px; --dx:380px; --dy:160px; --r:-5deg; --i:0; --c:var(--sun)"><b>Rock-art figure</b><span>one of the 11 engraved figures</span></div>
+      <div class="fn" style="--x:280px; --y:10px; --dx:240px; --dy:380px; --r:5deg; --i:1"><b>RTI session</b><span>dome · camera · date</span></div>
+      <div class="fn" style="--x:560px; --y:10px; --dx:-20px; --dy:50px; --r:-3deg; --i:2; --c:var(--teal)"><b>48 RAW photographs</b><span>one per LED</span></div>
+      <div class="fn" style="--x:0px; --y:190px; --dx:300px; --dy:-170px; --r:4deg; --i:3; --c:var(--pink)"><b>Field annotations</b><span>position on the rock · conditions · observations</span></div>
+      <div class="fn" style="--x:280px; --y:190px; --dx:-190px; --dy:0px; --r:6deg; --i:4; --c:var(--teal)"><b>EXIF headers</b><span>camera and exposure metadata of each image</span></div>
+      <div class="fn" style="--x:560px; --y:190px; --dx:-550px; --dy:150px; --r:3deg; --i:5; --c:var(--teal)"><b>JPEG images</b><span>developed from RAW (Darktable)</span></div>
+      <div class="fn" style="--x:0px; --y:370px; --dx:560px; --dy:-140px; --r:8deg; --i:6; --c:var(--green)"><b>Published dataset</b><span>distribution · licence · CC BY 4.0</span></div>
+      <div class="fn" style="--x:280px; --y:370px; --dx:-260px; --dy:-330px; --r:-7deg; --i:7; --c:var(--teal)"><b>RelightLab JSON</b><span>processing parameters <span class="ref">[6]</span></span></div>
+      <div class="fn" style="--x:560px; --y:370px; --dx:-300px; --dy:-10px; --r:-9deg; --i:8; --c:var(--teal)"><b>RTI model</b><span>PTM / HSH, web-ready</span></div>
+    </div>
+    <div class="side fside">
+      <ol class="steps">
+        <li><b>Scattered data</b><span>photos, metadata, processing files, field notes: heterogeneous, partial, spread out</span></li>
+        <li class="fragment" data-fragment-index="0"><b>What we need</b><span>keep every link (photo, light, processing, figure) to query, reuse and share it</span></li>
+        <li class="fragment" data-fragment-index="1"><b>Our choice: Semantic Web</b><span>RDF graphs, shared ontologies, SPARQL: interoperable and FAIR by design</span></li>
+        <li class="fragment hl" data-fragment-index="2"><b>semRTI</b><span>takes the information we want and makes it structured, following the profile</span></li>
+      </ol>
+      <div class="fnum">
+        <div class="card"><b>48</b><span>images per session, one per LED <span class="ref">[4]</span></span></div>
+        <div class="card"><b><span data-num="24">24</span> / 40</b><span>datasets published, with processing and publication layers <span class="ref">[4]</span></span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="slide-references" aria-label="References"><ol><li><span class="reference-number">[4]</span><a href="https://arxiv.org/abs/2609.07694" target="_blank" rel="noopener">H. Erdoğan, V. Presutti, C. Putzolu, and C. Ringwald, “X-DigCheck: Co-evolving application profiles and knowledge graphs, demonstrated on the RTI documentation of Rupe Magna,” in <em>ISWC 2026 Companion Vol.</em>, Bari, Italy, Oct. 2026, arXiv:2609.07694.</a></li><li><span class="reference-number">[6]</span><a href="https://github.com/cnr-isti-vclab/relight" target="_blank" rel="noopener">F. Ponchio, A. Muntoni, M. Potenziani, and P. Cignoni, <em>RelightLab: A RTI library for creating and visualizing reflectance transformation imaging</em>. (2024). [Software]. Available: https://github.com/cnr-isti-vclab/relight</a></li></ol></aside>
+  <aside class="notes">
+    <p>[~1:10 · 03:15–04:25]</p>
+    <p>In each RTI session we collect 48 RAW images and their EXIF metadata that hold the camera settings. In addition, RelightLab, the open-source software that processes the images, exports the processing parameters as JSON thanks to our plugin.</p>
+    <p>All of this is heterogeneous, partial data, are scattered across cameras, software and notebooks.</p>
+    <p><b>[→]</b> We must connect each figure to its photographs and their acquisition and elaboration parameters.</p>
+    <p><b>[→]</b> We relay on Semantic Web technologies that support interoperability by design and follow the FAIR principles.</p>
+    <p><b>[→]</b> (the files gather into one graph) To integrate this data, we developed a tool called semRTI.</p>
+  </aside>
+</section>
+
+<!-- ═══════════════════════════ 5 · semRTI ═══════════════════════════ -->
+<section class="acc-1 x-sem">
+  <p class="kick">01 · the use case · semRTI</p>
+  <h2 class="sub">semRTI: declarative lifting <small>acquisition outputs + field annotations → a FAIR, regenerable RDF/Turtle graph</small></h2>
+  <div class="frame">
+    <div class="lift" aria-label="EXIF headers, RelightLab JSON and the manual annotation block flow through SPARQL Anything CONSTRUCT and OWL reasoning into the knowledge graph">
+      <svg viewBox="0 0 600 430" aria-hidden="true">
+        <path class="w" d="M190 58 C215 58 205 195 230 195"/>
+        <path class="w" d="M190 208 L230 208"/>
+        <path class="w" d="M190 358 C215 358 205 222 230 222"/>
+        <path class="w" d="M390 200 C420 200 410 80 440 80"/>
+        <path class="w" d="M520 120 L520 300"/>
+        <path class="w dash" d="M190 232 C300 380 380 362 440 360"/>
+        <text class="wl" x="268" y="356">RelightLab plugin [6] · Turtle sidecar per PTM/HSH</text>
+      </svg>
+      <div class="nd src a rise" style="left:0;top:20px;--i:1"><b>EXIF headers</b><span>metadata embedded in each image</span></div>
+      <div class="nd src b rise" style="left:0;top:170px;--i:2"><b>RelightLab JSON</b><span>PTM / HSH descriptors</span></div>
+      <div class="nd src c rise" style="left:0;top:320px;--i:3"><b>Annotation block</b><span>object, position on the rock, conditions, field notes</span></div>
+      <div class="nd mid pop" style="left:230px;top:160px;--i:5"><b>SPARQL Anything <span class="ref">[7]</span></b><span>CONSTRUCT mappings written <em>against the profile</em>, queried in situ</span></div>
+      <div class="nd own pop" style="left:440px;top:40px;--i:7"><b>OWL reasoning</b><span>materialise the profile's entailments</span></div>
+      <div class="nd kg pop" style="left:440px;top:300px;--i:9"><b data-num="148" data-pre="~" data-suf="k">~148k</b><span>triples · full regeneration <span class="ref">[4]</span></span></div>
+      <i class="pt a"></i><i class="pt a" style="--o:-.8s"></i><i class="pt b"></i><i class="pt b" style="--o:-1.2s"></i><i class="pt c"></i><i class="pt c" style="--o:-.4s"></i><i class="pt m"></i><i class="pt m" style="--o:-1s"></i><i class="pt k"></i><i class="pt p"></i><i class="pt p" style="--o:-1.6s"></i>
+    </div>
+    <div class="side">
+      <pre class="code rise" style="--i:4"><code><span class="cm"># abridged from semRTI · construct-photos.sparql [8]</span>
+<span class="kw">CONSTRUCT</span> {
+  ?photoJpgURI <span class="kw">a</span> chs:Result, a-cd:PhotographicDocumentation ;
+      dct:created ?createDateTime ;
+      a-cd:digitalFileName ?fileNameJpg .
+} <span class="kw">WHERE</span> {
+  <span class="kw">SERVICE</span> &lt;<span class="st">x-sparql-anything:…</span>&gt; {
+    ?root <span class="kw">a</span> fx:root ; ?idx ?exifItem .
+    ?exifItem xyz:FileName ?fileName .
+    <span class="kw">OPTIONAL</span> { ?exifItem xyz:CreateDate ?createDateRaw }
+  } <span class="cm"># … URIs, labels, provenance</span>
+}</code></pre>
+      <div class="card call fragment"><b>Traceable → regenerable</b><span>Every asserted triple remains traceable to its EXIF field, JSON attribute or manual annotation: the whole graph is <strong>regenerated automatically</strong> whenever the profile or the mappings evolve.</span></div>
+    </div>
+  </div>
+  <aside class="slide-references" aria-label="References"><ol><li><span class="reference-number">[4]</span><a href="https://arxiv.org/abs/2609.07694" target="_blank" rel="noopener">H. Erdoğan, V. Presutti, C. Putzolu, and C. Ringwald, “X-DigCheck: Co-evolving application profiles and knowledge graphs, demonstrated on the RTI documentation of Rupe Magna,” in <em>ISWC 2026 Companion Vol.</em>, Bari, Italy, Oct. 2026, arXiv:2609.07694.</a></li><li><span class="reference-number">[6]</span><a href="https://github.com/cnr-isti-vclab/relight" target="_blank" rel="noopener">F. Ponchio, A. Muntoni, M. Potenziani, and P. Cignoni, <em>RelightLab: A RTI library for creating and visualizing reflectance transformation imaging</em>. (2024). [Software]. Available: https://github.com/cnr-isti-vclab/relight</a></li><li><span class="reference-number">[7]</span><a href="https://doi.org/10.1145/3555312" target="_blank" rel="noopener">L. Asprino, E. Daga, A. Gangemi, and P. Mulholland, “Knowledge graph construction with a façade: A unified method to access heterogeneous data sources on the Web,” <em>ACM Trans. Internet Technol.</em>, vol. 23, no. 1, 2023, doi: 10.1145/3555312.</a></li><li><span class="reference-number">[8]</span><a href="https://codeberg.org/erdoganhuseyin/semRTI" target="_blank" rel="noopener"><em>semRTI and its RelightLab RDF plugin</em>. (2026). Codeberg. [Online]. Available: https://codeberg.org/erdoganhuseyin/semRTI</a></li></ol></aside>
+  <aside class="notes">
+    <p>[~0:40 · 04:25–05:05]</p>
+    <p>Which takes them as input, and produces Knowledge Graph compliant with the indicated application profile. semRTI is based on pyhton, SPARQL Anything and exploits OWL reasoning.</p>
+    <p><b>[→]</b> Every triple is traceable to its source, so the whole graph can be regenerated when the profile or mappings change.</p>
+  </aside>
+</section>
+
+<!-- ═══════════════════════════ 6 · CHS-ODP · Célian Ringwald, 3DArcheo #/6 ═══════════════════════════ -->
+<section class="acc-1 x-odp" data-fit-refs>
+  <p class="kick">01 · the use case · the model</p>
+  <h2 class="sub">A shared pattern <small>CHS-ODP <span class="ref">[9]</span>, aligned with CIDOC CRM <span class="ref">[10]</span> and ArCo <span class="ref">[11]</span> · from <span class="ref">[12]</span></small></h2>
+  <div class="frame" data-odp>
+    <div class="odp-bar">
+      <div class="grp"><span class="kicker">Layers</span><button class="btn lay" style="--c:var(--l-survey)" data-layer="survey">Survey</button><button class="btn lay" style="--c:var(--l-obs)" data-layer="obs">Observation</button><button class="btn lay" style="--c:var(--l-tech)" data-layer="tech">Technical</button><button class="btn lay" style="--c:var(--l-interp)" data-layer="interp">Interpretation</button></div>
+      <div class="grp"><span class="kicker">Overlay a profile</span><button class="btn prof" style="--c:var(--num)" data-profile="rti">RupeMagna RTI</button><button class="btn prof" style="--c:var(--lilac)" data-profile="cer">CeramiX</button></div>
+    </div>
+    <div class="odp-info card"></div>
+    <div class="odp-graph"></div>
+  </div>
+  <aside class="slide-references" aria-label="References"><ol><li><span class="reference-number">[9]</span>F. Cappa <em>et al.</em>, “An ontology design pattern for cultural heritage surveys,” in <em>Proc. 3rd Int. Workshop Semantic Digital Humanities (SemDH 2026)</em>, co-located with ESWC 2026, CEUR-WS.org, 2026, to be published.</li><li><span class="reference-number">[10]</span><a href="https://doi.org/10.1609/aimag.v24i3.1720" target="_blank" rel="noopener">M. Doerr, “The CIDOC conceptual reference module: An ontological approach to semantic interoperability of metadata,” <em>AI Mag.</em>, vol. 24, no. 3, pp. 75–92, 2003, doi: 10.1609/aimag.v24i3.1720.</a></li><li><span class="reference-number">[11]</span><a href="https://doi.org/10.1007/978-3-030-30796-7_3" target="_blank" rel="noopener">V. A. Carriero <em>et al.</em>, “ArCo: The Italian cultural heritage knowledge graph,” in <em>The Semantic Web – ISWC 2019</em> (LNCS, vol. 11779). Cham, Switzerland: Springer, 2019, pp. 36–52, doi: 10.1007/978-3-030-30796-7_3.</a></li><li><span class="reference-number">[12]</span><a href="https://cringwald.codeberg.page/3DArcheo-usecase-slides/" target="_blank" rel="noopener">C. Ringwald, H. Erdoğan, and C. Putzolu, “3DArcheo: Documenting not only the data, but the reasoning behind them,” presented at the INFINITY Online Plenary Meeting, Oct. 2026. [Online]. Available: https://cringwald.codeberg.page/3DArcheo-usecase-slides/</a></li></ol></aside>
+  <aside class="notes">
+    <p>[~1:10 · 05:05–06:15]</p>
+    <p>We reused the Cultural Heritage Survey ontology design pattern, which includes four layers.</p>
+    <p><b>[click: Survey]</b> Survey Layer represent every survey, within a CulturalHeritageProject, targets a CulturalProperty or a FeatureOfInterest.</p>
+    <p><b>[click: Observation]</b> Observation Layer represent acts of observing that use a method and produce results.</p>
+    <p><b>[click: Technical]</b> Technical Layer represent the EquipmentConfiguration, such as our RTI dome, camera and RelightLab.</p>
+    <p><b>[click: Interpretation]</b> Interpretation Layer based on observations, it supports a claim.</p>
+    <p><b>[click: Interpretation again, to clear it]</b> The pattern is aligned with ArCo, CIDOC CRM and DOLCE UltraLight. Application profiles specialise it for the different context.</p>
+    <p><b>[click: RupeMagna RTI]</b> The RTI profile includes RTI Survey is a kind of survey, Rock Art Figure is a kind of cultural property, and the RTI model is a result.</p>
+    <p><b>[click: CeramiX]</b> CeramiX is profile for ceramic fragments from excavation projects. Here the survey is a ceramic excavation survey, the cultural property is a fragment, and what is examined is a stratigraphic unit.</p>
+    <p>Same pattern, specialised twice.</p>
+    <p>(Slide by Célian Ringwald, 3DArcheo deck #/6; classes from rupemagna-rti-1_7-global.ttl and the CeramiX ceramic_ontology.ttl.)</p>
+  </aside>
+</section>
+
+<!-- ═══════════════════════════ 7 · MANY PROFILES · Célian Ringwald, 3DArcheo #/9 ═══════════════════════════ -->
+<section class="acc-1 x-hubs" data-fit-refs>
+  <p class="kick">01 · the use case · beyond RTI</p>
+  <h2 class="sub">Many profiles, one pattern <small>from rock art to the excavation · RupeMagna-RTI <span class="ref">[13]</span>, CeramiX <span class="ref">[14]</span> · from <span class="ref">[12]</span></small></h2>
+  <div class="frame" data-hub>
+    <div data-hub-svg></div>
+    <div class="hub-panel"></div>
+  </div>
+  <aside class="slide-references" aria-label="References"><ol><li><span class="reference-number">[12]</span><a href="https://cringwald.codeberg.page/3DArcheo-usecase-slides/" target="_blank" rel="noopener">C. Ringwald, H. Erdoğan, and C. Putzolu, “3DArcheo: Documenting not only the data, but the reasoning behind them,” presented at the INFINITY Online Plenary Meeting, Oct. 2026. [Online]. Available: https://cringwald.codeberg.page/3DArcheo-usecase-slides/</a></li><li><span class="reference-number">[13]</span><a href="https://codeberg.org/cringwald/RupeMagnaOnto" target="_blank" rel="noopener"><em>RupeMagnaOnto: RupeMagna-RTI application profile, competency questions, SHACL shapes and RDF dataset</em>. (2026). Codeberg. [Online]. Available: https://codeberg.org/cringwald/RupeMagnaOnto</a></li><li><span class="reference-number">[14]</span><a href="https://codeberg.org/cringwald/CeramiX_onto" target="_blank" rel="noopener"><em>CeramiX_onto: An iteration-based ontology for documenting and typologically classifying archaeological ceramic fragments</em>. Codeberg. Accessed: Nov. 29, 2026. [Online]. Available: https://codeberg.org/cringwald/CeramiX_onto</a></li></ol></aside>
+  <aside class="notes">
+    <p>[~0:45 · 06:15–07:00]</p>
+    <p><b>[click: RTI survey]</b> The RTI-survey profile covers a specific technique and its processing workflow.</p>
+    <p><b>[click: Ceramic survey]</b> The ceramic-survey profile, CeramiX, deals with a specific analytical workflow, and it is the first profile aimed at the excavation.</p>
+    <p>Many more profiles can be designed for the different perspectives in archaeological projects and for new field methods such as photogrammetry and 3D model capturing.</p>
+    <p>They are all built on the same core. When many profiles evolve at the same time, each with its own data, we need a tool that keeps all the profiles and their graphs aligned.</p>
+    <p>Our second contribution X-DigCheck adresses this challenge, now Célian will show you how it works.</p>
+    <p>(Slide by Célian Ringwald, 3DArcheo deck #/9.)</p>
+  </aside>
+</section>
+
+<!-- ═══════════════════════════ 8 · X-DIGCHECK LOOP ═══════════════════════════ -->
+<section class="acc-2 x-loop">
+  <p class="kick">02 · X-DigCheck</p>
+  <h2 class="sub">X-DigCheck: one turn of the co-evolution loop <small>an open-source environment that checks the graph against the profile at every turn <span class="ref">[4]</span></small></h2>
+  <div class="frame">
+    <div class="cycle">
+      <svg viewBox="0 0 520 520" aria-hidden="true">
+        <circle class="orbit-bg" cx="260" cy="260" r="190"/>
+        <circle class="orbit-flow" cx="260" cy="260" r="190"/>
+      </svg>
+      <div class="orb"></div><div class="orb t2"></div><div class="orb t3"></div>
+      <div class="hubimg"><img src="assets/img/xdig-logo.png" alt="X-DigCheck"></div>
+      <div class="st s1 pop" style="--i:1"><b>Lift</b><span>data → RDF<br>against the profile</span></div>
+      <div class="st s2 pop" style="--i:3"><b>Check</b><span>CQs · SHACL<br>coverage</span></div>
+      <div class="st s3 pop" style="--i:5"><b>Report</b><span>gaps &amp; stale<br>assumptions</span></div>
+      <div class="st s4 pop" style="--i:7"><b>Revise</b><span>ontology · mappings<br>constraints · data</span></div>
+    </div>
+    <div class="side">
+      <p class="problem">Profiles evolve with domain knowledge <em>and</em> with the data: developed against a fixed ontology, they quickly <strong>drift</strong> from the schema they were meant to capture.</p>
+      <p class="lead fragment">Each turn: <strong>lift</strong> the documentation into the graph, <strong>check</strong> it, read the <strong>report</strong>, <strong>revise</strong> the ontology, the mappings or the data, then regenerate.</p>
+      <div class="checks fragment">
+        <div class="card"><i>1</i><b>Questions</b><span>do the competency questions get an answer?</span></div>
+        <div class="card"><i>2</i><b>Rules</b><span>do the data respect the SHACL shapes?</span></div>
+        <div class="card"><i>3</i><b>Coverage</b><span>is every profile term used, every used term declared?</span></div>
+      </div>
+      <p class="quote fragment">The loop is <strong>domain- and pipeline-agnostic</strong>: semRTI feeds it here, any RDF pipeline can feed it elsewhere.</p>
+    </div>
+  </div>
+  <aside class="slide-references" aria-label="References"><ol><li><span class="reference-number">[4]</span><a href="https://arxiv.org/abs/2609.07694" target="_blank" rel="noopener">H. Erdoğan, V. Presutti, C. Putzolu, and C. Ringwald, “X-DigCheck: Co-evolving application profiles and knowledge graphs, demonstrated on the RTI documentation of Rupe Magna,” in <em>ISWC 2026 Companion Vol.</em>, Bari, Italy, Oct. 2026, arXiv:2609.07694.</a></li></ol></aside>
+  <aside class="notes">
+    [~1:05 · 07:00–08:05] Now X-DigCheck. The starting point: model and data evolve together. A profile is written before the data, and the data keep changing: new sessions, new fields, new processing. Without checks, the two silently drift apart. X-DigCheck makes this drift visible at every turn. [click] One turn: lift the documentation into the graph, check it, read the report, revise the ontology, the mappings or the data, and regenerate. [click] Three checks, in plain words: do our questions get an answer; do the data respect the rules, the SHACL shapes; does the profile cover what the data use, and only that. [click] The loop does not depend on cultural heritage or on semRTI: any pipeline producing RDF against an evolving profile can feed it.
+  </aside>
+</section>
+
+<!-- ═══════════════════════════ 9 · WORKFLOW ═══════════════════════════ -->
+<section class="acc-2 x-flow">
+  <p class="kick">02 · X-DigCheck · workflow</p>
+  <h2 class="sub">Where X-DigCheck sits <small>generation side: semRTI · validation side: X-DigCheck · redrawn from Fig. 1 of <span class="ref">[4]</span></small></h2>
+  <div class="frame">
+    <div class="flow" data-flow></div>
+    <div class="shots">
+      <figure class="rise" style="--i:6"><img class="zoom" src="assets/img/semrti.jpg" alt="semRTI command-line pipeline"><figcaption>semRTI · lifting pipeline</figcaption></figure>
+      <figure class="rise" style="--i:7"><img class="zoom" src="assets/img/xdigcheck-dashboard.png" alt="X-DigCheck project dashboard"><figcaption>X-DigCheck · project advancement</figcaption></figure>
+      <figure class="rise" style="--i:8"><img class="zoom" src="assets/img/viewer.jpg" alt="Rupe Magna Viewer, RTI in the browser"><figcaption>Rupe Magna Viewer · RTI on the web</figcaption></figure>
+    </div>
+  </div>
+  <aside class="slide-references" aria-label="References"><ol><li><span class="reference-number">[4]</span><a href="https://arxiv.org/abs/2609.07694" target="_blank" rel="noopener">H. Erdoğan, V. Presutti, C. Putzolu, and C. Ringwald, “X-DigCheck: Co-evolving application profiles and knowledge graphs, demonstrated on the RTI documentation of Rupe Magna,” in <em>ISWC 2026 Companion Vol.</em>, Bari, Italy, Oct. 2026, arXiv:2609.07694.</a></li></ol></aside>
+  <aside class="notes">
+    [~0:45 · 08:05–08:50] Figure 1 of the paper, redrawn. On the left the data pipeline: RTI capture under the dome, Darktable, the dataset, RelightLab, visualisation, and the human annotation. semRTI lifts them into RDF according to the profile. X-DigCheck then checks ontology–data coverage, derives shapes with OWL2SHACL, and runs SHACL and CQ tests. If a new iteration is needed, we revise ontology, data or mappings and regenerate; otherwise we have a stable KG and profile. Click the screenshots to enlarge.
+  </aside>
+</section>
+
+<!-- ═══════════════════════════ · THE TOOL (parked) ═══════════════════════════ -->
+<template data-parked="THE TOOL: not shown in the 15-minute talk; move the section out of the template to restore it (its reference numbers predate the new numbering)">
+<section class="acc-2 x-env">
+  <p class="kick">02 · X-DigCheck · the tool</p>
+  <h2 class="sub">X-DigCheck: the environment <small>self-contained Docker stack around a SPARQL 1.1 endpoint, browsable or headless</small></h2>
+  <div class="frame">
+    <div class="arch">
+      <div class="fronts">
+        <div class="pill rise" style="--i:1"><b>Browser portal</b><span>knowledge-graph exploration through YASGUI</span></div>
+        <div class="twin rise" style="--i:2">every action ⇄ has a CLI twin</div>
+        <div class="pill rise" style="--i:3"><b>CLI · <code>xdigcheck_cli.py</code></b><span>scripted · repeated · CI-driven runs</span></div>
+      </div>
+      <div class="mechs">
+        <div class="card mech fragment" data-fragment-index="0"><i>1</i><h3>Coverage analysis</h3><p>unused ontology elements, insufficiently described data, modelling mismatches → profile extensions, mapping refinements</p></div>
+        <div class="card mech fragment" data-fragment-index="1"><i>2</i><h3>Competency questions</h3><p>elicited before any axiom (eXtreme Design <span class="ref">[14]</span>), compiled into <strong>SPARQL regression tests</strong> run on every KG version</p></div>
+        <div class="card mech fragment" data-fragment-index="2"><i>3</i><h3>SHACL validation</h3><p>shapes derived from axioms via <strong>OWL2SHACL</strong> <span class="ref">[15]</span> + <strong>manual shapes</strong> for constraints beyond OWL expressivity</p></div>
+      </div>
+      <div class="bus rise" style="--i:4"><span>SPARQL 1.1 protocol</span></div>
+      <div class="stores">
+        <div class="store rise" style="--i:5"><b>Apache Jena Fuseki</b><span>bundled default store</span></div>
+        <em class="rise" style="--i:6">or</em>
+        <div class="store rise" style="--i:6"><b>any SPARQL 1.1 endpoint</b><span>queried live, for an evolving environment</span></div>
+      </div>
+    </div>
+    <div class="side">
+      <figure class="shot rise" style="--i:5"><img class="zoom" src="assets/img/xdigcheck-dashboard.png" alt="X-DigCheck dashboard: ontology, data triples, CQs, SPARQL tests and SHACL shapes"></figure>
+      <div class="card io fragment" data-fragment-index="3"><b>in</b><span>profile and shapes as local files, or a <strong>Git project</strong> following eXtreme Design iterations</span></div>
+      <div class="card io fragment" data-fragment-index="3"><b>out</b><span>reports as <strong>structured Markdown</strong>, e.g. input for an external coding agent that fixes the flagged elements</span></div>
+    </div>
+  </div>
+  <aside class="slide-references" aria-label="References"><ol><li><span class="reference-number">[14]</span><a href="https://doi.org/10.1007/978-3-642-16438-5_9" target="_blank" rel="noopener">E. Blomqvist, V. Presutti, E. Daga, and A. Gangemi, “Experimenting with eXtreme design,” in <em>Proc. EKAW 2010</em> (LNAI, vol. 6317). Heidelberg, Germany: Springer, 2010, pp. 120–134, doi: 10.1007/978-3-642-16438-5_9.</a></li><li><span class="reference-number">[15]</span>E. Ruckhaus, J. Toledo, E. A. Martínez Sarmiento, and O. Corcho, “Lessons learned from the combined development of OWL and SHACL,” in <em>Proc. 13th Knowl. Capture Conf. (K-CAP ’25)</em>, New York, NY, USA: ACM, 2025, pp. 1–4.</li></ol></aside>
+  <aside class="notes">
+    [parked · not in the 15-minute talk] X-DigCheck is a self-contained Docker environment built around Apache Jena Fuseki. Every validation mechanism talks to the graph exclusively through the SPARQL 1.1 protocol, so it also works with any external endpoint. It can be used as a browser portal or headless through a CLI that mirrors every browser action. Three mechanisms: coverage analysis, competency questions compiled to SPARQL regression tests, and SHACL with derived and manual shapes. None of them depends on how the instance data is stored.
+  </aside>
+</section>
+</template>
+
+<!-- ═══════════════════════════ 10 · QUESTIONS FIRST ═══════════════════════════ -->
+<section class="acc-2 x-cq">
+  <p class="kick">02 · X-DigCheck · competency questions</p>
+  <h2 class="sub">Questions first <small>competency questions: what the documentation must be able to answer (eXtreme Design <span class="ref">[15]</span>) · from the CQ files of <span class="ref">[13]</span></small></h2>
+  <div class="frame">
+    <div class="cqcol core">
+      <div class="cqh"><p>from the pattern · CHS-ODP</p><b data-num="8">8</b></div>
+      <p class="card cqq rise" style="--i:1">Which survey activities were performed on a given cultural property or feature?</p>
+      <p class="card cqq rise" style="--i:2">Which experts took part, and with which roles?</p>
+      <p class="card cqq rise" style="--i:3">Which hardware, software and configurations were used?</p>
+      <p class="card cqq rise" style="--i:4">What interpretations are supported by the observations?</p>
+    </div>
+    <div class="cqcol rti">
+      <div class="cqh"><p>for RTI · RupeMagna-RTI</p><b data-num="29" data-dur="2200">29</b></div>
+      <p class="card cqq rise" style="--i:5">Which rock-art figure did a given RTI survey document?</p>
+      <p class="card cqq rise" style="--i:6">Which exposure parameters (ISO, aperture, shutter, focal length) characterise a session?</p>
+      <p class="card cqq rise" style="--i:7">From which raw capture set is a given RTI model derived?</p>
+      <p class="card cqq rise" style="--i:8">Where is a rock-art figure located, and which site is it part of?</p>
+    </div>
+    <div class="cqrun fragment">
+      <p>Each question becomes a <strong>SPARQL query</strong>, re-run on every version of the graph: a <strong>regression test</strong> for the documentation.</p>
+      <div class="cqbars" data-cqbars></div>
+    </div>
+  </div>
+  <aside class="slide-references" aria-label="References"><ol><li><span class="reference-number">[13]</span><a href="https://codeberg.org/cringwald/RupeMagnaOnto" target="_blank" rel="noopener"><em>RupeMagnaOnto: RupeMagna-RTI application profile, competency questions, SHACL shapes and RDF dataset</em>. (2026). Codeberg. [Online]. Available: https://codeberg.org/cringwald/RupeMagnaOnto</a></li><li><span class="reference-number">[15]</span><a href="https://doi.org/10.1007/978-3-642-16438-5_9" target="_blank" rel="noopener">E. Blomqvist, V. Presutti, E. Daga, and A. Gangemi, “Experimenting with eXtreme design,” in <em>Proc. EKAW 2010</em> (LNAI, vol. 6317). Heidelberg, Germany: Springer, 2010, pp. 120–134, doi: 10.1007/978-3-642-16438-5_9.</a></li></ol></aside>
+  <aside class="notes">
+    [~0:50 · 08:50–09:40] Following eXtreme Design, we start from questions, before writing any axiom. Competency questions are what the documentation must be able to answer. Eight come from the pattern: which survey activities on which property, which experts with which roles, which equipment, which interpretations. For RTI they became 29: which figure did this session document, which exposure parameters, from which raw capture set is this RTI model derived, where is the figure. (Wording abridged from the CQ files.) [click] Each question becomes a SPARQL query that we re-run on every version of the graph: a regression test. The bars are the real counts per run: answered out of asked, from 0 of 8 at the start to 26 of 28 at iteration 10.
+  </aside>
+</section>
+
+<!-- ═══════════════════════════ 11 · HEALTH CHART ═══════════════════════════ -->
+<section class="acc-3 x-health">
+  <p class="kick">03 · results · ten turns</p>
+  <h2 class="sub">Validation health across iterations <small>competency questions answered and SHACL shapes satisfied, at each turn · Fig. 2 of <span class="ref">[4]</span>, data from <span class="ref">[13]</span></small></h2>
+  <div class="frame">
+    <div class="chart" data-health></div>
+  </div>
+  <aside class="slide-references" aria-label="References"><ol><li><span class="reference-number">[4]</span><a href="https://arxiv.org/abs/2609.07694" target="_blank" rel="noopener">H. Erdoğan, V. Presutti, C. Putzolu, and C. Ringwald, “X-DigCheck: Co-evolving application profiles and knowledge graphs, demonstrated on the RTI documentation of Rupe Magna,” in <em>ISWC 2026 Companion Vol.</em>, Bari, Italy, Oct. 2026, arXiv:2609.07694.</a></li><li><span class="reference-number">[13]</span><a href="https://codeberg.org/cringwald/RupeMagnaOnto" target="_blank" rel="noopener"><em>RupeMagnaOnto: RupeMagna-RTI application profile, competency questions, SHACL shapes and RDF dataset</em>. (2026). Codeberg. [Online]. Available: https://codeberg.org/cringwald/RupeMagnaOnto</a></li></ol></aside>
+  <aside class="notes">
+    [~1:10 · 09:40–10:50] Figure 2 of the paper, with the exact values of the X-DigCheck reports. Yellow: competency questions answered; teal: shapes conforming. Iterations 0 and 1 run only the eight CQs inherited from CHS-ODP, and none is answered yet. The 3.x series revises the ontology on an unchanged graph. At iteration 7 the CQ rate drops on a much smaller graph, and rises again once the graph is regenerated at iteration 8. The paper describes a temporary regression after the digitisation-module rewrite that recovered once the graph was regenerated; it does not name the iteration. At the stable iteration: 26 of 28 executable CQs (93%) and 32 of 42 shapes (76%). The strip below is the size of the KG at each run. Hover a point for its values.
+  </aside>
+</section>
+
+<!-- ═══════════════════════════ · STABLE ITERATION (parked) ═══════════════════════════ -->
+<template data-parked="STABLE ITERATION: not shown in the 15-minute talk; move the section out of the template to restore it (its reference numbers predate the new numbering)">
+<section class="acc-3 x-kpi">
+  <p class="kick">03 · results · what the loop produced</p>
+  <h2 class="sub">At the stable iteration <small>iteration 10 <span class="ref">[13]</span>, with a reusable RTI application profile as by-product <span class="ref">[4]</span></small></h2>
+  <div class="frame">
+    <div class="rings">
+      <div class="ring" style="--p:92.9; --c:var(--sun)"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" pathLength="100"/></svg><b data-num="92.9" data-dec="1" data-suf="%">92.9%</b><span><strong>26 / 28</strong> executable competency questions pass</span></div>
+      <div class="ring" style="--p:76.2; --c:var(--teal); --i:1"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" pathLength="100"/></svg><b data-num="76.2" data-dec="1" data-suf="%">76.2%</b><span><strong>32 / 42</strong> SHACL shapes conform</span></div>
+      <div class="ring" style="--p:8; --c:var(--pink); --i:2"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" pathLength="100"/></svg><b data-num="8" data-suf="%">8%</b><span>of profile <strong>classes</strong> never instantiated</span></div>
+      <div class="ring" style="--p:3; --c:var(--pink); --i:3"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" pathLength="100"/></svg><b data-num="3" data-suf="%">3%</b><span>of profile <strong>properties</strong> never instantiated</span></div>
+    </div>
+    <div class="facts">
+      <div class="card fact rise" style="--i:4"><b data-num="0">0</b><span>undeclared terms left in the KG</span></div>
+      <div class="card fact rise" style="--i:5"><b><span data-num="8">8</span> → <span data-num="29">29</span></b><span>CQs: 8 inherited from CHS-ODP, expanded into 29 profile-specific ones</span></div>
+      <div class="card fact rise" style="--i:6"><b><span data-num="1">1</span> → <span data-num="6">6</span></b><span>from a monolithic model to six domain modules on a shared core: survey · agent–role · equipment &amp; raw capture · observation &amp; photographic documentation · digitisation process · DCAT publication</span></div>
+      <div class="themes fragment stagger">
+        <span style="--i:0">survey &amp; method</span><span style="--i:1">observation semantics</span><span style="--i:2">agent roles</span><span style="--i:3">equipment &amp; exposure</span><span style="--i:4">measurement layers</span><span style="--i:5">derivation lineage</span><span style="--i:6">publication structure</span>
+      </div>
+    </div>
+  </div>
+  <aside class="slide-references" aria-label="References"><ol><li><span class="reference-number">[4]</span><a href="https://arxiv.org/abs/2609.07694" target="_blank" rel="noopener">H. Erdoğan, V. Presutti, C. Putzolu, and C. Ringwald, “X-DigCheck: Co-evolving application profiles and knowledge graphs, demonstrated on the RTI documentation of Rupe Magna,” in <em>ISWC 2026 Companion Vol.</em>, Bari, Italy, Oct. 2026, arXiv:2609.07694.</a></li><li><span class="reference-number">[13]</span><a href="https://codeberg.org/cringwald/RupeMagnaOnto" target="_blank" rel="noopener"><em>RupeMagnaOnto: RupeMagna-RTI application profile, competency questions, SHACL shapes and RDF dataset</em>. (2026). Codeberg. [Online]. Available: https://codeberg.org/cringwald/RupeMagnaOnto</a></li></ol></aside>
+  <aside class="notes">
+    [parked · not in the 15-minute talk] At the current stable iteration, 26 of the 28 executable competency questions pass, 93%, and 32 of 42 shapes conform, 76%. 8% of profile classes and 3% of properties are never instantiated, and no undeclared terms remain. The eight CQs inherited from CHS-ODP were expanded into 29 profile-specific ones over seven themes.
+  </aside>
+</section>
+</template>
+
+<!-- ═══════════════════════════ 12 · DEMO ═══════════════════════════ -->
+<section class="acc-4 x-demo" data-step="0">
+  <p class="kick">04 · demonstration</p>
+  <h2 class="sub">Try it: one turn of the loop <small>the Rupe Magna Viewer and semRTI show the data; X-DigCheck <span class="ref">[16]</span> shows the process</small></h2>
+  <span class="fragment step-f" data-fragment-index="0"></span><span class="fragment step-f" data-fragment-index="1"></span><span class="fragment step-f" data-fragment-index="2"></span>
+  <div class="frame">
+    <ol class="rail">
+      <li data-s="0"><button><b>1</b><span>load the project</span></button></li>
+      <li data-s="1"><button><b>2</b><span>run the checks</span></button></li>
+      <li data-s="2"><button><b>3</b><span>bring your own</span></button></li>
+      <li data-s="3"><button><b>4</b><span>go headless</span></button></li>
+    </ol>
+    <div class="panes">
+      <div class="pane" data-p="0">
+        <div class="ptext"><h3>Load the git-tracked RupeMagnaOnto project</h3><p>Inspect the statistics produced across its <strong>full agile development cycle</strong>: ten turns of the loop.</p></div>
+        <figure class="pshot"><img class="zoom" src="assets/img/xdigcheck-dashboard.png" alt="X-DigCheck project dashboard"></figure>
+      </div>
+      <div class="pane" data-p="1">
+        <div class="ptext"><h3>Pick an iteration, execute CQs and SHACL</h3><p>Compare <strong>profile-derived constraints</strong> with contextual, <strong>manually authored shapes</strong> for requirements beyond OWL expressivity, then export the validation report.</p></div>
+        <div class="term" data-term="cq --all|generate-shapes|validate|report -o validation-report.md"></div>
+      </div>
+      <div class="pane" data-p="2">
+        <div class="ptext"><h3>Switch to the sandbox</h3><p>Restricted to the alignment between a graph and a profile <strong>supplied independently of RupeMagna-RTI</strong>, from another use case or from your own data: the same checks generalise.</p></div>
+        <div class="byo"><div class="card"><b>your profile</b><span>from another use case</span></div><span class="plus">+</span><div class="card"><b>your graph</b><span>file or SPARQL endpoint</span></div><span class="eq">→</span><div class="card hl"><b>alignment check</b><span>unused and undeclared terms</span></div></div>
+      </div>
+      <div class="pane" data-p="3">
+        <div class="ptext"><h3>Everything in the UI is scriptable</h3><p>Coverage and model drift (unused profile terms, data not represented in the profile) are as <strong>scriptable</strong> as they are browsable.</p></div>
+        <div class="term" data-term="# clear KG → reload ontology, data, shapes → validate → report|refresh --report validation-report.md|analyze"></div>
+      </div>
+    </div>
+    <p class="demo-link">3-minute screencast <span class="ref">[17]</span> · <a href="https://zenodo.org/records/22210609" target="_blank" rel="noopener">zenodo.org/records/22210609</a></p>
+  </div>
+  <aside class="slide-references" aria-label="References"><ol><li><span class="reference-number">[16]</span><a href="https://codeberg.org/infinity-project/x-digcheck" target="_blank" rel="noopener"><em>X-DigCheck</em>. (2026). Codeberg. [Online]. Available: https://codeberg.org/infinity-project/x-digcheck</a></li><li><span class="reference-number">[17]</span><a href="https://zenodo.org/records/22210609" target="_blank" rel="noopener">“X-DigCheck: demonstration screencast,” Zenodo, 2026. [Online]. Available: https://zenodo.org/records/22210609</a></li></ol></aside>
+  <aside class="notes">
+    [~1:10 · 10:50–12:00] Four steps. One: load the git-tracked RupeMagnaOnto project and inspect the statistics across its full agile cycle. Two: focus on an iteration, execute CQs and SHACL, compare profile-derived with manual shapes, export the report. Three: the sandbox, with a profile and graph supplied independently of RupeMagna-RTI. Four: every check runs headless through xdigcheck_cli.py. These discrepancies indicate whether the next refinement should target the ontology, mappings, constraints or source data. Press → to step, or click the rail.
+  </aside>
+</section>
+
+<!-- ═══════════════════════════ 13 · LESSONS & NEXT ═══════════════════════════ -->
+<section class="acc-4 x-lessons">
+  <p class="kick">04 · discussion</p>
+  <h2 class="sub">Lessons and future work <small>what ten turns of the loop taught us <span class="ref">[4]</span></small></h2>
+  <div class="frame">
+    <div class="les-col">
+      <div class="card les rise" style="--i:1"><i>1</i><h3>Model and data evolve together</h3><p>Ontology engineering and knowledge-graph construction are not sequential steps: they co-evolve.</p></div>
+      <div class="card les rise" style="--i:2"><i>2</i><h3>Mapping error or field gap?</h3><p>Validation tells <strong>transformation artefacts</strong> (wrong mappings, missing properties) apart from <strong>gaps in the field data</strong>.</p></div>
+      <div class="card les lag-card rise" style="--i:3"><i>3</i><h3>A regression can be a signal</h3><p>When coverage dropped, the model had <strong>run ahead of the data</strong>; it recovered once the graph was regenerated.</p>
+        <div class="lag" data-lag><p class="lg"><i class="t"></i>classes declared in the profile <i class="a"></i>classes used in the graph <span class="ref">[13]</span></p></div>
+      </div>
+    </div>
+    <div class="next-col">
+      <p class="kicker fragment" data-fragment-index="0">future work · use case</p>
+      <div class="card ms fragment" data-fragment-index="0"><h3>Extend the RTI profile</h3><p>acquisition quality assessment, archaeological interpretation, links to existing archaeological literature</p></div>
+      <div class="card ms fragment" data-fragment-index="0"><h3>More profiles from shared cores</h3><p>reusable, domain-specific profiles from cores such as CHS-ODP, across acquisition techniques and beyond cultural heritage</p></div>
+      <p class="kicker fragment" data-fragment-index="1">future work · X-DigCheck</p>
+      <div class="card ms fragment" data-fragment-index="1"><h3>Towards an ontology development environment</h3><p>coverage, SHACL and CQ results across Git revisions, in the spirit of ACIMOV <span class="ref">[18]</span> and OLIVAW <span class="ref">[19]</span>; mapping-technology independent</p></div>
+      <div class="card ms fragment" data-fragment-index="1"><h3>Mapping files in the reports</h3><p>so that errors caused by the “facelift” step also appear in the generated reports</p></div>
+      <div class="card ms key fragment" data-fragment-index="2"><h3>Longer term: agentic LLM assistance</h3><p>mapping repair, shape generation, query maintenance, while preserving executable validation criteria for every generated artifact</p></div>
+    </div>
+  </div>
+  <aside class="slide-references" aria-label="References"><ol><li><span class="reference-number">[4]</span><a href="https://arxiv.org/abs/2609.07694" target="_blank" rel="noopener">H. Erdoğan, V. Presutti, C. Putzolu, and C. Ringwald, “X-DigCheck: Co-evolving application profiles and knowledge graphs, demonstrated on the RTI documentation of Rupe Magna,” in <em>ISWC 2026 Companion Vol.</em>, Bari, Italy, Oct. 2026, arXiv:2609.07694.</a></li><li><span class="reference-number">[13]</span><a href="https://codeberg.org/cringwald/RupeMagnaOnto" target="_blank" rel="noopener"><em>RupeMagnaOnto: RupeMagna-RTI application profile, competency questions, SHACL shapes and RDF dataset</em>. (2026). Codeberg. [Online]. Available: https://codeberg.org/cringwald/RupeMagnaOnto</a></li><li><span class="reference-number">[18]</span><a href="https://dblp.org/rec/conf/jowo/HannouCLRZG23" target="_blank" rel="noopener">F.-Z. Hannou, V. Charpenay, M. Lefrançois, C. Roussey, A. Zimmermann, and F. Gandon, “The ACIMOV methodology: Agile and continuous integration for modular ontologies and vocabularies,” in <em>Proc. MK 2023 – 2nd Workshop on Modular Knowledge</em>, assoc. with FOIS 2023, Sherbrooke, Canada, 2023.</a></li><li><span class="reference-number">[19]</span><a href="https://arxiv.org/abs/2510.17184" target="_blank" rel="noopener">N. Robert, F. Gandon, and M. Lefrançois, “OLIVAW: ACIMOV’s GitHub robot assisting agile collaborative ontology development,” 2025, arXiv:2510.17184.</a></li></ol></aside>
+  <aside class="notes">
+    [~0:45 · 12:00–12:45] Three lessons. Model and data evolve together: ontology engineering and graph construction are not sequential. Validation tells mapping errors apart from gaps in the field data. And a regression can be a signal: when coverage dropped, the model had run ahead of the data; it recovered once the graph was regenerated. [click] Future work on the use case: extend the RTI profile to acquisition quality, archaeological interpretation and the literature, and derive more profiles from shared cores such as CHS-ODP. [click] On X-DigCheck: an ontology development environment across Git revisions, in the spirit of ACIMOV and OLIVAW, and the mapping files in the reports. [click] Longer term: agentic LLM assistance, always with executable validation criteria. The next two slides show what "more profiles" means concretely.
+  </aside>
+</section>
+
+<!-- ═══════════════════════════ 14 · NEXT PROFILES · Célian Ringwald, 3DArcheo #/crowdsource ═══════════════════════════ -->
+<section class="acc-1 x-sch" data-fit-refs>
+  <p class="kick">05 · next steps · the excavation</p>
+  <h2 class="sub">Crowdsourcing the next profiles <small>from field record to CIDOC CRM <span class="ref">[10]</span>, with SAMOD <span class="ref">[20]</span> and X-DigCheck <span class="ref">[16]</span> · from <span class="ref">[12]</span></small></h2>
+  <div class="frame" data-schema>
+    <div class="sch-main">
+      <div class="sch-bar"></div>
+      <div class="sch-svg"></div>
+    </div>
+    <div class="sch-panel"></div>
+    <span class="fragment step-f"></span><span class="fragment step-f"></span>
+  </div>
+  <aside class="slide-references" aria-label="References"><ol><li><span class="reference-number">[10]</span><a href="https://doi.org/10.1609/aimag.v24i3.1720" target="_blank" rel="noopener">M. Doerr, “The CIDOC conceptual reference module: An ontological approach to semantic interoperability of metadata,” <em>AI Mag.</em>, vol. 24, no. 3, pp. 75–92, 2003, doi: 10.1609/aimag.v24i3.1720.</a></li><li><span class="reference-number">[12]</span><a href="https://cringwald.codeberg.page/3DArcheo-usecase-slides/" target="_blank" rel="noopener">C. Ringwald, H. Erdoğan, and C. Putzolu, “3DArcheo: Documenting not only the data, but the reasoning behind them,” presented at the INFINITY Online Plenary Meeting, Oct. 2026. [Online]. Available: https://cringwald.codeberg.page/3DArcheo-usecase-slides/</a></li><li><span class="reference-number">[16]</span><a href="https://codeberg.org/infinity-project/x-digcheck" target="_blank" rel="noopener"><em>X-DigCheck</em>. (2026). Codeberg. [Online]. Available: https://codeberg.org/infinity-project/x-digcheck</a></li><li><span class="reference-number">[20]</span><a href="https://figshare.com/articles/journal_contribution/SAMOD_an_agile_methodology_for_the_development_of_ontologies/3189769" target="_blank" rel="noopener">S. Peroni, “SAMOD: An agile methodology for the development of ontologies,” figshare, 2016. [Online]. Available: figshare.com/articles/journal_contribution/3189769</a></li></ol></aside>
+  <aside class="notes">
+    [~1:00 · 12:45–13:45] Next steps, concretely: what would an excavation application profile look like? This is a first draft of schema, taken as it is from the metadata workbook that records the Ca' Nova excavation: 30 record sheets, 477 columns, 58 controlled vocabularies. Each box is a sheet, each arrow a column that points to another sheet. [→] Too large to be modelled in one go, so we cut it into six graphlets: site and campaign, people and instruments, stratigraphy, finds and samples, survey and acquisition, documents and 3D. One graphlet per student group; the dashed arrows are the seams between graphlets. [→] Each group develops its graphlet with CIDOC CRM, and CRMarchaeo, CRMsci, CRMdig, following SAMOD: a motivating scenario, competency questions and a glossary; a modelet; then merge with the shared model and refactor. The classes on the boxes are the workbook's own first guess, to be challenged. X-DigCheck assists every iteration with the three SAMOD tests: model test, SHACL shapes derived from the ontology; data test, rows of the sheet lifted to RDF, coverage both ways; query test, competency questions as SPARQL. (Slide by Célian Ringwald, 3DArcheo deck #/crowdsource.)
+  </aside>
+</section>
+
+<!-- ═══════════════════════════ 15 · STRATIGRAPHIC MODULE · Célian Ringwald & Anaïs Guillem, Stratashape #/45 ═══════════════════════════ -->
+<section class="acc-1 x-strata" data-fit-refs>
+  <p class="kick">05 · next steps · stratigraphy</p>
+  <h2 class="sub">Ongoing: a stratigraphic application module <small>Stratashape <span class="ref">[21]</span>: integrating uncertainty management, validation and the provenance of Harris-law <span class="ref">[22]</span> inferences</small></h2>
+  <div class="frame">
+    <div class="schema-wrap">
+      <p class="schema-cap"><b>The profile of the ICCD US sheet, as a schema</b>CIDOC CRM <span class="ref">[10]</span> · CRMarchaeo · CRMsci</p>
+<svg class="schema" viewBox="0 0 1182 520" role="img" aria-label="Profile of the ICCD US sheet: the stratigraphic unit, its observation, identifier, place, excavation, genesis, order between geneses, and descriptions">
+<defs><marker id="strata-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--fg2)"/></marker></defs>
+<g class="sb hl" style="--i:0"><rect x="450" y="160" width="300" height="64" rx="6"/><text class="t1" x="464" y="184">crmarchaeo:A2 / A3</text><text class="t2" x="464" y="205">stratigraphic unit · positiva / negativa</text></g>
+<g class="sb obs fragment" data-fragment-index="0" style="--i:0"><rect x="450" y="10" width="300" height="58" rx="6"/><text class="t1" x="464" y="34">crmsci:S27 Observation</text><text class="t2" x="464" y="55">recording · criteria · reliability</text></g>
+<g class="sb  fragment" data-fragment-index="0" style="--i:0"><rect x="830" y="10" width="210" height="58" rx="6"/><text class="t1" x="844" y="34">E21 Person · E52</text><text class="t2" x="844" y="55">who recorded it, when</text></g>
+<g class="se  fragment" data-fragment-index="0"><path d="M600 68V156" marker-end="url(#strata-arr)"/><text x="610" y="118" text-anchor="start"><tspan x="610" dy="0">O8 observed</tspan></text></g>
+<g class="se  fragment" data-fragment-index="0"><path d="M750 39H826" marker-end="url(#strata-arr)"/><text x="788" y="32" text-anchor="middle"><tspan x="788" dy="0">P14 · P4</tspan></text></g>
+<g class="sb  fragment" data-fragment-index="0" style="--i:0"><rect x="10" y="100" width="270" height="58" rx="6"/><text class="t1" x="24" y="124">E42 Identifier</text><text class="t2" x="24" y="145">US 54 [numero-us]</text></g>
+<g class="sb  fragment" data-fragment-index="0" style="--i:0"><rect x="10" y="190" width="270" height="58" rx="6"/><text class="t1" x="24" y="214">E53 Place</text><text class="t2" x="24" y="235">località › settore › quadrato</text></g>
+<g class="sb  fragment" data-fragment-index="0" style="--i:0"><rect x="10" y="280" width="270" height="58" rx="6"/><text class="t1" x="24" y="304">crmarchaeo:A9 Excavation</text><text class="t2" x="24" y="325">ente · ufficio · anno</text></g>
+<g class="se  fragment" data-fragment-index="0"><path d="M450 176L284 135" marker-end="url(#strata-arr)"/><text x="360" y="145" text-anchor="start"><tspan x="360" dy="0">P1</tspan></text></g>
+<g class="se  fragment" data-fragment-index="0"><path d="M450 196L284 219" marker-end="url(#strata-arr)"/><text x="330" y="198" text-anchor="start"><tspan x="330" dy="0">P53 · P89*</tspan></text></g>
+<g class="se  fragment" data-fragment-index="0"><path d="M450 214L284 300" marker-end="url(#strata-arr)"/><text x="360" y="270" text-anchor="start"><tspan x="360" dy="0">P12i</tspan></text></g>
+<g class="sb ghost fragment" data-fragment-index="0" style="--i:0"><rect x="470" y="300" width="260" height="58" rx="6"/><text class="t1" x="484" y="324">another unit</text><text class="t2" x="484" y="345">US 6 · US 69</text></g>
+<g class="se phys fragment" data-fragment-index="0"><path d="M600 224V296" marker-end="url(#strata-arr)"/><text x="612" y="252" text-anchor="start"><tspan x="612" dy="0">covers … isEqualTo</tspan><tspan x="612" dy="18">⊑ AP11 · rcc8</tspan></text></g>
+<g class="sb gen fragment" data-fragment-index="1" style="--i:0"><rect x="890" y="160" width="282" height="64" rx="6"/><text class="t1" x="904" y="184">crmarchaeo:A4 Genesis</text><text class="t2" x="904" y="205">naturale / artificiale · modo</text></g>
+<g class="sb gen ghost fragment" data-fragment-index="1" style="--i:0"><rect x="890" y="300" width="282" height="58" rx="6"/><text class="t1" x="904" y="324">A4 Genesis of US 69</text><text class="t2" x="904" y="345">and of US 6</text></g>
+<g class="se  fragment" data-fragment-index="1"><path d="M750 192H886" marker-end="url(#strata-arr)"/><text x="818" y="184" text-anchor="middle"><tspan x="818" dy="0">AP7i</tspan></text></g>
+<g class="se temp fragment" data-fragment-index="1"><path d="M1031 224V296" marker-end="url(#strata-arr)"/><text x="1020" y="252" text-anchor="end"><tspan x="1020" dy="0">P182i posteriore a</tspan><tspan x="1020" dy="18">P182 anteriore a</tspan></text></g>
+<g class="se ghostl fragment" data-fragment-index="1"><path d="M730 329H886" marker-end="url(#strata-arr)"/><text x="808" y="321" text-anchor="middle"><tspan x="808" dy="0">AP7i</tspan></text></g>
+<g class="se fragment" data-fragment-index="2"><path d="M460 224V412H1072" style="fill:none"/><path d="M110 412V436" marker-end="url(#strata-arr)"/><path d="M350 412V436" marker-end="url(#strata-arr)"/><path d="M590 412V436" marker-end="url(#strata-arr)"/><path d="M830 412V436" marker-end="url(#strata-arr)"/><path d="M1072 412V436" marker-end="url(#strata-arr)"/><path d="M110 412H460"/></g>
+<g class="sb desc fragment" data-fragment-index="2" style="--i:0"><rect x="10" y="440" width="220" height="64" rx="6"/><text class="t1" x="24" y="464">E33 Linguistic Object</text><text class="t2" x="24" y="485">definizione · descrizione</text></g>
+<text class="pl fragment" data-fragment-index="2" x="118" y="430">P67i</text>
+<g class="sb desc fragment" data-fragment-index="2" style="--i:0"><rect x="250" y="440" width="220" height="64" rx="6"/><text class="t1" x="264" y="464">E55 Type · SKOS</text><text class="t2" x="264" y="485">consistenza · Munsell · tipo</text></g>
+<text class="pl fragment" data-fragment-index="2" x="358" y="430">P2</text>
+<g class="sb desc fragment" data-fragment-index="2" style="--i:0"><rect x="490" y="440" width="220" height="64" rx="6"/><text class="t1" x="504" y="464">E3 Condition State</text><text class="t2" x="504" y="485">stato di conservazione</text></g>
+<text class="pl fragment" data-fragment-index="2" x="598" y="430">P44</text>
+<g class="sb desc fragment" data-fragment-index="2" style="--i:0"><rect x="730" y="440" width="220" height="64" rx="6"/><text class="t1" x="744" y="464">E57 Material</text><text class="t2" x="744" y="485">componenti</text></g>
+<text class="pl fragment" data-fragment-index="2" x="838" y="430">P45</text>
+<g class="sb desc fragment" data-fragment-index="2" style="--i:0"><rect x="970" y="440" width="220" height="64" rx="6"/><text class="t1" x="984" y="464">E31 Document</text><text class="t2" x="984" y="485">fotografie · piante · scheda</text></g>
+<text class="pl fragment" data-fragment-index="2" x="1078" y="430">P70i</text>
+</svg>
+    </div>
+    <p class="strata-note"><span class="chip c-st">observation</span> physical relations link the <em>units</em> · <span class="chip c-tm">conclusion</span> temporal order links their <em>genesis events</em> (A4), derived by the rules when not recorded.</p>
+    <div class="strata-row">
+      <div class="card"><b>Validation</b><span>the five Harris laws as SHACL shapes; tested on the pyArchInit demo (39 US)</span></div>
+      <div class="card"><b>Uncertainty</b><span>every “?” of the sheet kept apart: a switchable hypothesis, in its own graph</span></div>
+      <div class="card"><b>Provenance</b><span>every derived order traced back to the observations and hypotheses it rests on</span></div>
+      <div class="card xd"><img src="assets/img/xdig-logo.png" alt="X-DigCheck logo"><b>Next: the X-DigCheck loop</b><span>validation and data quality for these modules too</span></div>
+    </div>
+  </div>
+  <aside class="slide-references" aria-label="References"><ol><li><span class="reference-number">[10]</span><a href="https://doi.org/10.1609/aimag.v24i3.1720" target="_blank" rel="noopener">M. Doerr, “The CIDOC conceptual reference module: An ontological approach to semantic interoperability of metadata,” <em>AI Mag.</em>, vol. 24, no. 3, pp. 75–92, 2003, doi: 10.1609/aimag.v24i3.1720.</a></li><li><span class="reference-number">[21]</span><a href="https://cringwald.codeberg.page/Stratashape/" target="_blank" rel="noopener">C. Ringwald and A. Guillem, <em>Stratashape: The Harris laws of stratigraphy as SHACL shapes (proof of concept)</em>, v0.1.0-alpha. (2026). Codeberg. [Online]. Available: https://cringwald.codeberg.page/Stratashape/</a></li><li><span class="reference-number">[22]</span><a href="https://doi.org/10.1080/00438243.1979.9979753" target="_blank" rel="noopener">E. C. Harris, “The laws of archaeological stratigraphy,” <em>World Archaeol.</em>, vol. 11, pp. 111–117, 1979, doi: 10.1080/00438243.1979.9979753.</a></li></ol></aside>
+  <aside class="notes">
+    [~1:00 · 13:45–14:45] And an ongoing work on the common core of every excavation, the stratigraphic unit: Stratashape, by Célian Ringwald and Anaïs Guillem, a stratigraphic application module. This is the profile of the ICCD US sheet, as a schema, on CIDOC CRM, CRMarchaeo and CRMsci. [click] The unit and how it is known: observation, identifier, place, excavation. [click] Its genesis, and the order between geneses: posterior to, anterior to. [click] What describes it: definition, type, condition, material, documents. The ten typed relations, from covers to is equal to, are the only new terms. What it brings: validation, the five Harris laws as SHACL shapes, with violations and warnings on the record; uncertainty, every question mark of the sheets kept apart as a switchable hypothesis, in its own named graph; provenance, every derived order traced back to the observations and hypotheses it rests on. It was tested on the demo database of pyArchInit: 39 units recorded on ICCD US sheets. Next: X-DigCheck as the validation and data-quality loop for these modules too. (Schema from the Stratashape slides #/45.)
+  </aside>
+</section>
+
+<!-- ═══════════════════════════ 16 · THANKS ═══════════════════════════ -->
+<section class="l-closing rays-dashed x-end acc-sun">
+  <div class="brand"><img src="assets/img/infinity-logo-white.png" alt="INFINITY"><span class="sep"></span><img src="assets/img/unibo-logo-white.png" alt="Alma Mater Studiorum – Università di Bologna"></div>
+  <h1 class="rise">Thank you</h1>
+  <p class="meta rise" style="--i:1">Open-source prototypes · data under CC BY 4.0 · paper: ISWC 2026 Companion, <a href="https://arxiv.org/abs/2609.07694" target="_blank" rel="noopener">arXiv:2609.07694</a></p>
+  <div class="qrs">
+    <a class="rise" style="--i:2" href="https://codeberg.org/infinity-project/x-digcheck" target="_blank" rel="noopener"><span class="qr" data-qr="https://codeberg.org/infinity-project/x-digcheck"></span><b>X-DigCheck</b><small>codeberg.org/infinity-project/x-digcheck</small></a>
+    <a class="rise" style="--i:3" href="https://codeberg.org/erdoganhuseyin/semRTI" target="_blank" rel="noopener"><span class="qr" data-qr="https://codeberg.org/erdoganhuseyin/semRTI"></span><b>semRTI</b><small>+ RelightLab RDF plugin</small></a>
+    <a class="rise" style="--i:4" href="https://codeberg.org/cringwald/RupeMagnaOnto" target="_blank" rel="noopener"><span class="qr" data-qr="https://codeberg.org/cringwald/RupeMagnaOnto"></span><b>RupeMagnaOnto</b><small>profile · CQs · shapes · RDF</small></a>
+    <a class="rise" style="--i:5" href="https://zenodo.org/records/22210609" target="_blank" rel="noopener"><span class="qr" data-qr="https://zenodo.org/records/22210609"></span><b>Demo video</b><small>zenodo.org/records/22210609</small></a>
+    <a class="rise" style="--i:6" href="https://e-huseyin.github.io/rupemagnaviewer/" target="_blank" rel="noopener"><span class="qr" data-qr="https://e-huseyin.github.io/rupemagnaviewer/"></span><b>Rupe Magna Viewer</b><small>RTI in the browser</small></a>
+  </div>
+  <p class="contact rise" style="--i:7">huseyin.erdogan@unibo.it · X-DigCheck project template: <a href="https://codeberg.org/cringwald/X-DigCheck_template" target="_blank" rel="noopener">codeberg.org/cringwald/X-DigCheck_template</a></p>
+  <img class="funding" src="assets/img/eu-funding-white.png" alt="Funded by the European Union, Horizon Europe grant agreement No 101233051">
+  <p class="ack">INFINITY · Horizon Europe grant agreement No. 101233051</p>
+  <img class="af-logo" src="assets/img/archeofoss-logo-light.svg" alt="ARCHEO.FOSS 2026">
+  <aside class="notes">
+    [~0:15 · 14:45–15:00] All software is open source: X-DigCheck and its project template, semRTI with its RelightLab RDF plugin. All data, the competency questions, the RupeMagna-RTI profile, the shapes and the RDF dataset are openly available under CC BY 4.0. Thank you.
+  </aside>
+</section>
+
+</div>
+</div>
+<!-- arrowheads shared by the CHS-ODP graph and the Ca' Nova schema (from the 3DArcheo deck) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="odp-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+  <marker id="odp-sub" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" fill="#282828" stroke="context-stroke" stroke-width="1.4"/></marker>
+</defs></svg>
+<div class="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged image"><img alt=""><p></p></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="js/infinity.js"></script>
+<script src="js/goat-contours.js"></script>
+<script src="js/dome.js"></script>
+<script src="js/xdig-data.js"></script>
+<script src="js/xdig.js"></script>
+<script src="js/profiles.js"></script>
+<script>
+  Reveal.initialize({
+    width: 1280, height: 720, margin: 0,
+    center: false,
+    hash: true,
+    transition: 'fade',
+    backgroundTransition: 'fade',
+    pdfSeparateFragments: false,
+    plugins: [RevealNotes, RevealInfinity, RevealDome, RevealXDig, RevealProfiles]
+  });
+</script>
+</body>
+</html>

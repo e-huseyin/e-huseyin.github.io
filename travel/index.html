@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İtalya Gezi Günlüğü</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Değişkenleri & Reset */
+        :root {
+            --bg-color: #ffffff;
+            --text-main: #1a1a1a;
+            --text-muted: #999999; 
+            --border-color: #e5e5e5;
+            --accent-color: #000000;
+            --link-color: #777777;
+            --font-family: 'Crimson Pro', 'Times New Roman', serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            font-size: 18px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navigasyon */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(8px);
+            border-bottom: 0.5px solid var(--border-color);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0.8rem 0 0.6rem;
+        }
+
+        .nav-title {
+            font-size: 1.8rem;
+            letter-spacing: 0.4rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+            color: var(--text-main);
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            justify-content: center;
+            width: 100%;
+            margin-bottom: 0.1rem; 
+        }
+
+        /* Alt Menü */
+        .sub-nav-links {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+            justify-content: center;
+            width: 100%;
+            padding-top: 0.2rem; 
+        }
+
+        .nav-links a, .sub-nav-links a {
+            text-decoration: none;
+            color: var(--text-muted); 
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            padding-bottom: 2px;
+            border-bottom: 1px solid transparent;
+            font-weight: 600;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .sub-nav-links a {
+            font-size: 0.75rem;
+            letter-spacing: 0.05rem;
+        }
+
+        /* Aktiflik Durumu */
+        .nav-links a.active, .sub-nav-links a.active {
+            color: var(--accent-color);
+            border-bottom: 1px solid var(--accent-color);
+        }
+
+        .nav-links a:hover, .sub-nav-links a:hover {
+            color: var(--accent-color);
+        }
+
+        /* Ana İçerik */
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 140px 2rem 100px; 
+        }
+
+        .city-section {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.4s ease-out;
+            text-align: left;
+        }
+
+        .city-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Mekan Listesi */
+        .venue-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .venue-item {
+            margin-bottom: 4.5rem;
+            padding-top: 1rem;
+            position: relative;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .venue-name {
+            font-size: 1.6rem;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 0.5rem;
+            text-align: left;
+        }
+
+        .venue-image {
+            width: calc(100% + 200px);
+            max-width: 1000px;
+            margin-left: -100px;
+            height: auto;
+            display: block;
+            margin-bottom: 1.5rem;
+            border-radius: 2px;
+            object-fit: cover;
+            aspect-ratio: 16 / 9;
+            background: #f9f9f9;
+        }
+
+        .dual-image-container {
+            width: calc(100% + 200px);
+            max-width: 1000px;
+            margin-left: -100px;
+            display: flex;
+            gap: 20px;
+            margin-bottom: 1.5rem;
+        }
+
+        .dual-image-container img {
+            width: calc(50% - 10px);
+            height: auto;
+            object-fit: cover;
+            aspect-ratio: 3 / 4;
+            border-radius: 2px;
+            background: #f9f9f9;
+        }
+
+        .triple-image-layout {
+            width: calc(100% + 200px);
+            max-width: 1000px;
+            margin-left: -100px;
+            margin-bottom: 1.5rem;
+        }
+
+        .triple-image-top {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            border-radius: 2px;
+            margin-bottom: 20px;
+            background: #f9f9f9;
+        }
+
+        .triple-image-bottom {
+            display: flex;
+            gap: 20px;
+        }
+
+        .triple-image-bottom img {
+            width: calc(50% - 10px);
+            height: auto;
+            aspect-ratio: 3 / 4;
+            object-fit: cover;
+            border-radius: 2px;
+            background: #f9f9f9;
+        }
+
+        .vertical-images-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            width: calc(100% + 200px);
+            max-width: 1000px;
+            margin-left: -100px;
+            margin-bottom: 1.5rem;
+        }
+
+        .vertical-images-grid img {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 3 / 4;
+            object-fit: cover;
+            border-radius: 2px;
+            background: #f9f9f9;
+        }
+
+        .venue-description {
+            color: var(--text-main);
+            font-size: 1.15rem;
+            margin-bottom: 0.7rem;
+            display: block;
+            width: 100%;
+            font-weight: 400;
+            text-align: left;
+            white-space: pre-line;
+        }
+
+        .venue-meta {
+            font-size: 0.95rem;
+            color: #555555;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            margin-bottom: 0.4rem;
+            display: block;
+            text-align: left;
+        }
+
+        .links-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
+        .custom-link {
+            font-size: 0.85rem;
+            color: var(--link-color);
+            text-decoration: none;
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .custom-link:hover {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+
+        .link-separator {
+            font-size: 0.85rem;
+            color: #555555;
+        }
+
+        footer {
+            text-align: center;
+            padding: 0.5rem 0;
+            border-top: 0.5px solid var(--border-color);
+            color: #555555;
+            width: 100%;
+            max-width: 800px;
+            margin: 2rem auto 0;
+        }
+
+        footer p {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15rem;
+            font-weight: 600;
+            color: var(--text-main);
+            opacity: 0.8;
+        }
+
+        /* Yan yana yerleşim (Resim + Yazı) */
+        .side-by-side-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            align-items: flex-start;
+            width: calc(100% + 200px);
+            max-width: 1000px;
+            margin-left: -100px;
+            margin-bottom: 2rem;
+        }
+
+        .side-by-side-img {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            object-fit: cover;
+            border-radius: 2px;
+            background: #f9f9f9;
+        }
+
+        .side-by-side-content {
+            width: 75%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (max-width: 1000px) {
+            .side-by-side-container {
+                width: 100%;
+                margin-left: 0;
+                flex-direction: column;
+                gap: 15px;
+            }
+            .side-by-side-img, .side-by-side-content {
+                width: 100%;
+            }
+        }
+
+        /* Responsive */
+        @media (min-width: 1001px) {
+            .venue-name, .venue-description, .venue-meta, .links-container {
+                margin-left: -100px;
+            }
+        }
+
+        @media (max-width: 1000px) {
+            .venue-image, .dual-image-container, .triple-image-layout, .vertical-images-grid {
+                width: 100%;
+                margin-left: 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            nav { padding: 0.6rem 0; }
+            .nav-title { font-size: 1.4rem; letter-spacing: 0.2rem; }
+            main { padding-top: 120px; }
+            .nav-links { gap: 1.2rem; }
+            .sub-nav-links { gap: 1rem; }
+        }
+
+        @media (max-width: 480px) {
+            .dual-image-container, .triple-image-bottom { flex-direction: column; gap: 15px; }
+            .dual-image-container img, .triple-image-bottom img { width: 100%; }
+            .vertical-images-grid { grid-template-columns: 1fr; }
+            .nav-links, .sub-nav-links { gap: 0.8rem; }
+            .nav-links a { font-size: 0.8rem; }
+            .sub-nav-links a { font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-title">İTALYA</div>
+        <ul class="nav-links">
+            <li><a onclick="setCity('not')" id="link-not">NOT</a></li>
+            <li><a onclick="setCity('floransa')" id="link-floransa">FLORANSA</a></li>
+            <li><a onclick="setCity('roma')" id="link-roma">ROMA</a></li>
+            <li><a onclick="setCity('venedik')" id="link-venedik">VENEDİK</a></li>
+        </ul>
+        <ul class="sub-nav-links">
+            <li><a onclick="setCategory('muze')" id="sub-muze">MÜZE</a></li>
+            <li><a onclick="setCategory('yemek')" id="sub-yemek">YEME-İÇME</a></li>
+            <li><a onclick="setCategory('otel')" id="sub-otel">OTEL</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <section id="content-section" class="city-section active">
+            <ul class="venue-list" id="display-list"></ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>HÜSEYİN ERDOĞAN</p>
+    </footer>
+
+    <script>
+        let currentCity = 'not';
+        let currentCategory = 'home';
+
+        const cityData = {
+            not: {
+                home: [
+                    {
+                        desc: `🗺️ <strong style="font-weight: 700;">Güzergah Stratejisi</strong>
+                        Her şehir için ayrılan harita üzerinde önerilen mekanlar numaralandırılmıştır. Müze için numaralandırılan yerler <span style="color: #4A4E69;"><strong style="font-weight: 700;">gri</strong></span>, yeme-içme için <span style="color: #9a5b40;"><strong style="font-weight: 700;">bakır</strong></span> ve otel için <span style="color: #2D4030;"><strong style="font-weight: 700;">yeşil</strong></span> renkler kullanılmıştır.
+                        Gün kısıtlamasına takılmadan üç şehirde de yapabileceğiniz, bizzat deneyimlediğim ve her fırsatta tekrar gitmeyi sevdiğim yerleri bir araya getirdim. Her şehir için ortalama seyahat süresini Floransa için 2 gün, Roma için 3-4 gün ve Venedik için 2 gün olarak planlamak gayet makul diye düşünüyorum. Kişisel önerim, en uzun vakit ayıracağınız Roma şehrini yolculuğun en sonuna bırakmanızdır. Bu sayede, yüksek tempolu başlayan seyahatinize İtalya'nın ve dünyanın tek örneği olan Venedik ile başlayıp, ardından Rönesans'ın kalbi ve kültür başkenti Floransa’ya geçebilirsiniz. Pisa hakkında kişisel bir deneyimim olmasa da oldukça küçük bir şehir olduğunu biliyorum; bu nedenle Floransa'dan kalkan ve yaklaşık 1 saat süren bir tren yolculuğuyla Pisa'ya günübirlik bir gezi yapmayı düşünebilirsiniz. Tüm bu temponun ardından, 3-4 gün boyunca dünyanın yaşayan en kadim şehirlerinden biri olan Roma'da seyahatinizi noktalayabilirsiniz. Son günlerinizi bu devasa arkeolojik şehri bölge bölge gezerek, daha sakin ama derinlemesine bir keşifle bitirmek çok daha keyifli olacaktır. Rehbere eklediğim tavsiyeler arasında elbette bildiğiniz yerler olabilir; ancak ben daha çok Trevi Çeşmesi veya Rialto Köprüsü gibi herkesçe bilinen duraklardan ziyade, kendi kişisel deneyimlerimden süzülen özel lokasyonları ve anları seçmeye çalıştım. Umarım yararlı olur, şimdiden iyi okumalar ve iyi seyahatler dilerim!
+                        
+                        🍝 <strong style="font-weight: 700;">Yeme İçme</strong>
+                        İtalya’da yemek bir kültürdür ve bu kültürü en iyi şekilde yaşamak için turistik meydanlardan bir sokak içeri girmeyi alışkanlık haline getirmelisiniz. Restoranlarda "coperto" adı verilen bir kuver ücretinin hesaba ekleneceğini bilmek bütçe planlaması için önemlidir. Büyük meydanlara ya da güzel manzaralara bakan şık restoranların da bu kuver ücreti dolayısıyla daha fazla olacaktır. Akşam saatlerinde ise özellikle kuzey şehirlerinde "Aperitivo" saatlerini kaçırmayın; bir içecek yanına açık büfe veya küçük atıştırmalıkların sunulduğu bu konsept hem çok keyifli hem de oldukça ekonomiktir.
+
+                        🛎️ <strong style="font-weight: 700;">Otel</strong>
+                        Konaklama seçerken otelin ana tren istasyonlarına yürüme mesafesinde olması size büyük bir zaman kazandıracaktır. İtalya'daki otellerde oda fiyatına dahil olmayan ve kişi başı günlük olarak hesaplanan bir "şehir vergisi" (city tax) bulunur ve bu ücret genellikle otelden ayrılırken nakit olarak talep edilir.
+                        
+                        ⛲ <strong style="font-weight: 700;">İçme Suyu</strong>
+                        İtalya seyahatinizde su için her seferinde para ödemenize gerek yok; özellikle Roma'da sokak başlarında göreceğiniz tarihi "Nasoni" çeşmelerinden akan su içilebilir. Restoranlarda ise musluk suyu (acqua del rubinetto) istemek pek yaygın değildir, bu yüzden masaya genellikle şişe su gelir hesaba yansır.
+                        
+                        🕒 <strong style="font-weight: 700;">Riposo</strong>
+                        İspanyolların Siesta'sına benzer, öğle arası geleneği hala bazı küçük şehirlerde ve yerel dükkanlarda devam eder. Mağazaların öğlen 13:30 ile 16:00 arasında kapalı olabileceğini unutmayın. Buna tabacchi ve restoranlar dahil.
+
+                        🎫 <strong style="font-weight: 700;">Şehir İçi Ulaşım</strong>
+                        Roma ve Floransa gibi şehirlerde otobüs veya tramvay bileti araç içerisinde satılmaz; biletleri mutlaka önceden "Tabacchi" adı verilen üzerinde büyük "T" harfi olan büfelerden veya gazete bayilerinden almalısınız. Tabacchi dükkanları ayrıca İtalya'da sigara satın alınabilecek tek bayilerdir. Aldığınız biletleri araç içindeki makinelerde onaylatmayı unutmayın çünkü kontrolörler turistlere karşı bu konuda oldukça katıdır, elinizde onaylanmamış bir biletin hiç bir bahanesini kabul etmez ceza yazmaya çalışırlar. Ancak artık çoğu şehirlerde toplu taşımada temassız kredi kartınızı (Tap & Go) okutarak bilet sırası beklemeden seyahat edebilirsiniz.
+                        
+                        🚆 <strong style="font-weight: 700;">Tren</strong>
+                        Şehirler arası ulaşım için iki ana tren şirketi bulunmaktadır ve her iki platformun mobil uygulamasını indirip önceden üye olmanızı tavsiye ederim. Bu sayede biletlerinizi dijital olarak takip edebilir, peron bilgilerinizi anlık görebilir ve son dakika hızlıca bilet satın alabilirsiniz.  Tren Italia devlet demiryollarıdır ve özellikle Pisa gibi şehirler için bölgesel yani Regional hatlarda kullanılır. Bu hatlarda fiyatlar genellikle sabit kalsa da biletinizi önceden almanız vakit kazandırır. Diğer yandan Italo Treno özel bir hızlı tren şirketidir ve özellikle Roma-Floransa ile Floransa-Venedik hatları için öncelikli olarak tercih edilmelidir. Italo biletlerini 2-4 hafta önceden almak ciddi bir bütçe avantajı sağlar; Low Cost veya Economy gibi tarifeler sayesinde bilet fiyatları yüzde elli ve üstü oranlarda daha uygun hale gelebilir.  Seyahat ederken dikkat etmeniz gereken en kritik nokta bilet onaylatma işlemidir. Eğer bir istasyonda bulunan fiziksel bir makineden üzerinde koltuk numarası ve saati yazmayan bölgesel bir bilet aldıysanız, trene binmeden önce peronlardaki yeşil veya beyaz makinelerde biletinizi mutlaka okutmalısınız.  QR kodlu dijital biletlerde veya hızlı tren biletlerinde bu işleme gerek yoktur. İstasyonlardaki dev tabelalarda treninizin kalkış peronunu yani Binario bilgisini takip ederken trenin numarasını kontrol etmeyi unutmayın.`,
+                        links: [
+                            { label: "Tren Italia", url: "https://www.trenitalia.com/en.html" },
+                            { label: "Italo Treno", url: "https://www.italotreno.com/en" }
+                        ]
+                    }
+                ]
+            },
+            floransa: {
+                home: [
+                    {
+                        name: "",
+                        img: "images/firenzemap.webp",
+                        desc: `⚜️ <strong style="font-weight: 700;">Floransa - 2 Gün</strong>
+                        
+                        Şehri yürüyerek gezmek en mantıklı seçenektir; çünkü tarihi merkez büyük oranda araç trafiğine kapalıdır.
+                        
+                        🚉 <strong style="font-weight: 700;">Firenze Santa Maria Novella İstasyonu</strong>, şehrin ana giriş kapısıdır. Trenle seyahat edeceğiniz zaman biletinizde bu durağın yazdığından emin olun.
+                        
+                        ❌ <strong style="font-weight: 700;">Hırsızlık Uyarısı:</strong> Özellikle turist yoğunluğunun tavan yaptığı Santa Maria Novella Tren İstasyonu, Ponte Vecchio ve Mercato Centrale çevresi, 'dikkat dağıtma' yöntemini kullanan yankesicilerin en yoğun olduğu yerlerdir. Çantalarınıza ve değerli eşyalarınıza mutlaka dikkat edin (birebir şahit olduğum bir durumdur).
+                        
+                        🏛️ <strong style="font-weight: 700;">Müze ve Rezervasyon Durumu:</strong> Floransa'da 'kapıda bilet alırım' düşüncesi, saatlerce (bazen 3-4 saat) kuyrukta beklemek demektir. Bu yüzden Uffizi Galerisi ve Accademia (Davut Heykeli) biletleri mutlaka en az 1-2 hafta önceden resmi web sitelerinden alınmalıdır. Duomo (Katedral) içine girmek ücretsizdir ancak kubbe (Cupola di Brunelleschi) tırmanışı için biletler günler öncesinden tükenir. Ponte Vecchio, İkinci Dünya Savaşı'nda Almanların şehirde bombalamadığı tek ve en eski köprüdür; üzerinde kuyumcu dükkanları bulunur. Akşam saatlerinde çok kalabalık olsa da yürüyüş yapmak ve fotoğraf çekmek için oldukça keyiflidir.
+                        
+                        🍝 <strong style="font-weight: 700;">Yeme-İçme İpuçları:</strong> Ünlü dev biftek (Bistecca alla Fiorentina) genellikle 1 kilogramın üzerinde servis edilir ve paylaşmak içindir. Az pişmiş (al sangue) yenmesi gelenektir; garsona 'well done' (çok pişmiş) derseniz size biraz garip bakabilirler ancak bu durum artık turistler için normal karşılanmaya başlanmıştır. Merkez Pazarı'nın (Mercato Centrale) alt katı klasik bir pazar yeridir; üst katı ise muazzam bir yemek katıdır. Her türlü İtalyan lezzetini burada bulabilirsiniz. All'Antico Vinaio, şehrin dünyaca ünlü sandviççisidir; önünde her zaman kuyruk olsa da gerçek bir sokak lezzeti için harika bir tercihtir.
+                        
+                        ⚠️ <strong style="font-weight: 700;">Alışveriş İçin Kritik Uyarılar:</strong> Şehirde her yerde göreceğiniz deri ürünleri oldukça kalitelidir ancak ilk söylenen fiyatı asla kabul etmeyin; pazarlık yapmak bu pazarların doğasında var.`,
+                        links: []
+                    }
+                ],
+                muze: [
+                    {
+                        name: "<span style='color: #4A4E69;'>❶</span> Galleria degli Uffizi",
+                        img: "images/firenzeuffizi.webp",
+                        desc: "Floransa'nın kalbinde yer alan Galleria degli Uffizi, Rönesans sanatının dünyadaki en nadide örneklerine ev sahipliği yapan büyüleyici bir hazinedir. Botticelli’den Da Vinci’ye kadar uzanan paha biçilemez koleksiyonuna sahiptir.",
+                        meta: "❗️Müze pazartesi günleri kapalıdır. Sıra beklemeden bilet alma seçeneğini tavsiye ederim.",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/kLpVLY7cJ5x8WeGs5" },
+                            { label: "Müze Bilet Sayfası", url: "https://tickets.uffizi.it/" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #4A4E69;'>❷</span> Galleria dell'Accademia",
+                        img: "images/firenzegalleria.webp",
+                        desc: "Michelangelo’nun dünyaca ünlü Davut heykelini yakından görebileceğiniz bu akademide ayrıca, mermer ustalık eserini değil, aynı zamanda tamamlanmamış \"Esirler\" serisini de inceleyerek sanatçının üretim sürecini gözlemleyebilirsiniz.",
+                        meta: "❗️Çok uzun sıralara denk gelip biletiniz olmasına rağmen içeri giremeyebilirsiniz. Sıra beklemeden bilet alma seçeneğini tavsiye ederim.",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/kJq7zc327XezPuiAA" },
+                            { label: "Müze Bilet Sayfası", url: "https://webshop.b-ticket.com/" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #4A4E69;'>❸</span> Piazzale Michelangelo",
+                        img: "images/firenzepiazzalem.webp",
+                        desc: "Özellikle gün batımında şehrin o meşhur kiremit çatılarını ve Arno Nehri’ni izlemek için eşsiz bir noktadır. Şehri panoramik bir açıdan görüp kartpostallık fotoğraflar çekebileceğiniz bu terasa mutlaka çıkmanızı ve gün batımını izlemenizi tavsiye ederim.",
+                        meta: "❗️Gitmeden önce ⑦ numaralı yeme-içme tavsiyem olan Il Tempio kiosk barında Arno Nehri'ne karşı aperitif atıştırmalık yapabilirsiniz.",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/VzdcukZgvz7p4tVX8" }
+                        ]
+                    }
+                ],
+                yemek: [
+                    {
+                        name: "<span style='color: #9a5b40;'>❶</span> Trattoria Dall'Oste",
+                        img: ["images/firenzeoste.webp", "images/firenzeoste2.webp"],
+                        desc: "Floransa'nın dünya çapında ün salmış Floransa Bifteği (Bistecca alla Fiorentina) konusunda en popüler restoranlardan biridir. Şehrin farklı noktalarında şubeleri bulunsa da, klasik Toskana mutfağının rustik havasını modern bir hizmet anlayışıyla harmanlar. Özellikle etin kalitesi, dinlendirilme süreci ve farklı sığır cinslerine (Chianina gibi) göre sundukları geniş seçki ile et severler için bir mabet niteliğindedir. Rezervasyon yaptırmadan gitmek, kapıdaki kuyruklar nedeniyle oldukça zordur.",
+                        meta: "📍 Via Luigi Alamanni, 3/5r, 50123 Firenze FI",
+                        links: [
+                            { "label": "Google Maps", "url": "https://maps.app.goo.gl/Qp4w4XJSjYcibPgL6" },
+                            { "label": "Menü", "url": "https://trattoriadalloste.com/wp-content/uploads/2025/06/OSTE-MENU-noprezzi-ITA-Maggio2025.pdf" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #9a5b40;'>❷</span> Il Cernacchio",
+                        img: ["images/firenzecernacchio.webp", "images/firenzecernacchio2.webp"],
+                        desc: "Piazza della Signoria'ya sadece birkaç adım mesafede yer alan bu küçük dükkan Floransa'ya resmen seyahat etme sebebim. Floransa mutfağının en köklü ve en delikanlı sokak lezzeti olan Lampredotto'yu burada deneyebilirsiniz. Bu geleneksel işkembe yemeğini (sığırın dördüncü midesi) modern bir sunumla ama aslına sadık kalarak hazırlar. Saatlerce sebzeli bir bulyonda ağır ağır pişirilen bu et, yumuşacık dokusuyla Floransa işçi sınıfının favori yemeğidir. Yanında ev yapımı yeşil sos (salsa verde) ve acı sos (salsa piccante) ile servis edilir. Ayrıca yanına eşlikçi olacak en ikonik detay, fiyasko. Masanızda duran hasır kaplı Fiasco şarabıdır, bizim dilimizdeki olumsuz anlamının aksine, Toskana'nın yüzyıllardır kullandığı geleneksel şarap şişesini temsil eder. ",
+                        meta: "📍 Via della Condotta, 38R, 50122 Firenze FI",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/NaxnCLUr82S6RCjKA" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #9a5b40;'>❸</span> Il Mercato Centrale Firenze",
+                        img: "images/firenzemercato.webp",
+                        desc: "Floransa'nın tarihi San Lorenzo pazarının üst katında yer alan bu modern gastronomi merkezi, şehrin kalbinde her türlü İtalyan lezzetini tek çatı altında toplar. 1874'ten kalma tarihi demir ve glass mimarisinin altında, modern bir yemek kültürü deneyimi suner. Burası 'açık mutfak' konseptiyle çalışır; el yapımı makarnalardan Toskana'nın ünlü Bistecca alla Fiorentina etine, taze pizzalardan deniz ürünlerine kadar geniş bir yelpaze sunar. Akşamüstü saatlerinde başlayan İtalyan klasiği Aperitivo için de oldukça popüler bir duraktır. Merkezi bardan alacağınız bir Spritz veya yerel bir kadeh Toskana şarabının yanında, pazarın gurme şarküteri reyonlarından seçebileceğiniz kaliteli peynirler, trüf mantarlı bruschettalar ve taze atıştırmalıklarla İtalyan akşam keyfini yerel halkla iç içe deneyimleyebilirsiniz.",
+                        meta: "📍 Piazza del Mercato Centrale, Via dell'Ariento, 50123 Firenze FI",
+                        links: [
+                            { "label": "Google Maps", "url": "https://maps.app.goo.gl/WkURH5BTWhZ1eYCY6" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #9a5b40;'>❹</span> Il Tempio",
+                        img: ["images/firenzeiltempio.webp", "images/firenzeiltempio2.webp"],
+                        desc: "Yakın zamanlarda keşfettiğim, Arno Nehri kıyısındaki Caponnetto Bahçeleri'nde yer alan Il Tempio, açık havada canlı müzik ve DJ performansları eşliğinde İtalyan akşamlarının tadını çıkarabileceğiniz oldukça enerjik bir duraktır. Hem yerel halkın hem de gezginlerin uğrak noktası olan bu mekanda, nehir esintisi eşliğinde içeceğinizi yudumlayarak Floransa’nın sosyal ritmini hissedebilirsiniz.",
+                        meta: "📍 Lungarno del Tempio, 50126 Firenze FI",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/7NouMpmQ6YuzKL389" },
+                            { label: "Bar Website", url: "https://www.chioscoiltempio.com/" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #9a5b40;'>❺</span> Caffè Gilli",
+                        img: ["images/firenzegilli.webp", "images/firenzegilli2.webp"],
+                        desc: "1733 yılından beri hizmet veren Caffè Gilli, Floransa’nın en eski ve en prestijli pastanesi olarak misafirlerini büyüleyici bir Belle Époque atmosferinde ağırlamaktadır. Piazza della Repubblica’ya bakan bu tarihi mekandaki hazır poşet çaylar, demlenmiş çaylarımız kadar iddialı. Her çeşit tatlısını denemenizi mutlaka tavsiye ederim.",
+                        meta: "📍 Via Roma, 1r, 50123 Firenze FI",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/P3n5nFJj42UaZfNZ9" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #9a5b40;'>❻</span> All’Antico Vinaio",
+                        img: "images/firenzevinaio.webp",
+                        desc: "Floransa'nın simgesi haline gelen All'Antico Vinaio, taze schiacciata ekmeğiyle hazırlanan efsanevi sandviçleriyle dünya çapında bir üne sahiptir. Önündeki uzun kuyruklara rağmen, o muazzam yerel malzemelerin birleşimiyle gerçek bir Toskana lezzet şöleni yaşamak için kesinlikle beklemeye değer. Sandviçlerin sırrı, onlara karakteristik yumuşaklığı ve derinliği katan ev yapımı yoğun kremalarında gizlidir. Özellikle fıstık kreması, pecorino kreması ve trüf mantarı kreması mutlaka denemeniz gereken imza dokunuşlardır.",
+                        meta: "📍 Via dei Neri, 65r, 50122 Firenze FI",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/2sTosrcFZyZxBKgw7" }
+                        ]
+                    }
+                ],
+                otel: [
+                    {
+                        name: "<span style='color: #2D4030;'>❶</span> Relais Hotel Centrale \"Dimora Storica\"",
+                        img: "https://cf.bstatic.com/xdata/images/hotel/max1024x768/595645311.jpg?k=1ccc9c9f0e891d1007952787d9202f45799a34e988987ca28d1c3301dce83337&o=",
+                        desc: "Bizzat konakladığım, şehrin merkezinde fakat gürültüsünden uzak ortalama seviyede güzel bir otel. Kahvaltı seçeneği oldukça zengin, Floransa için bu oteli önerebilirim.",
+                        meta: "📍 Via dei Conti, 3, 50100 Firenze FI",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/jJscXSnk4JfuEzeq5" },
+                            { label: "Booking", url: "https://www.booking.com/hotel/it/hotelcentrale.it.html" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #2D4030;'>❷</span> Hotel Croce Di Malta",
+                        img: "https://cf.bstatic.com/xdata/images/hotel/max1024x768/495546916.jpg?k=94576bb48689bc762605a2b3861cda3979478976deafb4fe0dde3cd00145b9b3&o=",
+                        desc: "Santa Maria Novella tren istasyonuna çok yakın olan güzel görünen bir otel.",
+                        meta: "📍 Via della Scala, 7, 50123 Firenze FI",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/1G56djfMyYB1TZXa6" },
+                            { label: "Booking", url: "https://www.booking.com/hotel/it/hotelcrocedimalta" }
+                        ]
+                    }
+                ]
+            },
+            roma: {
+                home: [
+                    {
+                        img: "images/romamap.webp",
+                        name: "",
+                        desc: `🏛️ <strong style="font-weight: 700;">Roma - 3/4 Gün</strong>
+                        
+                        Roma büyük bir şehirdir, ancak rahatlıkla taksi kullanabilirsiniz, ya da UBER tercih edebilirsiniz. İtalya'nın pek çok şehrinde UBER farklı fiyatlara sahiptir ve Roma'da oldukça uygun fiyatlıdır.
+                        
+                        🚉 <strong style="font-weight: 700;">Roma Termini</strong>, şehrin ana tren istasyonudur. İtalya'nın her yerinden gelen trenlerin ana durağı burasıdır ve şehrin en merkezi noktası olarak ulaşım ağının kalbi konumundadır.
+                        
+                        ⛲ <strong style="font-weight: 700;">Şehrin Tadını Çıkarın:</strong> Sadece ana caddelerde kalmayıp Trastevere'nin dar ve sarmaşıklarla kaplı sokaklarında kaybolmayı, Roma'nın o kendine has ruhunu solumayı ihmal etmeyin.
+                        
+                        🏛️ <strong style="font-weight: 700;">Müze ve Gezi Notları:</strong> Vatikan Müzeleri ve Sistine Şapeli'ni görmek istiyorsanız biletinizi haftalar öncesinden almalısınız çünkü kapıda bilet bulmak imkansıza yakındır. Kolezyum giriş biletleri de çok hızlı tükenir ve önceden planlama yapmanız şarttır. Panteon artık giriş ücretli bir yapıdır, bu yüzden biletinizi gitmeden önce online almanız size büyük vakit kazandıracaktır.`,
+                        meta: "",
+                        links: []
+                    }
+                ],
+                muze: [
+                    {
+                        name: "<span style='color: #4A4E69;'>❶</span> Musei Vaticani",
+                        img: ["images/romamuseivaticani.webp", "images/romamuseivaticani2.webp", "images/romamuseivaticani3.webp"],
+                        layout: "triple",
+                        desc: "Roma'nın ve dünyanın en görkemli sanat koleksiyonlarından birine sahip olan Vatikan Müzeleri, binlerce yıllık bir tarihi içerisinde barındırmaktadır. Ünlü Atina Okulu freskinden antik heykellere ve Raphael Odaları'na uzanan bu eşsiz koridorları keşfetmek için gününüzün büyük bir kısmını buraya ayırmanızı, turunuzu ise büyüleyici Sistine Şapeli ve ardından San Pietro Bazilikası ile taçlandırmanızı tavsiye ederim.",
+                        meta: "❗️Kalabalığa dikkat edin, yine bu büyük ve her zaman yoğun talep olan müzeye sıra beklemeden bilet almanızı tavsiye ederim.",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/WVjAMYgDSdit9jQb6" },
+                            { label: "Müze Bilet Sitesi", url: "https://tickets.museivaticani.va/home" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #4A4E69;'>❷</span> Kolezyum",
+                        img: "images/romacolosseo.webp",
+                        desc: "Roma'nın en ikonik yapısı olan Colosseo, antik Roma’daki gladyatör dövüşlerine ve büyük halk gösterilerine ev sahipliği yapmış devasa bir amfitiyatrodur. Burayı ziyaret ederken biletinizi mutlaka haftalar öncesinden online olarak almalı ve yapının hemen yanındaki Roma Forumu ile Palatino Tepesi’ni de kapsayan kombine bilet seçeneklerini değerlendirmelisiniz. Ancak bunun için yaklaşık 2-5 saatlik bir müze turu yapacağınızı da unutmayın.",
+                        meta: "❗️Sıcak havalarda mutlaka güneş kremi gibi hazırlıklarınızı yapmayı tavsiye ederim. Roma şehrinde güneşten etkilenmeniz çok yüksek ihtimal.",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/rxHVVQkrad5rT9Sv6" },
+                            { label: "Müze Bilet Sitesi", url: "https://colosseo.it/en/tickets/24h-colosseum-roman-forum-and-palatine/" }
+                        ]
+                    }
+                ],
+                yemek: [
+                    {
+                        name: "<span style='color: #9a5b40;'>❶</span> Jerry Thomas Speakeasy",
+                        img: ["images/romaterry.webp", "images/romaterry2.webp"],
+                        desc: "İtalya'nın ilk gizli barı (speakeasy) olarak 2010 yılında açılan mekan, adını modern barmenliğin babası kabul edilen Amerikalı Jerry Thomas'tan almıştır. İçeri girmek için gizli bir parolaya ve rezervasyona ihtiyaç duyulan bu bar, misafirlerini doğrudan 1920'lerin Yasaklılık Dönemi atmosferine götürür. İçerideki loş ışıklar, vintage mobilyalar ve döneme uygun müzikler, ziyaretçilere tarihin içinde gizli bir kaçamak sunar. Viski veya cin bazlı özel imza karışımları denemenizi tavsiye ederim.",
+                        meta: "❗️Kapıdaki parolayı web sitelerindeki küçük bir testi çözerek almanız gerekiyor.",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/aeYGdvzxqdBwJBHY7" },
+                            { label: "Bar Website", url: "https://www.thejerrythomasproject.it/" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #9a5b40;'>❷</span> The Sanctuary Eco Retreat",
+                        img: ["images/romasanctuary.webp", "images/romasanctuary2.webp"],
+                        desc: "Roma Termini tren istasyonuna yakın bir bölgede, antik bir manastırın kalıntıları üzerine inşa edilen bu mekan, şehrin gürültüsünden uzak nezih bir yerde. Kolezyum’un çok yakınında, Parco del Colle Oppio içinden de yürüyerek gidebilirsiniz. Hafif etnik müzikler eşliğinde sunulan imza kokteyllerini denemenizi, yemek olarak ise taze deniz ürünleri seçeneklerine yönelmenizi tavsiye ederim.",
+                        meta: "📍 Via delle Terme di Traiano, 4A, 00184 Roma RM",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/gQHiU5NSLr1iAh3v7" },
+                            { label: "Restoran Website", url: "http://www.thesanctuaryecoretreat.com/" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #9a5b40;'>❸</span> Ristorante M. Agrippa",
+                        img: "images/romamagrippa.webp",
+                        desc: "Restoran, adını Pantheon’un ilk inşasını MÖ 27-25 yılları arasında başlatan İmparator Augustus’un damadı ve ünlü devlet adamı Marcus Agrippa’dan almaktadır. Burada yemek tercihinizi pizza ve bir şişe kırmızı şaraptan yana kullanmanızı tavsiye ederim, tatlıların güzel olduğunu hatırlıyorum. Bu meydanda yemek yerken genellikle gözünüze çarpacak olan, Pantheon'un alınlığındaki o meşhur Latince yazı; \"M(arcus). AGRIPPA L(uci). F(ilius). CO(n)S(ul). TERTIUM FECIT\", bu da \"Lucius'un oğlu Marcus Agrippa, üçüncü kez konsül olduğu zaman bu yapıyı inşa ettirdi\" anlamına gelir ve yapının orijinal inşaatçısı olduğunu belirtir.",
+                        meta: "📍Piazza della Rotonda, 67, 00100 Roma RM",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/Q7h9yVaYEcg9aj5v5" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #9a5b40;'>❹</span> Dar Filettaro a Santa Barbara",
+                        img: "images/romafilettaro.webp",
+                        desc: "1950'lerden beri hizmet veren bu mekan, ismini hemen yanındaki küçük Santa Barbara kilisesinden alır. Esnaf lokantası ortamında küçük bir meydana bakar, hava güzelse dışarıda oturmayı tavsiye ederim. Mekanın mutlaka denenmesi gereken imza yemeği, özel bir hamurla panelenip kızartılan morina balığı filetosudur (Filetto di Baccalà), ve yanında hamsili, sarımsaklı sosla hazırlanan hindiba yapraklarından oluşan Puntarelle Salatası (Insalata di Puntarelle). Kendi ev yapımı şaraplarını tavsiye etmiyorum.",
+                        meta: "📍 Largo dei Librari, 88, 00186 Roma RM",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/BfdmNd9DLBj82wdAA" }
+                        ]
+                    }
+                ],
+                otel: [
+                    {
+                        name: "<span style='color: #2D4030;'>❶</span> Hotel Doria",
+                        img: "https://cf.bstatic.com/xdata/images/hotel/max1024x768/335504329.jpg?k=9e31d26d3ea7b4aadd9a01d2d89af24f60526de57b0cb6b128e242e32fab0614&o=",
+                        desc: "Son zamanlarda her Roma'ya gittiğimde konakladığım bir otel, odaları gerçekten temiz ve çalışanlar güler yüzlü, her zaman müsait. Otel bölgesi Roma Termini tren istasyonuna çok yakın bir konumda. Kahvaltısı oldukça dolgun ve çeşitli. Tavsiye ederim.",
+                        meta: "📍 Bu konum taksi kullanımı için de oldukça uygundur. Roma şehrinde rahatlıkla UBER kullanabilirsiniz.",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/gaQNwNU7xd6aqhzVA" },
+                            { label: "Booking", url: "https://www.booking.com/hotel/it/hoteldoriaroma" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #2D4030;'>❷</span> Palazzo De Cupis",
+                        img: "https://cf.bstatic.com/xdata/images/hotel/max1024x768/38904349.jpg?k=2002863a348cacc6fea3a5b0b82a2755b2c74189d220992bafa82cdd456faac7&o=",
+                        desc: "Bu oteli deneyimlerim arasında değil, ancak şehirde konaklamak için fikir verebilecek merkezi bir noktada. Navona meydanına bakan odalara bile sahip olan bu otelin şaşırtıcı derecede makul fiyatlara sahip olduğunu görüyorum. Kahvaltısının bol ve iyi olduğuna dair yorumlar okuyorum. Değerlendirilebilir.",
+                        meta: "📍 Via di Santa Maria dell'Anima, 10, 00186 Roma RM",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/bRs1QCCnGk8Ze3SZA" },
+                            { label: "Booking", url: "https://www.booking.com/hotel/it/palazzo-de-cupis-suites-and-view" }
+                        ]
+                    }
+                ]
+            },
+            venedik: {
+                home: [
+                    {
+                        name: "",
+                        img: "images/veneziamap.webp",
+                        desc: `🎭 <strong style="font-weight: 700;">Venedik - 2 Gün</strong>
+                        
+                        Kanalları, labirent sokakları ve tarihi dokusuyla dünyanın tek örneği olan Venedik, her köşesiyle bir sanat eseridir. Bu labirent gibi şehirde kaybolmak bir hata değil, şehrin tadını çıkarmanın en iyi yoludur, o yüzden size tavsiyem yorgun olmadan yürüyüşe çıktığınız bir bölgede haritaya bakmadan ara sokaklarda gezinmeyi deneyin, ancak dikkat etmelisiniz, kanallara açılan çıkmaz sokaklara da denk gelebilirsiniz.
+                        
+                        🚉 <strong style="font-weight: 700;">Venezia Santa Lucia</strong>, şehrin ana tren istasyonudur. Bilet alırken "Venezia Mestre" değil, kanalların başladığı "Santa Lucia" durağını seçtiğinizden emin olun; istasyondan çıktığınız an kendinizi Büyük Kanal'ın üzerinde bulursunuz.
+                        
+                        🏨 <strong style="font-weight: 700;">Otel Tavsiyesi:</strong> Bir konaklama yöntemi olarak şehrin anakarasında bulunan kısmı Mestre'ye 15 dakikalık bir tren yolculuğu ile gidip gelebilir, konaklamanızı orada yaparak ekonomik olarak büyük bir avantaj sağlayabilirsiniz, çünkü Venedik'te her şey oldukça pahalıdır.
+                        
+                        🍷 <strong style="font-weight: 700;">Bacaro Kültürü:</strong> Venedik mutfağının kalbinde Bacaro adı verilen geleneksel şarap barları yer alır. Bu mekanlarda bir kadeh yerel şarap (ombra) eşliğinde cicchetti adı verilen Venedik tarzı mezelerin tadına bakılır. Baccalà Mantecato Venedik mutfağının en asil ve en sevilen atıştırmalığıdır. Norveç’ten gelen kurutulmuş stokbalığının (morina balığı) uzun süre suda bekletilip yumuşatıldıktan sonra süt, zeytinyağı ve sarımsakla adeta bir krema kıvamına gelene kadar dövülmesiyle hazırlanır. İçinde krema varmış gibi hissettiren o yumuşacık dokusu tamamen balığın kendi liflerinin yağla birleşmesinden gelir. Venedik’teki Bacaro’larda göreceğin o iştah açıcı vitrinlerin en popüler "cicchetti"si budur.
+                        
+                        🚣 <strong style="font-weight: 700;">Ulaşım ve Adalar:</strong> Venedik'te ana ulaşım aracı Vaporetto denilen deniz otobüsleridir. Eğer vaktiniz varsa rengarenk evleriyle bir masal diyarını andıran Burano adasını ve cam sanatıyla dünyaca ünlü Murano adasını rotanıza ekleyebilirsiniz.
+                        
+                        🍝 <strong style="font-weight: 700;">Yeme-İçme İpuçları:</strong> Turistik restoranlar yerine ara sokaklardaki küçük işletmeleri tercih edin. Mürekkep balıklı makarna ve deniz mahsullü risotto Venedik'in imza yemekleridir. Ayrıca akşamüzeri San Marco meydanının biraz ötesindeki ara sokaklarda Spritz keyfi yapmak gerçek bir Venedik geleneğidir.`,
+                        links: []
+                    }
+                ],
+                muze: [
+                    {
+                        name: "<span style='color: #4A4E69;'>❶</span> Scuola Grande di San Rocco",
+                        img: ["images/veneziascuolagrande.webp", "images/veneziascuolagrande2.webp"],
+                        desc: "Venedik'in en özel duraklarından biri olan bu yapı, ünlü ressam Tintoretto'nun devasa ve büyüleyici tablolarıyla süslenmiş tavan ve duvarlarıyla adeta \"Tintoretto'nun Sistine Şapeli\" olarak anılır. Biletleri kapıdan rahatlıkla satın alabilirsiniz.",
+                        meta: "❗️Bu görkemli salonda tavanlardaki detayları boynunuzu yormadan rahatlıkla inceleyebilmeniz için salonun sol kısmında masaya bırakılmış el aynalarıyla inceleyin.",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/unVCnh3j2zqzhS7y9" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #4A4E69;'>❷</span> Basilica San Marco",
+                        img: ["images/veneziabasilica.webp", "images/veneziabasilica2.webp", "images/veneziabasilica3.webp"],
+                        layout: "triple",
+                        desc: "Venedik'in kalbi San Marco Meydanı'nda yer alan bu bazilika, altın varaklı göz alıcı mozaikleri ve Bizans mimarisinin eşsiz detaylarıyla \"Altın Kilise\" olarak bilinir. Şehrin zenginliğini ve gücünü yansıtan bu tarihi yapıda, özellikle Pala d'Oro (Altın Sunak) ve teras katından izleyebileceğiniz meydan manzarası kesinlikle görülmeye değerdir.",
+                        meta: "❗️Bazilika’nın dış cephesinde göreceğiniz dört görkemli at heykeli, aslında 1204 yılındaki 4. Haçlı Seferi sırasında İstanbul Hipodromu’ndan ganimet olarak getirilmiş tarihi hazinelerdir. Dışarıdakiler hava koşullarından korunması için yerleştirilen kopyalardır; bu paha biçilemez antik eserlerin orijinallerini ise yapının içerisindeki müze bölümünde yakından inceleyebilirsiniz.",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/YZd5NjuYUc4RuDy79" },
+                            { label: "Müze Bilet", url: "https://tickets.basilicasanmarco.it/en/store#/en/buy?skugroup_id=2524" }
+                        ]
+                    }
+                ],
+                yemek: [
+                    {
+                        name: "<span style='color: #9a5b40;'>❶</span> Bacareto da Lele",
+                        img: ["images/venezialele.webp", "images/venezialele2.webp"],
+                        desc: "Venedik'in Santa Croce bölgesinde, tren istasyonuna kısa bir yürüyüş mesafesinde yer alan bu minicik mekan, şehrin en ikonik ve otantik bacarolarından biridir. 1968'den beri hizmet veren Da Lele, hem yerel halkın hem de öğrencilerin uğrak noktasıdır. İçeride oturma alanı bulunmadığı için herkes elinde şarabı ve atıştırmalıklarıyla kapının önündeki meydanda veya yakındaki kilisenin basamaklarında sosyalleşir.",
+                        meta: "📍 Fondamenta dei Tolentini, 183, 30100 Venezia VE",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/rweNUiK6MGGeqiL58" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #9a5b40;'>❷</span> Bacaro al Ravano",
+                        img: ["images/veneziabacaroravano3.webp", "images/veneziabacaroravano.webp", "images/veneziabacaroravano2.webp"],
+                        layout: "triple",
+                        desc: "Rialto Köprüsü'nün kalabalığından sadece birkaç adım uzaklıkta, gizli bir sokakta yer alan bu mekanda, morina balığı ezmesi (Baccalà Mantecato) ve taze deniz mahsullü atıştırmalıkları mutlaka denenmelidir.",
+                        meta: "📍 Ruga Vecchia S. Giovanni, 1170, 30125 Venezia VE",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/s8FMvs5TWxyVJss37" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #9a5b40;'>❸</span> Ca' d'oro Alla Vedova",
+                        img: ["images/veneziavedova.webp", "images/veneziavedova2.webp", "images/veneziavedova3.webp", "images/veneziavedova4.webp"],
+                        desc: "Venedik'li bir arkadaşımın önerisi olan Alla Vedova (Dulun Yeri), Venedik’in en eski ve en ikonik cicchetti mekanlarından biridir. Burası Venedik’in en iyi Polpette (et köftesi) yapan yeri kabul edilir. Bar kısmında ayaküstü bir kadeh şarap (ombra) ve köfte yemek bir ritüeldir. Masaya oturursanız Bigoli in salsa (soğanlı ve ansüezli makarna) mutlaka denenmeli.",
+                        meta: "📍 Ramo Ca' d'Oro, 3912, 30121 Venezia VE",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/dwqYYYAbAzouybSd7" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #9a5b40;'>❹</span> Osteria Da Codroma",
+                        img: ["images/veneziacodroma.webp"],
+                        desc: "Yine Venedik'li bir arkadaşımın önerisi olan Osteria da Codroma 18. yüzyıldan kalma tarihi bir tavernadır. Akademisyenlerin, sanatçıların ve yerel halkın uğrak noktasıdır. Uzun ahşap masaları ve samimi bir mahalle havası vardır. Geleneksel \"Cucina Casalinga\" (ev yapımı mutfak) hakimdir. Ana yemekte mürekkep balıklı risotto denenebilir.",
+                        meta: "📍 Fondamenta Briati, 2540, 30123 Venezia VE",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/ej9m8to5rdDRsPEH6" }
+                        ]
+                    }
+                ],
+                otel: [
+                    {
+                        name: "<span style='color: #2D4030;'>❶</span> Staycity Aparthotels Venice Mestre",
+                        img: "https://cf.bstatic.com/xdata/images/hotel/max1024x768/215332840.jpg?k=cc6f7a777527074f02b2cb308c4f8c8da0625922bbdc03a397a1c57bdbb1c62d&o=",
+                        desc: "Venedik'te konakladığım tek otel burada, Mestre bölgesindedir. Yani Venedik şehrinin İtalya anakarası üzerinde bulunur. Buradan Venedik Tronchetto, yani turistik bölgesine ulaşım oldukça kolaydır. Dolayısıyla böyle bir seçeneği de değerlendirmenizi tavsiye ederim.",
+                        meta: "Venezia Mestre ve Venezia Santa Lucia tren istasyonlarını kullanarak geceyarısına kadar olan tren seferleri ile sağlayabilirsiniz.",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/WwVuUPUoQrYDrP2e9" },
+                            { label: "Booking", url: "https://www.booking.com/hotel/it/staycity-aparthotels-venice-mestre" }
+                        ]
+                    },
+                    {
+                        name: "<span style='color: #2D4030;'>❷</span> Hotel Gardena Venice",
+                        img: "https://cf.bstatic.com/xdata/images/hotel/max1024x768/74966383.jpg?k=66b351733df2f1342a1641d4cc87319ed691e1dcd6443f2d8092548408dce11c&o=",
+                        desc: "Boooking sitesinden bu otel de tren istasyonuna yakınlığı sebebiyle oldukça makul fiyatlar gösteriyor.",
+                        meta: "📍 Fondamenta dei Tolentini, 239, 30135 Città Metropolitana di VE",
+                        links: [
+                            { label: "Google Maps", url: "https://maps.app.goo.gl/2RjXcEyDUQgGiUEr9" }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        function renderCurrentData() {
+            const list = document.getElementById('display-list');
+            list.innerHTML = '';
+            
+            const data = cityData[currentCity][currentCategory];
+            
+            if (!data || data.length === 0) {
+                list.innerHTML = '<p style="text-align:center; padding: 4rem; color: #999; font-style: italic;">Henüz bu kategoriye içerik eklenmedi.</p>';
+                return;
+            }
+
+            data.forEach(item => {
+    const li = document.createElement('li');
+    li.className = 'venue-item';
+    
+    // YENİ MANTIĞIMIZ: 
+    // 1. Kategori 'home' (Anasayfa) olmalı
+    // 2. Resim dikey formatta olmalı (index.html'deki side-by-side-img sınıfın 3/4 oranında yani dikeydir)
+    // 3. Resim tek bir adet olmalı (dizi değilse veya dizinin uzunluğu 1 ise)
+
+    const hasSingleImage = item.img && !Array.isArray(item.img);
+    const isHome = currentCategory === 'home';
+
+    if (isHome && hasSingleImage) {
+        // DİKEY RESİM + METİN (YAN YANA YAPI)
+        li.innerHTML = `
+            <div class="side-by-side-container">
+                <img src="${item.img}" class="side-by-side-img" onerror="this.src='https://via.placeholder.com/400x600?text=Gorsel+Yok'">
+                <div class="side-by-side-content">
+                    ${item.name ? `<span class="venue-name" style="margin-left:0; width:100%;">${item.name}</span>` : ''}
+                    <span class="venue-description" style="margin-left:0; width:100%;">${item.desc}</span>
+                    <span class="venue-meta" style="margin-left:0; width:100%;">${item.meta || ''}</span>
+                </div>
+            </div>
+        `;
+    } 
+    else {
+        // SADECE METİN VEYA GENİŞ RESİM + METİN (ÜST ÜSTE YAPI)
+        let imgHtml = '';
+        
+        // Çoklu resim düzenleri (Müze/Yemek kategorileri için)
+        if (item.layout === "triple" && Array.isArray(item.img) && item.img.length === 3) {
+            imgHtml = `
+                <div class="triple-image-layout">
+                    <img src="${item.img[0]}" class="triple-image-top" onerror="this.src='https://via.placeholder.com/400x600?text=Gorsel+Yok'">
+                    <div class="triple-image-bottom">
+                        <img src="${item.img[1]}" onerror="this.src='https://via.placeholder.com/400x600?text=Gorsel+Yok'">
+                        <img src="${item.img[2]}" onerror="this.src='https://via.placeholder.com/400x600?text=Gorsel+Yok'">
+                    </div>
+                </div>`;
+        } else if (Array.isArray(item.img) && item.img.length === 1) {
+            imgHtml = `<img src="${item.img[0]}" class="venue-image" onerror="this.style.display='none'">`;
+        } else if (Array.isArray(item.img)) {
+            imgHtml = `<div class="vertical-images-grid">`;
+            item.img.forEach(src => {
+                imgHtml += `<img src="${src}" onerror="this.src='https://via.placeholder.com/400x600?text=Gorsel+Yok'">`;
+            });
+            imgHtml += `</div>`;
+        }
+        // Tek resim ama dikey değil (Geniş Resim) durumunda normal venue-image sınıfını kullanır
+        else if (item.img) {
+            imgHtml = `<img src="${item.img}" class="venue-image" onerror="this.style.display='none'">`;
+        }
+        
+        let linksHtml = '';
+        if (item.links && item.links.length > 0) {
+            linksHtml = item.links.map(link => 
+                `<a href="${link.url}" target="_blank" class="custom-link">${link.label}</a>`
+            ).join('<span class="link-separator">, </span>');
+        }
+
+        li.innerHTML = `
+            ${imgHtml}
+            <div style="width: 100%;">
+                ${item.name ? `<span class="venue-name">${item.name}</span>` : ''}
+                <span class="venue-description">${item.desc}</span>
+                <span class="venue-meta">${item.meta || ''}</span>
+                <div class="links-container">${linksHtml}</div>
+            </div>
+        `;
+    }
+    list.appendChild(li);
+});         
+
+            const section = document.getElementById('content-section');
+            section.classList.remove('active');
+            void section.offsetWidth; 
+            section.classList.add('active');
+        }
+
+        function setCity(cityId) {
+            currentCity = cityId;
+            currentCategory = 'home';
+            updateMenuUI();
+            renderCurrentData();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setCategory(catId) {
+            if (currentCity === 'not') {
+                return;
+            }
+            
+            currentCategory = catId;
+            updateMenuUI();
+            renderCurrentData();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateMenuUI() {
+    // 1. Ana Menü: Seçili şehri parlat, diğerlerini silikleştir
+    document.querySelectorAll('.nav-links a').forEach(link => {
+        if (link.id === 'link-' + currentCity) {
+            link.classList.add('active');
+            link.style.opacity = '1';
+            link.style.transform = 'scale(1.05)'; // Seçili olanı hafifçe büyütür
+        } else {
+            link.classList.remove('active');
+            link.style.opacity = '0.35'; // Odak dışı şehirler
+            link.style.transform = 'scale(1)';
+        }
+    });
+
+    const subNav = document.querySelector('.sub-nav-links');
+    
+    // 2. NOT Menüsü Seçiliyse Alt Menüyü Pasif Yap
+    if (currentCity === 'not') {
+        subNav.style.opacity = '0.35';
+        subNav.style.pointerEvents = 'none';
+        document.querySelectorAll('.sub-nav-links a').forEach(l => {
+            l.classList.remove('active');
+            l.style.opacity = '1';
+        });
+    } else {
+        // 3. Şehir Seçiliyse Alt Menü Odaklaması
+        subNav.style.opacity = '1';
+        subNav.style.pointerEvents = 'auto';
+        
+        document.querySelectorAll('.sub-nav-links a').forEach(link => {
+            if (currentCategory !== 'home') {
+                if (link.id === 'sub-' + currentCategory) {
+                    link.classList.add('active');
+                    link.style.opacity = '1';
+                } else {
+                    link.classList.remove('active');
+                    link.style.opacity = '0.3'; // Diğer kategorileri söndürür
+                }
+            } else {
+                // Şehir anasayfasındayken kategorilerin hepsi net görünsün
+                link.classList.remove('active');
+                link.style.opacity = '1';
+            }
+        });
+    }
+}
+
+        window.onload = () => {
+            updateMenuUI();
+            renderCurrentData();
+        };
+    </script>
+</body>
+</html>

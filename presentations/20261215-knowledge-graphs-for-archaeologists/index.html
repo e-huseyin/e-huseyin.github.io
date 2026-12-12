@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Knowledge Graphs for Archaeologists: A First Encounter</title>
+
+  <!-- reveal.js 5 (CDN). For offline teaching, swap these for a local copy. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+
+  <!-- three.js for the 3D fibula (img/fibula-animation.html): fetched early so the model starts at once -->
+  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin="anonymous">
+  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js" crossorigin="anonymous">
+  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js" crossorigin="anonymous">
+
+  <!-- Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,300..800&display=swap">
+
+  <style>
+    /* =========================================================
+       Design tokens — minimal, Apple-like
+       ========================================================= */
+    :root {
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+      --ink: #1d1d1f;          /* primary text */
+      --ink-2: #424245;        /* body text */
+      --muted: #86868b;        /* secondary text */
+      --hairline: #e5e5ea;     /* dividers */
+      --surface: #f5f5f7;      /* cards, interaction slides */
+      --bg: #ffffff;
+
+      --accent: #b3412b;       /* terracotta — the only colour */
+      --accent-soft: rgba(179, 65, 43, 0.09);
+
+      --radius: 22px;
+      --side: 130px;           /* left and right margin of every slide */
+    }
+
+    /* =========================================================
+       Base
+       ========================================================= */
+    html, body, .reveal-viewport { background: var(--bg); }
+    .reveal {
+      font-family: var(--font);
+      font-size: 30px;
+      font-weight: 400;
+      color: var(--ink-2);
+      font-feature-settings: "cv11", "ss01", "ss03";
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.011em;
+    }
+    .reveal .slides { text-align: left; }
+    .reveal .slides section { line-height: 1.5; }
+    .reveal .slides section > ul, .reveal .slides section > ol:not(.agenda):not(.refs), .reveal .slides section > p { max-width: 36em; }
+
+    .reveal h1, .reveal h2, .reveal h3 {
+      font-family: var(--font); color: var(--ink); text-transform: none;
+      font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; margin: 0 0 0.6em;
+    }
+    .reveal h1 { font-size: 3.2em; letter-spacing: -0.045em; }
+    .reveal h2 { font-size: 1.8em; max-width: 24em; }
+    .reveal h3 { font-size: 1.2em; font-weight: 600; }
+    .reveal p { margin: 0 0 0.7em; }
+    .reveal strong { color: var(--ink); font-weight: 600; }
+    .reveal em { font-style: italic; }
+    .reveal a { color: var(--accent); text-decoration: none; }
+
+    .reveal .muted { color: var(--muted); }
+    .reveal .accent { color: var(--accent); }
+    .reveal .small { font-size: 0.62em; }
+
+    /* Eyebrow / kicker: small coloured label above a title */
+    .reveal .kicker, .menti-tag {
+      display: block; font-size: 0.6em; font-weight: 600; letter-spacing: -0.005em;
+      color: var(--accent); margin: 0 0 0.5em;
+    }
+
+    /* Lists without bullets — quiet dots */
+    .reveal ul, .reveal ol { display: block; margin: 0; padding: 0; }
+    .reveal ul { list-style: none; }
+    .reveal ul li { position: relative; padding-left: 1.1em; margin: 0.45em 0; }
+    .reveal ul li::before {
+      content: ""; position: absolute; left: 0.15em; top: 0.62em;
+      width: 0.32em; height: 0.32em; border-radius: 50%; background: var(--hairline);
+      box-shadow: inset 0 0 0 0.16em var(--muted);
+    }
+    .reveal ol { padding-left: 1.3em; }
+    .reveal ol li { margin: 0.45em 0; padding-left: 0.2em; }
+    .reveal ol li::marker { color: var(--muted); font-weight: 600; }
+
+    .reveal blockquote {
+      width: auto; margin: 0.4em 0 0.8em; padding: 0 0 0 0.8em; box-shadow: none; background: none;
+      border-left: 4px solid var(--accent); font-style: normal; font-weight: 500;
+      font-size: 1.05em; color: var(--ink); line-height: 1.35; letter-spacing: -0.02em;
+    }
+
+    /* =========================================================
+       Slide types
+       ========================================================= */
+    /* ---------------------------------------------------------
+       ONE FRAME FOR EVERY SLIDE
+       1920 × 1080 canvas · 180 px side margins
+       chapter label  → always at 124 px from the top (logo above it)
+       slide title    → always at 200 px from the top
+       dividers       → always at 400 px from the top
+       --------------------------------------------------------- */
+    .reveal .slides section:not(.stack) {
+      height: 1080px; box-sizing: border-box; padding: 200px var(--side) 120px;
+    }
+    .reveal .slides section:not(.stack) > h2:first-of-type { margin-top: 0; }
+    /* title band: 200 → 300 px on every content slide, so what follows always starts at 300 px */
+    .reveal .slides section:not(.stack):not(.section-title):not(.title-slide):not(.statement) > h2:first-of-type {
+      height: 100px; margin: 0; max-width: none; box-sizing: border-box; white-space: nowrap;
+    }
+    .reveal .slides section:not(.stack):not(.section-title):not(.title-slide):not(.statement) > h2:first-of-type + * { margin-top: 0 !important; }
+    .reveal .slides section.long-title > h2:first-of-type { font-size: 1.45em; }
+
+    .chapter {
+      position: absolute; top: 124px; left: var(--side); right: var(--side);
+      display: flex; align-items: center; gap: 0.55em;
+      font-size: 19px; font-weight: 500; letter-spacing: -0.005em; color: var(--muted);
+    }
+    .chapter b { color: var(--accent); font-weight: 600; }
+    .chapter .rule { flex: 1; height: 1px; background: var(--hairline); margin-left: 0.6em; }
+
+    /* Section dividers, title and closing: same left edge, fixed height */
+    .reveal .slides section.section-title,
+    .reveal .slides section.statement { padding-top: 400px; }
+    .reveal .slides section.title-slide { padding-top: 320px; }
+    .reveal .section-title h2 { font-size: 3em; letter-spacing: -0.04em; max-width: 14em; margin: 0; }
+    .reveal .section-title .kicker, .reveal .statement .kicker { font-size: 0.75em; margin-bottom: 0.6em; }
+    .reveal .statement h1 { font-size: 3em; letter-spacing: -0.04em; }
+    .reveal .statement h1 { margin-bottom: 0.25em; }
+
+    /* Agenda: clean rows with hairlines */
+    .reveal ol.agenda { list-style: none; padding: 0; counter-reset: ag; font-size: 0.95em; max-width: 34em; }
+    .reveal ol.agenda li {
+      counter-increment: ag; display: flex; align-items: baseline; gap: 0.8em;
+      margin: 0; padding: 0.42em 0; border-bottom: 1px solid var(--hairline);
+    }
+    .reveal ol.agenda li::before { content: counter(ag, decimal-leading-zero); color: var(--muted); font-weight: 600; font-size: 0.75em; width: 1.6em; }
+    .reveal .live {
+      display: inline-block; font-size: 0.6em; font-weight: 600; color: var(--accent);
+      background: var(--accent-soft); padding: 0.15em 0.6em; border-radius: 999px; vertical-align: 0.15em;
+    }
+    .reveal ol.agenda li span.min { margin-left: auto; color: var(--muted); font-size: 0.75em; font-variant-numeric: tabular-nums; }
+
+    /* Triples: soft pills */
+    .triple { display: flex; gap: 0.5em; justify-content: center; align-items: center; margin: 1.2em 0 0.3em; }
+    .triple .node {
+      padding: 0.55em 1.1em; border-radius: 999px; background: var(--surface);
+      color: var(--ink); font-weight: 600; font-size: 0.9em;
+    }
+    .triple .edge { color: var(--accent); font-weight: 500; font-size: 0.85em; }
+    .triple .edge::after { content: "  →"; white-space: pre; }
+    .label-row { display: flex; gap: 0.5em; justify-content: center; font-size: 0.5em; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+    .label-row span { width: 10em; text-align: center; }
+
+    /* Code: a quiet card with a small language label */
+    .reveal pre.code {
+      position: relative; width: 100%; max-width: 1200px; margin: 0.4em 0 1em; box-shadow: none;
+      background: var(--surface); border-radius: var(--radius); padding: 66px 48px 44px; box-sizing: border-box;
+      font-family: var(--mono); font-size: 25px; line-height: 1.65; text-align: left; white-space: pre; overflow: auto;
+    }
+    .reveal pre.code::before {
+      content: attr(data-lang); position: absolute; top: 24px; left: 48px;
+      font-family: var(--font); font-size: 15px; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .reveal pre.code code {
+      display: block; padding: 0; margin: 0; background: none; font: inherit; color: var(--ink);
+      white-space: pre; overflow: visible; max-height: none;
+    }
+    .tok-kw  { color: var(--accent); font-weight: 600; }
+    .tok-pfx { color: var(--muted); }
+    .tok-var { color: #0a6fb8; font-weight: 500; }
+    .tok-str { color: #2f7d4f; }
+    .tok-pun { color: var(--muted); }
+    .tok-iri { color: #8e8e93; }
+    .tok-com { color: #8e8e93; font-style: italic; }
+
+
+    /* =========================================================
+       Content components: cards, stats, columns, diagrams
+       ========================================================= */
+    .reveal p.lead { font-size: 1.05em; color: var(--muted); margin: -0.3em 0 1.2em; }
+    .reveal h3 { margin: 0 0 0.35em; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: start; }
+    .cards { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 24px; }
+    .card {
+      background: var(--surface); border-radius: var(--radius); padding: 30px 32px;
+      font-size: 0.8em; line-height: 1.45;
+    }
+    .card p { margin: 0 0 0.6em; }
+    .card p:last-child { margin-bottom: 0; }
+    .card h3 { font-size: 1.2em; }
+    .card .eyebrow, .answers .eyebrow {
+      display: block; font-size: 0.72em; font-weight: 600; color: var(--muted); margin-bottom: 0.6em;
+    }
+    .card .tag {
+      display: inline-block; margin-top: 0.4em; font-size: 0.85em; font-weight: 600;
+      background: #fff; color: var(--accent); padding: 0.25em 0.7em; border-radius: 999px;
+    }
+    .card.stat .num { font-size: 2.2em; font-weight: 700; letter-spacing: -0.04em; color: var(--ink); line-height: 1.05; }
+    .card.stat .lbl { color: var(--muted); margin-top: 0.6em; }
+    .card.letter .big { font-size: 3em; font-weight: 700; color: var(--accent); letter-spacing: -0.04em; line-height: 1; margin-bottom: 0.25em; }
+    .card.big-quote { font-size: 1.15em; line-height: 1.3; letter-spacing: -0.02em; padding: 44px 48px; color: var(--ink-2); }
+    .reveal .tag-inline {
+      display: inline-block; margin: 0 0.3em 0.5em 0; font-size: 0.85em; font-weight: 600;
+      background: var(--surface); color: var(--accent); padding: 0.3em 0.85em; border-radius: 999px;
+    }
+    .reveal .uri { font-family: var(--mono); font-size: 0.82em; color: var(--accent); line-height: 1.5; }
+
+    .diagram svg { width: 100%; height: auto; display: block; overflow: visible; }
+    svg.kg { font-family: var(--font); }
+    svg.kg .e { stroke: #c7c7cc; stroke-width: 2.5; fill: none; }
+    svg.kg .el {
+      font-size: 20px; font-weight: 500; fill: var(--accent);
+      paint-order: stroke; stroke: #fff; stroke-width: 10px; stroke-linejoin: round;
+    }
+    svg.kg .sub { font-size: 15px; font-weight: 600; letter-spacing: 0.06em; fill: var(--muted); }
+    svg.kg .legend text { font-size: 20px; fill: var(--muted); font-weight: 500; }
+
+    .figure-art svg { width: 100%; height: auto; display: block; }
+    .figure-art.small-art { width: 320px; margin-top: 1em; }
+    .cols .figure-art { width: 100%; max-width: 560px; justify-self: end; }
+    .title-art { position: absolute; right: var(--side); top: 230px; width: 560px; }
+    .title-art svg { width: 100%; height: auto; display: block; }
+
+    .triple.left { justify-content: flex-start; flex-wrap: wrap; }
+    .triple .node.literal { background: #fff; border: 2px dashed #c7c7cc; font-weight: 500; }
+    .small-triple { font-size: 0.8em; margin-top: 1.4em; }
+    .answers .answer {
+      background: var(--surface); border-radius: 999px; padding: 0.45em 1em; margin: 0 0 0.5em;
+      font-size: 0.78em; font-weight: 600; color: var(--ink); display: inline-block; margin-right: 0.4em;
+    }
+    .reveal a.btn {
+      display: inline-block; background: var(--ink); color: #fff; padding: 0.55em 1.2em; border-radius: 999px;
+      font-size: 0.62em; font-weight: 600; letter-spacing: -0.005em;
+    }
+
+
+    /* =========================================================
+       Fibula photo, object facts and references
+       ========================================================= */
+    .photo { margin: 0; background: #000; border-radius: var(--radius); overflow: hidden; }
+    .photo img { display: block; width: 100%; height: auto; }
+    .photo-menti { width: 520px; margin-top: 1em; }
+    .reveal p.credit { font-size: 0.5em; color: var(--muted); margin: 0.6em 0 0; }
+    .object-cols { grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+    .facts h3 { font-size: 0.95em; margin-bottom: 0.7em; }
+    .facts h3 .muted { font-weight: 500; }
+    .facts dl { display: grid; grid-template-columns: 150px 1fr; gap: 0.45em 24px; margin: 0; font-size: 0.66em; line-height: 1.4; }
+    .facts dt { color: var(--muted); font-weight: 600; }
+    .facts dd { margin: 0; color: var(--ink); }
+    .reveal ol.refs { display: block; width: 100%; max-width: none; list-style: none; margin: 0; padding: 0; font-size: 0.6em; line-height: 1.5; }
+    .reveal ol.refs li { position: relative; padding-left: 64px; margin: 0 0 1.1em; color: var(--ink-2); }
+    .reveal ol.refs .n { position: absolute; left: 0; color: var(--accent); font-weight: 600; }
+    .reveal ol.refs a { color: var(--accent); overflow-wrap: anywhere; }
+
+    /* =========================================================
+       Motion: entry animations, click reveals, live results
+       ========================================================= */
+    @keyframes rise   { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+    @keyframes pop    { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+    @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes draw   { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    :root { --ease: cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+    .reveal .slides section.present .rise { animation: rise 0.7s var(--ease) both; animation-delay: calc(var(--i, 0) * 90ms + 120ms); }
+    .reveal .slides section.present svg.kg .node-step {
+      animation: pop 0.55s cubic-bezier(0.2, 0.8, 0.25, 1.2) both; animation-delay: calc(var(--s) * 170ms + 250ms);
+      transform-box: fill-box; transform-origin: center;
+    }
+    .reveal .slides section.present svg.kg .edge-step { animation: fadein 0.4s ease both; animation-delay: calc(var(--s) * 170ms + 250ms); }
+    .reveal .slides section.present svg.kg .edge-step line { stroke-dasharray: 1; animation: draw 0.55s var(--ease) both; animation-delay: calc(var(--s) * 170ms + 250ms); }
+
+    /* click reveals: a soft slide-up instead of a plain fade */
+    .reveal .slides section .fragment { transition: opacity 0.5s ease, transform 0.6s var(--ease), visibility 0.5s; }
+    .reveal .slides section .fragment:not(.visible):not(.fade-out) { transform: translateY(16px); }
+    .reveal .slides section .fragment.visible .answer { animation: rise 0.6s var(--ease) both; animation-delay: calc(var(--i, 0) * 110ms + 100ms); }
+
+    /* word cloud → example: the title and the right column swap on one click */
+    .reveal .r-stack.title-swap, .reveal .r-stack.swap-col { justify-items: start; align-items: start; }
+    .reveal .r-stack.title-swap > *, .reveal .r-stack.swap-col > * { margin: 0; }
+    .swap-col .menti-join { text-align: left; margin-top: 1.4em; }
+    .swap-col .menti-join img, .swap-col .menti-join .qr-placeholder { margin: 0 0 0.8em; }
+    .facts .row { display: grid; grid-template-columns: 150px 1fr; gap: 24px; margin: 0 0 0.45em; font-size: 0.66em; line-height: 1.4; }
+    .facts .row > span:first-child { color: var(--muted); font-weight: 600; }
+    .facts .row > span:last-child { color: var(--ink); }
+    .reveal .facts p.credit.row { display: block; font-size: 0.5em; margin-top: 0.8em; }
+    .reveal .facts.fragment.visible .row { animation: rise 0.6s var(--ease) both; animation-delay: calc(var(--i) * 110ms + 200ms); }
+
+    /* Mentimeter live results (press R) */
+    .results-btn {
+      margin-top: 1em; font: 600 0.95em var(--font); color: var(--accent); background: #fff; cursor: pointer;
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 0.5em 1.1em;
+    }
+    .results-btn:hover { border-color: var(--accent); }
+    .menti-overlay {
+      position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+      background: rgba(245, 245, 247, 0.9); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
+    }
+    .menti-overlay.open { opacity: 1; pointer-events: auto; }
+    .menti-overlay .frame {
+      width: 90vw; height: 88vh; border-radius: 22px; overflow: hidden; background: #fff;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.18); transform: scale(0.96); transition: transform 0.45s var(--ease);
+    }
+    .menti-overlay.open .frame { transform: none; }
+    .menti-overlay iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .menti-overlay video { width: 100%; height: 100%; display: block; object-fit: contain; background: #fff; }
+    .menti-footer.live::before {
+      content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin: 0 7px 1px 0;
+      background: #34c759; box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.18); vertical-align: middle;
+    }
+    .menti-overlay .close {
+      position: absolute; top: 2.5vh; right: 2vw; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+      background: #fff; color: var(--ink); font: 400 28px/44px var(--font); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+    .menti-overlay .empty { padding: 64px; font: 400 22px/1.6 var(--font); color: var(--ink-2); max-width: 900px; }
+    .menti-overlay .empty strong { color: var(--ink); }
+    .menti-overlay .empty code { font-family: var(--mono); color: var(--accent); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal .slides section.present .rise, .reveal .slides section.present svg.kg .step,
+      .reveal .slides section.present svg.kg .step line, .reveal .facts.fragment.visible .row { animation: none; }
+    }
+    html.print-pdf .rise, html.print-pdf svg.kg .step, html.print-pdf svg.kg .step line { animation: none !important; }
+
+    /* =========================================================
+       Example slide: photo → 3D model in the same frame, terse notes
+       ========================================================= */
+    .photo.stage { position: relative; aspect-ratio: 1560 / 1352; width: 681px; }   /* 590 px tall: leaves room for the two-line reference */
+    .photo.stage > img, .photo.stage > .model-wrap { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .photo.stage > img { object-fit: cover; }
+    .reveal .slides section .photo.stage > .fragment:not(.visible):not(.fade-out) { transform: none; }
+    .model-wrap iframe { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; background: #000; }
+    .reveal .r-stack.credit-swap { justify-items: start; }
+    .reveal .r-stack.credit-swap > * { margin: 0; }
+    /* first page of the article, shown while the students describe the object */
+    .reveal .paper { margin: 0; }
+    .reveal .paper .pages { position: relative; width: 686px; height: 590px; }
+    .reveal .paper .pages img {
+      position: absolute; height: 530px; width: auto; border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05), 0 18px 48px rgba(0,0,0,0.12);
+    }
+    .reveal .paper .pg-cover { top: 0; right: 0; }
+    .reveal .paper .pg-article { top: 60px; left: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 24px 60px rgba(0,0,0,0.18); }
+    .reveal .paper figcaption { font-size: 0.5em; color: var(--muted); margin-top: 0.6em; }
+    /* museum label */
+    .museum-label { padding: 4px 0 0; max-width: 640px; }
+    /* phrases that light up while the 3D model shows the same part (same colour), drawn from left to right */
+    .museum-label .mk {
+      background-image: linear-gradient(var(--c), var(--c)); background-repeat: no-repeat; background-position: 0 0;
+      background-size: 0% 100%; border-radius: 3px; padding: 0 0.08em; transition: background-size 0.8s var(--ease);
+    }
+    .museum-label .mk.mk-long { transition-duration: 1.6s; }
+    .museum-label .mk.on { background-size: 100% 100%; }
+    .reveal .facts.museum-label .row { display: block; gap: 0; }
+    .reveal .facts.museum-label .row > span { color: inherit; font-weight: inherit; }
+    .reveal .museum-label h3 { font-size: 1.25em; letter-spacing: -0.03em; margin: 0 0 0.1em; }
+    .reveal .museum-label p { margin: 0; max-width: none; }
+    .reveal .museum-label .lbl-sub { font-size: 0.8em; color: var(--muted); margin-bottom: 1.1em; }
+    .reveal .museum-label .lbl-meta { font-size: 0.66em; line-height: 1.6; color: var(--ink); padding-bottom: 1em; margin-bottom: 1em; border-bottom: 1px solid var(--hairline); }
+    .reveal .museum-label .lbl-text { font-size: 0.66em; line-height: 1.55; color: var(--ink-2); margin-bottom: 0.8em; }
+    .reveal .museum-label .lbl-credit { font-size: 0.5em; color: var(--muted); margin-top: 1.2em; }
+
+    /* the article page (img/da-articolo.png) with yellow highlights on the words that become triples */
+    .article-cols { display: grid; grid-template-columns: 520px 1fr; gap: 96px; align-items: start; }
+    .article { margin: 0; background: #fff; border-radius: 14px; padding: 18px 22px 0; box-shadow: 0 1px 2px rgba(0,0,0,0.05), 0 18px 48px rgba(0,0,0,0.10); }
+    .article svg { display: block; width: 100%; height: auto; }
+    .article .hl {
+      fill: #ffe14a; mix-blend-mode: multiply; transform: scaleX(0); transform-box: fill-box; transform-origin: left center;
+      transition: transform 0.45s var(--ease); transition-delay: calc(var(--d, 0) * 110ms);
+    }
+    .reveal .slides section:has(.hl-trigger.visible) .article .hl,
+    .reveal .slides section.present .article.strip .hl { transform: none; }
+    .article.strip { width: 900px; margin: 0.2em auto 0; padding: 10px 16px; box-sizing: border-box; }
+    .article .hl-pred { fill: #f6c9bb; }
+    .article.strip .hl { transition-delay: calc(var(--d, 0) * 180ms + 600ms); }
+    .strip-arrow { text-align: center; color: var(--muted); font-size: 1.1em; line-height: 1; margin: 0.35em 0 -0.6em; }
+    .article-text { padding-top: 40px; }
+    .reveal .article-text p.say { font-size: 1.5em; font-weight: 600; color: var(--ink); letter-spacing: -0.03em; line-height: 1.15; margin: 0 0 0.35em; }
+    .reveal .article-text p.say.muted { color: var(--muted); }
+    .reveal .article-text p.say-small { margin-top: 1.6em; font-size: 0.9em; font-weight: 500; color: var(--ink); }
+    .swatch { display: inline-block; width: 1.6em; height: 0.9em; background: #ffe14a; border-radius: 3px; margin-right: 0.6em; vertical-align: -0.1em; }
+
+    /* data sources → data silos (one click) */
+    .sources { display: flex; flex-wrap: wrap; justify-content: center; gap: 46px 40px; margin: 1.2em 0 1.3em; }
+    .src {
+      position: relative; top: 0; background: var(--surface); border: 3px solid transparent; border-radius: 22px;
+      width: 330px; box-sizing: border-box; padding: 22px 58px 18px; text-align: center;
+      transition: top 0.6s var(--ease), border-color 0.5s, border-radius 0.5s, background-color 0.5s; transition-delay: calc(var(--k) * 70ms);
+    }
+    .src svg { display: block; width: 100%; height: auto; }
+    .src span { display: block; margin-top: 0.5em; font-size: 0.7em; font-weight: 600; color: var(--ink); line-height: 1.25; }
+    .src::before {
+      content: ""; position: absolute; left: -9px; right: -9px; top: -22px; height: 14px; border-radius: 8px; background: #8e8e93;
+      opacity: 0; transform: translateY(-14px); transition: opacity 0.4s, transform 0.6s var(--ease); transition-delay: inherit;
+    }
+    .src::after {
+      content: "✕"; position: absolute; left: calc(100% + 23px); top: 50%; transform: translate(-50%, -50%) scale(0.3); opacity: 0;
+      color: var(--accent); font-size: 22px; font-weight: 700; transition: opacity 0.4s, transform 0.5s var(--ease);
+      transition-delay: calc(var(--k) * 70ms + 450ms);
+    }
+    .src:nth-child(4)::after, .src:last-child::after { display: none; }
+    .reveal .slides section:has(.silo-note.visible) .src { top: 12px; background: #ebebef; border-color: #aeaeb2; border-radius: 8px 8px 22px 22px; }
+    .reveal .slides section:has(.silo-note.visible) .src::before { opacity: 1; transform: none; }
+    .reveal .slides section:has(.silo-note.visible) .src::after { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .reveal .r-stack.silo-text, .reveal .r-stack.sw-text { justify-items: start; }
+    .reveal .r-stack.silo-text > *, .reveal .r-stack.sw-text > * { margin: 0; }
+
+    /* numbered blocks */
+    .cards.blocks .card .num { font-size: 2em; font-weight: 700; color: var(--accent); letter-spacing: -0.04em; line-height: 1; margin-bottom: 0.3em; }
+    .cards.blocks .card p.muted { font-size: 0.85em; }
+    .reveal blockquote.closing-claim { margin-top: 1.3em; max-width: 34em; font-size: 0.95em; }
+
+    /* diagrams that build by clicks: links draw, documents turn into things */
+    .reveal .slides section svg.kg .fragment { transition: opacity 0.45s ease, visibility 0.45s, transform 0.6s var(--ease); }
+    .reveal .slides section svg.kg .fragment:not(.visible):not(.fade-out) { transform: none; }
+    .reveal .slides section svg.kg .fragment.edge-frag.visible .e { stroke-dasharray: 1; animation: draw 0.6s var(--ease) both; }
+    .reveal .slides section svg.kg .fragment.morph { transform-box: fill-box; transform-origin: center; }
+    .reveal .slides section svg.kg .fragment.morph:not(.visible):not(.fade-out),
+    .reveal .slides section svg.kg .fragment.morph.fade-out.visible { transform: scale(0.55); }
+    .reveal .slides section svg.kg .fragment.morph.visible:not(.fade-out) { transition-delay: 0.2s; }
+    svg.kg .e.inferred { stroke: var(--accent); stroke-dasharray: 9 8; }
+    .reveal .slides section > p.rule {
+      display: inline-block; max-width: none; margin: 0.6em 0 0.5em; padding: 0.45em 0.9em; border-radius: 12px;
+      background: var(--accent-soft); color: var(--ink); font-size: 0.72em;
+    }
+
+
+    /* University logo: large on the title slide, then small above the chapter line on every slide */
+    .reveal .slides > .deck-logo {
+      position: absolute; left: var(--side); top: 12px; height: 100px; z-index: 20; pointer-events: none;
+      transform-origin: 0 0; transition: transform 0.9s var(--ease);
+    }
+    .reveal .slides > .deck-logo img { display: block; height: 100%; width: auto; mix-blend-mode: multiply; }
+    .reveal.on-title .slides > .deck-logo { transform: translateY(108px) scale(2.0); }
+    .reveal .slides section.title-slide { padding-top: 440px; }
+    .reveal .title-slide .subtitle { font-size: 1.15em; color: var(--muted); margin-bottom: 2.2em; }
+    .reveal .title-slide .byline { margin: 0 0 0.25em; font-size: 1em; }
+    .reveal .title-slide .byline-2 { font-size: 0.75em; }
+
+    /* article paragraph: one colour per kind of word */
+    .article .hl.c-thing, .sw.c-thing { fill: #ffe14a; background: #ffe14a; }
+    .article .hl.c-rel,   .sw.c-rel   { fill: #ffab91; background: #ffab91; }
+    .article .hl.c-place, .sw.c-place { fill: #a6e3a1; background: #a6e3a1; }
+    .article .hl.c-mat,   .sw.c-mat   { fill: #a7d4ff; background: #a7d4ff; }
+    .article .hl.c-date,  .sw.c-date  { fill: #cdb8ff; background: #cdb8ff; }
+    .article .hl.c-cond,  .sw.c-cond  { fill: #d2d2d8; background: #d2d2d8; }
+    .article-slide .article .hl { transition-delay: calc(var(--d, 0) * 130ms); }
+    .reveal .article-text .hl-trigger p.say-small { margin: 1.3em 0 0.5em; }
+    .reveal ul.hl-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35em 1.6em; margin: 0; font-size: 0.62em; }
+    .reveal ul.hl-legend li { padding: 0; margin: 0; display: flex; align-items: baseline; gap: 0.55em; line-height: 1.3; }
+    .reveal ul.hl-legend li::before { display: none; }
+    .reveal ul.hl-legend .sw { flex: none; width: 1.5em; height: 0.85em; border-radius: 3px; align-self: center; }
+    .reveal ul.hl-legend b { color: var(--ink); font-weight: 600; }
+    .reveal ul.hl-legend em { color: var(--muted); font-size: 0.92em; }
+    .reveal .hl-trigger.visible ul.hl-legend li { animation: rise 0.5s var(--ease) both; animation-delay: calc(var(--d) * 130ms); }
+    .reveal .article-text p.lesson-q {
+      margin: 1.4em 0 0; padding: 0.7em 0.9em; border-radius: 14px; background: var(--accent-soft);
+      font-size: 0.8em; font-weight: 600; color: var(--ink); line-height: 1.3; letter-spacing: -0.015em;
+    }
+    .reveal .article-text p.lesson-q .kicker { font-size: 0.7em; margin-bottom: 0.3em; }
+
+    /* data everywhere: sources appear one by one, scattered; arrows try to reach the others and stop */
+    .scatter { position: relative; width: 1560px; height: 560px; margin: 0.1em 0 0.3em; }
+    .scatter .links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .scatter .item { position: absolute; width: 220px; margin: -98px 0 0 -110px; text-align: center; }
+    .scatter .item svg { display: block; width: 200px; height: auto; margin: 0 auto; }
+    .scatter .item span { display: block; margin-top: 0.25em; font-size: 0.66em; font-weight: 600; color: var(--ink); }
+    .reveal .slides section .scatter .item.fragment {
+      transform: rotate(var(--r)) scale(0.6);
+      transition: opacity 0.4s ease, visibility 0.4s, transform 0.6s cubic-bezier(0.2, 0.8, 0.25, 1.25);
+    }
+    .reveal .slides section .scatter .item.fragment.visible { transform: rotate(var(--r)); }
+    .reveal .slides section .scatter .links.fragment { transform: none; }
+    .scatter .att .ln { stroke: #aeaeb2; stroke-width: 3; stroke-linecap: round; fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .scatter .att .x { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; fill: none; opacity: 0; transform-box: fill-box; transform-origin: center; }
+    .scatter .links.visible .att .ln { animation: draw 0.7s var(--ease) both; animation-delay: calc(var(--a) * 180ms); }
+    .scatter .links.visible .att .x { animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.25, 1.4) both; animation-delay: calc(var(--a) * 180ms + 650ms); }
+    .reveal .slides section .silo-text { margin-top: 0.1em; }
+
+    /* one thing, many representations: one row per example */
+    .reveal p.lead-ex { font-size: 0.66em; font-weight: 600; color: var(--muted); margin: -0.4em 0 0.6em; }
+    .name-rows { max-width: 1560px; }
+    .name-row { display: grid; grid-template-columns: 210px 1fr; column-gap: 24px; align-items: baseline; padding: 0.55em 0 0.45em; border-bottom: 1px solid var(--hairline); }
+    .reveal .name-row h3 { grid-row: span 2; margin: 0; font-size: 1em; }
+    .name-row .vals { display: flex; flex-wrap: wrap; align-items: center; }
+    .reveal .name-row .tag-inline { margin: 0 0.4em 0.25em 0; font-size: 0.72em; }
+    .name-row .eq { font-size: 0.9em; font-weight: 600; color: var(--muted); margin: 0 0.6em 0.25em 0.2em; }
+    .reveal .name-row p.note { margin: 0; font-size: 0.6em; color: var(--muted); }
+    .name-row.more { border-bottom: 0; }
+    .reveal .name-row.more h3 { color: var(--muted); }
+    .name-row.more.visible { transition-delay: 0.35s; }
+    .names-slide blockquote.closing-claim { margin-top: 1em; }
+
+    /* FAIR: two quotations */
+    .fair-quotes { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 1.1em; }
+    .reveal .fair-quotes blockquote { margin: 0; font-size: 0.72em; font-weight: 500; line-height: 1.4; color: var(--ink); }
+    .fair-quotes .cite { color: var(--accent); font-weight: 600; }
+    .fair-quotes .principle { display: block; margin-top: 0.6em; font-size: 0.82em; color: var(--muted); font-weight: 500; }
+
+    /* Part 2 divider: the Web we know, drawn by itself */
+    .web-art { position: absolute; right: 170px; top: 230px; width: 720px; }
+    .web-art svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font); }
+    .web-art .w-ln { stroke: #c7c7cc; stroke-width: 3; fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .web-cols { display: grid; grid-template-columns: 640px 1fr; gap: 100px; align-items: center; }
+    .web-text figure.tbl { margin: 0 0 1.1em; }
+    .web-text figure.tbl img { display: block; width: 100%; max-width: 640px; border-radius: 18px; }
+    .reveal .web-text figure.tbl figcaption { margin-top: 10px; font-size: 0.55em; color: var(--muted); line-height: 1.4; }
+    .reveal .web-text figure.tbl figcaption b { color: var(--ink); font-weight: 600; }
+    .web-art.inline { position: static; width: 640px; }
+    .reveal .web-text p { font-size: 1.15em; font-weight: 600; color: var(--ink); letter-spacing: -0.025em; line-height: 1.2; margin: 0 0 0.6em; }
+    .reveal .web-text p + p { color: var(--muted); }
+    .web-art .w-pop { transform-box: fill-box; transform-origin: center; }
+    .reveal .slides section.present .web-art .w-pop { animation: pop 0.6s cubic-bezier(0.2, 0.8, 0.25, 1.2) both; animation-delay: calc(var(--t) * 1ms); }
+    .reveal .slides section.present .web-art .w-ln { animation: draw 0.7s var(--ease) both; animation-delay: calc(var(--t) * 1ms); }
+
+    /* Semantic Web: the computer follows the links, then the inference appears, big */
+    svg.kg.sw .glow { stroke: var(--accent); stroke-width: 5; stroke-linecap: round; fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; }
+    svg.kg.sw .ring-hit { fill: none; stroke: var(--accent); stroke-width: 3; opacity: 0; }
+    svg.kg.sw .arc { clip-path: inset(0 100% 0 0); }
+    svg.kg.sw .el.big { font-size: 32px; font-weight: 600; stroke-width: 14px; }
+    svg.kg.sw .res { font-size: 50px; font-weight: 700; fill: var(--ink); letter-spacing: -0.035em; }
+    svg.kg.sw .result { opacity: 0; transform-box: fill-box; transform-origin: center; }
+    svg.kg.sw .infer-big.visible .glow { animation: draw 0.4s linear both; animation-delay: calc(var(--g) * 380ms + 150ms); }
+    svg.kg.sw .infer-big.visible .ring-hit { animation: ringhit 0.6s ease both; animation-delay: 1.2s; }
+    svg.kg.sw .infer-big.visible .arc { animation: wipe 1s var(--ease) both; animation-delay: 1.5s; }
+    svg.kg.sw .infer-big.visible .result { animation: pop 0.6s cubic-bezier(0.2, 0.8, 0.25, 1.3) both; animation-delay: 2.4s; }
+    @keyframes ringhit { 0% { opacity: 0; transform: scale(1.25); } 100% { opacity: 1; transform: none; } }
+    svg.kg.sw .ring-hit { transform-box: fill-box; transform-origin: center; }
+    @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    .reveal .slides section .sw-text > p.rule {
+      display: inline-block; margin: 0; padding: 0.45em 0.9em; border-radius: 12px;
+      background: var(--accent-soft); color: var(--ink); font-size: 0.72em;
+    }
+    .reveal .slides section .sw-text > p.rule.visible { transition-delay: 2.6s; }
+
+    /* what is a knowledge graph: each click builds part of a small graph and lights the matching words */
+    .reveal .kg-def blockquote { max-width: 34em; text-wrap: balance; }
+    .kg-def .kw {
+      background-image: linear-gradient(var(--accent-soft), var(--accent-soft)); background-repeat: no-repeat;
+      background-size: 0% 100%; border-radius: 4px; transition: background-size 0.7s var(--ease), color 0.4s;
+    }
+    .reveal .slides section:has(.ing-1.visible) .kw-1,
+    .reveal .slides section:has(.ing-2.visible) .kw-2,
+    .reveal .slides section:has(.ing-3.visible) .kw-3 { background-size: 100% 100%; color: var(--accent); }
+    .def-graph { margin-top: 0.6em; }
+    svg.kg .e.dash { stroke-dasharray: 7 7; }
+    svg.kg .who { font-size: 24px; font-weight: 600; fill: var(--ink); }
+    svg.kg .same { font-size: 20px; font-weight: 600; fill: var(--accent); }
+    .reveal .r-stack.ing-caption { justify-items: start; margin-top: 0.4em; }
+    .reveal .r-stack.ing-caption > p { margin: 0; font-size: 0.9em; }
+
+
+    /* round 3 */
+    .reveal .article-text p.say { font-size: 1.25em; display: flex; align-items: center; gap: 0.55em; }
+    .who-ic { flex: none; width: 1.7em; height: 1.7em; }
+    .reveal .article-text .hl-trigger p.say-small { margin: 1.1em 0 0.45em; font-size: 0.85em; }
+    .reveal ul.hl-legend { grid-template-columns: 1fr; gap: 0.3em; font-size: 0.78em; }
+    .reveal ul.hl-legend li { display: grid; grid-template-columns: 1.7em 7em 1fr; gap: 0.6em; align-items: center; }
+    .reveal ul.hl-legend .sw { width: 1.7em; height: 1em; }
+    .reveal ul.hl-legend em { font-size: 0.95em; }
+    .reveal .article-text p.lesson-q { display: flex; align-items: center; gap: 0.6em; margin-top: 1.1em; }
+    .reveal .article-text p.lesson-q .qmark { flex: none; font-size: 2.4em; font-weight: 700; line-height: 1; color: var(--accent); }
+    .plan-cols { display: grid; grid-template-columns: 1fr 700px; gap: 64px; align-items: start; }
+    .reveal .plan-cols ol.agenda { max-width: none; }
+    .plan-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .plan-art { margin-top: -30px; }
+    .reveal .plan-art p.plan-cap { margin: 0.4em 0 0; font-size: 0.55em; color: var(--muted); text-align: center; }
+    svg.kg .el.sm { font-size: 15px; stroke-width: 8px; }
+    .plan-art .sig { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+    .reveal .slides section.present .plan-art .sig { animation: sig 7s linear infinite; animation-delay: calc(2.4s + var(--k) * 1s); }
+    @keyframes sig { 0% { stroke-dashoffset: 1; opacity: 1; } 9% { stroke-dashoffset: 0; opacity: 1; } 16% { stroke-dashoffset: 0; opacity: 0; } 100% { opacity: 0; } }
+    .plan-art .pulse { fill: var(--accent); opacity: 0; transform-box: fill-box; transform-origin: center; }
+    .reveal .slides section.present .plan-art .pulse { animation: pulse 3.5s ease-out infinite; animation-delay: 1.8s; }
+    @keyframes pulse { 0% { opacity: 0.18; transform: scale(0.9); } 70% { opacity: 0; transform: scale(2.2); } 100% { opacity: 0; } }
+    .reveal .fair-all.visible .card, .reveal .fair-all.visible .fair-note, .reveal .fair-all.visible blockquote { animation: rise 0.6s var(--ease) both; animation-delay: calc(var(--i) * 110ms + 100ms); }
+    .reveal .fair-all .fair-note { margin-top: 1.1em; max-width: none; }
+    .reveal .slides section svg.kg .web-link.visible .e { animation-delay: calc(var(--k) * 160ms); }
+    .reveal .slides section .sw-text > p.rule { margin-top: 64px; justify-self: center; text-align: center; }
+
+
+    /* Part 3 · RDF: one big triple, three colours (same colours in the Turtle file) */
+    :root { --c-s: #0a6fb8; --c-s-soft: #e3effa; --c-p: #b3412b; --c-o: #2f7d4f; --c-o-soft: #e4f3ea; }
+    .c-s { color: var(--c-s); font-weight: 600; } .c-p { color: var(--c-p); font-weight: 600; } .c-o { color: var(--c-o); font-weight: 600; }
+    .reveal .rdf-slide p.rdf-sub { font-size: 0.9em; color: var(--ink-2); max-width: none; margin: -0.2em 0 0; }
+    .big-triple { display: grid; grid-template-columns: 1fr 340px 1fr; align-items: start; margin: 190px 0 0; }
+    .big-triple .bt { display: grid; grid-template-rows: 108px auto; justify-items: center; align-items: center; row-gap: 26px; }
+    .bt-node { font-size: 1.8em; font-weight: 700; letter-spacing: -0.03em; padding: 0.45em 1.1em; border-radius: 999px; line-height: 1.1; }
+    .bt.s .bt-node { background: var(--c-s-soft); color: var(--c-s); }
+    .bt.o .bt-node { background: var(--c-o-soft); color: var(--c-o); }
+    .bt-edge { position: relative; display: block; width: 100%; text-align: center; font-size: 1.35em; font-weight: 600; color: var(--c-p); padding-top: 0.1em; height: 1.9em; }
+    .bt-edge::after { content: ""; position: absolute; left: 18px; right: 30px; bottom: 0.25em; height: 4px; background: var(--c-p); border-radius: 2px; }
+    .bt-edge::before { content: ""; position: absolute; right: 16px; bottom: calc(0.25em - 9px); border: 11px solid transparent; border-left: 18px solid var(--c-p); border-right: 0; }
+    .bt-lbl { font-size: 0.75em; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+    .bt.s .bt-lbl { color: var(--c-s); } .bt.p .bt-lbl { color: var(--c-p); } .bt.o .bt-lbl { color: var(--c-o); }
+    .reveal .rdf-slide p.rdf-foot { position: absolute; left: var(--side); right: var(--side); bottom: 230px; max-width: none; text-align: center; font-size: 0.95em; color: var(--muted); margin: 0; }
+
+    /* Part 3 · Mentimeter quiz and 'which graph?' */
+    .reveal ol.q-sent { margin: 1em 0 0; padding-left: 1.4em; font-size: 1.05em; }
+    .reveal ol.q-sent li { margin: 0.55em 0; color: var(--ink); font-weight: 500; }
+    .reveal .which-slide .menti-tag { margin-top: -0.4em; }
+    .reveal .which-slide blockquote.which-q { font-size: 0.95em; margin: 0.3em 0 1em; max-width: none; }
+    .which-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    .which-grid .opt { position: relative; margin: 0; background: #fff; border-radius: var(--radius); padding: 56px 18px 20px; border: 3px solid transparent; transition: border-color 0.4s; }
+    .which-grid .opt svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .which-grid .opt-l { position: absolute; top: 14px; left: 22px; font-size: 1.1em; font-weight: 700; color: var(--ink); }
+    .which-grid .ok { position: absolute; top: 10px; right: 22px; font-size: 1.2em; font-weight: 700; color: #2f7d4f; }
+    .reveal .slides section:has(.opt-ok .ok.visible) .opt-ok { border-color: #34c759; }
+    .reveal p.built-cap { text-align: center; max-width: none; color: var(--muted); font-size: 0.85em; margin-top: 0.8em; }
+
+    /* Part 3 · URL and URI */
+    .url-row { display: flex; margin: 0.3em 0 0.2em; font-family: var(--mono); font-size: 1.35em; }
+    .url-row .seg { display: flex; flex-direction: column; align-items: center; padding: 0.12em 0.1em; border-radius: 10px; }
+    .url-row .seg b { font-weight: 600; padding: 0.05em 0.15em; border-radius: 8px; }
+    .url-row .seg i { font-family: var(--font); font-style: normal; font-size: 0.42em; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0.4em; }
+    .url-row .g1 b { background: #eef0f3; color: #6e6e73; } .url-row .g1 i { color: #6e6e73; }
+    .url-row .g2 b { background: var(--c-s-soft); color: var(--c-s); } .url-row .g2 i { color: var(--c-s); }
+    .url-row .g3 b { background: #f6e7e3; color: var(--c-p); } .url-row .g3 i { color: var(--c-p); }
+    .url-row .g4 b { background: #fff3b8; color: #7a5b00; } .url-row .g4 i { color: #7a5b00; }
+    .url-row.uri { font-size: 1.35em; margin-top: 0.9em; }
+    .reveal .uri-slide p.url-say { font-size: 0.85em; max-width: none; margin: 0.3em 0 0; }
+    .reveal .uri-slide .surprise { margin-top: 1.1em; padding: 0.7em 1em; border-radius: 14px; background: var(--accent-soft); max-width: 1300px; }
+    .reveal .uri-slide .surprise p { margin: 0; font-size: 0.8em; color: var(--ink); line-height: 1.45; }
+
+    /* Part 3 · Turtle: from the URIs to the file */
+    .uri-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 0.9em; }
+    .uri-cards .uc { background: var(--surface); border-radius: 18px; padding: 18px 24px; display: flex; flex-direction: column; gap: 6px; }
+    .uri-cards .uc-l { font-size: 0.75em; font-weight: 600; color: var(--ink); }
+    .uri-cards .uc-u { font-family: var(--mono); font-size: 0.62em; color: var(--ink-2); }
+    .uri-cards .u-pre, .uri-cards .u-id, .ttl-slide .hl-pre, .ttl-slide .h-id { border-radius: 5px; padding: 0.05em 0.1em; transition: background-color 0.6s ease; }
+    .reveal .slides section:has(.ln-pre.visible) .u-pre, .ttl-slide .hl-pre { background: #cfe3f8; }
+    .reveal .slides section:has(.ln-tr.visible) .u-id, .ttl-slide .h-id { background: #ffe14a; }
+    .ttl-slide .uri-cards .u-id { font-weight: 700; color: var(--ink); }
+    .reveal .ttl-slide pre.code { max-width: none; padding: 58px 48px 36px; font-size: 24px; margin: 0 0 0.6em; }
+    .ttl-slide pre.code .ln { display: inline; }
+    .reveal .slides section .ttl-slide pre.code .ln.fragment, .reveal .slides section.ttl-slide pre.code .ln.fragment:not(.visible) { transform: none; }
+    .reveal .r-stack.ttl-cap { justify-items: start; }
+    .reveal .r-stack.ttl-cap > p { margin: 0; font-size: 0.82em; max-width: none; }
+    .reveal .ttl-cap code { font-family: var(--mono); color: var(--c-s); background: #cfe3f8; padding: 0 0.25em; border-radius: 5px; }
+
+
+    /* Part 4 · agreeing on the words */
+    .reveal .agree-slide p.agree-lead { font-size: 0.9em; max-width: none; margin: 0 0 1.1em; color: var(--ink-2); }
+    .agree-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+    .agree-card { background: var(--surface); border-radius: var(--radius); padding: 48px 52px 52px; }
+    .reveal .agree-card p { max-width: none; margin: 0; }
+    .reveal .agree-card .agree-k { font-size: 1.9em; font-weight: 700; letter-spacing: -0.035em; color: var(--accent); line-height: 1.05; }
+    .reveal .agree-card .agree-d { font-size: 0.95em; color: var(--ink); margin: 0.45em 0 1em; }
+    .chips { display: flex; flex-wrap: wrap; gap: 14px; }
+    .chip { font-size: 0.72em; font-weight: 600; padding: 0.4em 0.95em; border-radius: 999px; background: #fff; color: var(--ink); }
+    .chip.term { background: #e8f1fb; color: #0a5a96; }
+    .chip.cls { border-radius: 10px; background: #fff6e0; color: #5c4400; box-shadow: inset 0 0 0 2px #e6b54a; }
+    .chip.prop { background: #fff; color: var(--accent); box-shadow: inset 0 0 0 2px #f0c8be; }
+
+    /* Part 4 · one evolving model */
+    .kgm-wrap svg { width: auto; max-width: 100%; height: 640px; margin: 0 auto; }
+    .kgm-wrap { margin-top: -10px; }
+    svg.kgm .el { font-size: 22px; }
+    svg.kgm .wsub { fill: #0a6fb8; font-size: 15px; }
+    svg.kgm .band-f rect { transition: opacity .4s; }
+    svg.kgm .e { transition: stroke .5s; }
+    .reveal .slides section.onto-slide:has(.st-props.visible) svg.kgm .e { stroke: var(--accent); stroke-width: 3.5; }
+    .reveal .slides section.onto-slide:has(.st-props.visible) svg.kgm .el { font-weight: 700; }
+    .reveal .r-stack.kgm-cap { justify-items: center; margin-top: 4px; }
+    .reveal .r-stack.kgm-cap > p { margin: 0; font-size: 0.82em; max-width: 1500px; text-align: center; color: var(--ink-2); }
+    .reveal .world-slide .slide-ref, .reveal .toolbox-slide .slide-ref { bottom: 40px; }
+
+    /* Part 4 · toolbox */
+    .tb-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .tb-grid .card.tb { padding: 32px 32px 28px; display: flex; flex-direction: column; }
+    .reveal .tb-grid .card.tb h3 { font-size: 1.05em; margin: 0 0 0.3em; }
+    .tb-grid .rn { color: var(--accent); font-size: 0.7em; font-weight: 600; }
+    .reveal .sq-cap .rn { color: var(--accent); font-size: 0.65em; font-weight: 600; }
+    .reveal blockquote .rn, .reveal p.reuse .rn { color: var(--accent); font-size: 0.6em; font-weight: 600; font-style: normal; }
+    .reveal .tb-grid .card.tb p { font-size: 0.72em; color: var(--ink-2); flex: 1; margin-bottom: 0.7em; }
+    .reveal .tb-grid a.site { font-size: 0.6em; font-weight: 600; color: var(--accent); overflow-wrap: anywhere; }
+    .reveal .toolbox-slide p.reuse { font-size: 1.15em; font-weight: 600; letter-spacing: -0.02em; max-width: none; margin: 0.9em 0 0; color: var(--ink); }
+    .reveal p.reuse mark { background: linear-gradient(transparent 55%, #ffe14a 55%); color: inherit; padding: 0 0.1em; }
+
+    /* Part 5 */
+    .reveal .section-title p.sub { font-size: 1.15em; color: var(--muted); margin: 0.5em 0 0; }
+    .reveal .q-first { margin-top: 1.2em; background: var(--accent-soft); border-radius: 14px; padding: 0.7em 1em; font-size: 0.72em; line-height: 1.45; color: var(--ink); }
+    .reveal p.sq-q { font-size: 0.95em; font-weight: 500; max-width: none; margin: 0 0 0.8em; }
+    .sq-cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: start; }
+    .reveal .sparql-slide pre.code { margin: 0; font-size: 26px; padding: 58px 44px 36px; max-width: none; }
+    .sparql-slide .v { color: var(--accent); font-weight: 700; }
+    .sparql-slide .sq { border-radius: 6px; transition: background-color .5s; }
+    .reveal .slides section:has(.sq-t1.current-fragment) .sq1,
+    .reveal .slides section:has(.sq-t2.current-fragment) .sq2,
+    .reveal .slides section:has(.sq-t3.current-fragment) .sq3 { background: #fff3b8; }
+    .sq-side .fills { margin-bottom: 1em; }
+    .sq-side .fills .eyebrow { display: block; font-size: 0.6em; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.3em; }
+    .sq-side .fill { font-size: 0.75em; font-weight: 600; margin: 0.3em 0; }
+    .sq-side .fill .v { color: var(--accent); font-family: var(--mono); }
+    .reveal .r-stack.sq-cap { justify-items: start; margin-top: 0.8em; }
+    .reveal .r-stack.sq-cap > p { margin: 0; font-size: 0.8em; max-width: none; }
+    .demo-cols { display: grid; grid-template-columns: 1.45fr 1fr; gap: 40px; align-items: start; }
+    .reveal .demo-slide pre.code { margin: 0 0 0.6em; font-size: 21px; max-width: none; }
+    .demo-side { display: flex; flex-direction: column; gap: 14px; }
+    .demo-card { background: var(--surface); border-radius: var(--radius); padding: 20px 28px; }
+    .reveal .demo-card p { font-size: 0.62em; margin: 0 0 0.5em; max-width: none; line-height: 1.45; }
+    .reveal .demo-card p.big0 { font-size: 1.3em; font-weight: 700; color: var(--accent); letter-spacing: -0.03em; margin: 0 0 0.2em; line-height: 1; }
+
+    /* Wrap-up · columns that grow */
+    .cards.three { align-items: stretch; min-height: 560px; }
+    .reveal .three-slide .cards.three .card { padding: 40px 44px; font-size: 1em; }
+    .reveal .three-slide .cards.three h3 { font-size: 1.25em; margin: 0.15em 0 0.35em; }
+    .reveal .three-slide .cards.three .card.letter .big { font-size: 2.6em; }
+    .cards.three .more { display: flex; flex-direction: column; gap: 14px; max-height: 0; overflow: hidden; margin-top: 0;
+      transition: max-height 0.9s var(--ease), opacity 0.6s ease, margin 0.6s, visibility 0.5s; }
+    .cards.three .more.visible { max-height: 520px; margin-top: 1.1em; }
+    .reveal .slides section .cards.three .more.fragment:not(.visible) { transform: none; }
+    .cards.three .mt, .cards.three .mu, .cards.three .mf { font-size: 0.78em; font-weight: 600; border-radius: 999px; padding: 0.45em 0.9em; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .cards.three .mt i { font-style: normal; font-size: 0.7em; letter-spacing: 0.1em; text-transform: uppercase; }
+    .cards.three .mt.s { background: var(--c-s-soft); color: var(--c-s); } .cards.three .mt.p { background: #f6e7e3; color: var(--c-p); } .cards.three .mt.o { background: var(--c-o-soft); color: var(--c-o); }
+    .cards.three .mu { background: #fff; color: var(--ink); justify-content: flex-start; } .cards.three .mu code { font-family: var(--mono); color: #0a6fb8; font-size: 0.95em; }
+    .cards.three .more.fair4 { display: grid; grid-template-columns: 1fr 1fr; }
+    .cards.three .more.fair4 .mf { display: block; text-align: center; }
+    .cards.three .mf { background: #fff; color: var(--ink-2); display: block; font-weight: 500; } .cards.three .mf b { color: var(--accent); font-size: 1.2em; }
+
+    /* Wrap-up · explore and read, one page */
+    .xp-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 0.9em; }
+    .reveal a.xp { display: flex; flex-direction: column; background: var(--surface); border-radius: 14px; padding: 14px 22px; line-height: 1.25; }
+    .reveal a.xp b { font-size: 0.62em; color: var(--accent); font-weight: 700; }
+    .reveal a.xp span { font-size: 0.5em; color: var(--muted); }
+    .reveal ol.refs.refs-all { column-count: 2; column-gap: 56px; font-size: 0.47em; line-height: 1.42; }
+    .reveal ol.refs.refs-all li { break-inside: avoid; margin-bottom: 0.75em; padding-left: 46px; }
+
+    /* Thank-you slide */
+    .reveal .thanks-slide h1 { margin-bottom: 0.45em; }
+    .reveal .thanks-slide .byline-2 { line-height: 1.5; margin: 0 0 0.6em; max-width: none; }
+    .reveal .thanks-slide a.mail { color: var(--accent); font-weight: 600; font-size: 1.15em; }
+    body.no-menti .menti-footer { opacity: 0; }
+
+
+    /* every reference clickable */
+    .reveal .slides section .slide-ref a, .reveal ol.refs a { color: var(--accent); text-decoration: underline; text-decoration-color: rgba(179,65,43,.35); }
+    .reveal .ref-click { cursor: pointer; border-radius: 6px; transition: background-color .2s; }
+    .reveal .ref-click:hover { background: rgba(179,65,43,.06); }
+
+    /* slide 5: living network */
+    .plan-art canvas.net-canvas { display: block; width: 700px; height: 620px; }
+
+    /* slide 24: highlighter halos + flowing properties */
+    svg.kgm .htag { font-size: 16px; font-weight: 800; letter-spacing: 2.5px; paint-order: stroke; stroke: #fff; stroke-width: 7px; stroke-linejoin: round; }
+    svg.kgm .hl .halo { transform-box: fill-box; transform-origin: center; }
+    .reveal .slides section svg.kgm .hl.visible .halo { animation: halo-in .6s cubic-bezier(.2,.8,.25,1.25) both, halo-breathe 2.8s ease-in-out .6s infinite; }
+    @keyframes halo-in { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes halo-breathe { 50% { opacity: .55; } }
+    .reveal .slides section.onto-slide:has(.st-props.visible) svg.kgm .e { stroke: #7b4fd6; stroke-width: 4; stroke-dasharray: .045 .025; animation: flow 1.1s linear infinite; }
+    .reveal .slides section.onto-slide:has(.st-props.visible) svg.kgm .el { fill: #7b4fd6; font-weight: 700; }
+    .reveal .slides section.onto-slide:has(.st-props.visible) svg.kgm marker path { fill: #7b4fd6; }
+    @keyframes flow { to { stroke-dashoffset: -0.07; } }
+    .k-cl { background: #ffe39a; } .k-in { background: #f8d3c9; } .k-pr { color: #7b4fd6; } .k-te { background: #cfe2f6; }
+    .k-cl, .k-in, .k-te { padding: 0 .2em; border-radius: 5px; }
+
+    /* live demo */
+    .reveal .demo-card p.zero { margin: 0.5em 0 0; }
+    .reveal .demo-card a.btn { font-size: 0.55em; }
+
+    /* thank-you QR */
+    .reveal .thanks-slide a.slides-qr { position: absolute; right: var(--side); top: 400px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+      background: #fff; border-radius: 28px; padding: 26px 26px 20px; box-shadow: 0 10px 40px rgba(0,0,0,.08); }
+    .thanks-slide a.slides-qr img { width: 300px; height: 300px; display: block; image-rendering: pixelated; }
+    .thanks-slide .sq-k { font-size: 0.7em; font-weight: 700; color: var(--ink); margin-top: 6px; }
+    .thanks-slide .sq-u { font-size: 0.48em; color: var(--muted); }
+
+
+    /* slide 19: one link, two jobs */
+    .reveal .uri-slide p.one-lead { font-size: 0.95em; color: var(--ink-2); margin: 0 0 0.4em; }
+    .one-link { display: inline-flex; flex-direction: column; align-items: stretch; margin: 0.5em 0 0.3em; }
+    .one-link .link-row { display: flex; font-family: var(--mono); font-size: 1.55em; font-weight: 600; }
+    .one-link .sg { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0.08em 0.12em; border-radius: 10px; }
+    .one-link .sg i { font-family: var(--font); font-style: normal; font-size: 0.36em; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0.3em; opacity: 0; transition: opacity .5s .3s; }
+    .reveal .slides section:has(.url-bar.visible) .one-link .sg i { opacity: 1; }
+    .one-link .g1 { color: #6e6e73; background: #eef0f3; } .one-link .g2 { color: var(--c-s); background: var(--c-s-soft); }
+    .one-link .g3 { color: var(--c-p); background: #f6e7e3; } .one-link .g4 { color: #7a5b00; background: #fff3b8; }
+    .one-link .link-row .sg + .sg { margin-left: 4px; }
+    .one-link .bar { font-size: 0.72em; padding: 0.35em 0.8em; border-radius: 12px; position: relative; }
+    .one-link .bar b { letter-spacing: 0.04em; }
+    .one-link .url-bar { margin-top: 0.5em; background: #f2f2f5; color: var(--ink); border-top: 4px solid #86868b; border-radius: 0 0 12px 12px; }
+    .one-link .uri-bar { margin-bottom: 0.5em; background: var(--accent-soft); color: var(--ink); border-bottom: 4px solid var(--accent); border-radius: 12px 12px 0 0; }
+    .one-link .uri-bar b { color: var(--accent); }
+    .reveal .r-stack.one-cap { justify-items: start; margin-top: 0.5em; }
+    .reveal .r-stack.one-cap > p { margin: 0; font-size: 0.82em; max-width: none; }
+
+    /* slide 20: pairs */
+    .reveal .pairs-slide blockquote.pairs-q { font-size: 1.15em; max-width: none; }
+    .tpl { display: flex; align-items: center; gap: 22px; margin: 0.8em 0 0.6em; }
+    .tpl .tb { border: 3px dashed; border-radius: 999px; padding: 0.35em 1.3em; font-weight: 600; font-size: 0.85em; }
+    .tpl .tb.s { color: var(--c-s); border-color: #9cc3e6; } .tpl .tb.o { color: var(--c-o); border-color: #a9d3b8; }
+    .tpl .ta { color: var(--c-p); font-weight: 600; font-size: 0.85em; }
+    .tpl .tpl-x { color: var(--muted); font-size: 0.65em; margin-left: 10px; }
+    .reveal .pairs-slide p.pairs-send { font-size: 0.85em; max-width: none; }
+    .reveal code.exc { font-family: var(--mono); color: var(--c-s); background: var(--c-s-soft); padding: 0 .25em; border-radius: 5px; }
+
+
+    /* slide 24 continues slide 23: static highlights, flowing violet properties */
+    .reveal .slides section.world-slide svg.kgm .hl-static .halo { animation: halo-breathe 2.8s ease-in-out infinite; }
+    .reveal .slides section.world-slide svg.kgm .e { stroke: #7b4fd6; stroke-width: 4; }
+    .reveal .slides section.world-slide svg.kgm > line.e { stroke-dasharray: .045 .025; animation: flow 1.1s linear infinite; }
+    .reveal .slides section.world-slide svg.kgm .el { fill: #7b4fd6; font-weight: 700; }
+    .reveal .slides section.world-slide svg.kgm marker path { fill: #7b4fd6; }
+
+
+    /* slide 16: quiz intro */
+    .reveal p.how-answer.big { font-size: 1.25em; line-height: 1.35; color: var(--ink); margin-top: 0.6em; max-width: 22em; }
+    .reveal ol.q-sent { font-size: 1.4em; margin-top: 0.7em; }
+    .reveal ol.q-sent li { margin: 0.5em 0; font-weight: 600; letter-spacing: -0.015em; }
+    .reveal p.how-answer { font-size: 0.8em; color: var(--ink-2); max-width: none; margin: 0.4em 0 0; }
+    .reveal p.how-answer b { color: var(--accent); }
+    .reveal .which-slide blockquote.which-q { font-size: 1.3em; font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; }
+
+    /* slide 19: more URIs */
+    .uri-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 56px; align-items: start; }
+    .uri-left { display: grid; grid-template-columns: min-content; }   /* every block as wide as the link */
+    .reveal .uri-slide .uri-left .surprise { max-width: none; }
+    .wd-col { display: flex; flex-direction: column; gap: 18px; margin-top: 0.2em; }
+    .reveal .wd-col p.wd-k { margin: 0 0 2px; align-self: stretch; font-size: 0.7em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); width: auto; }
+    .wd-card { background: var(--surface); border-radius: 18px; padding: 20px 26px; display: flex; flex-direction: column; gap: 4px; }
+    .wd-card .wd-l { font-size: 0.9em; font-weight: 700; color: var(--ink); }
+    .wd-card code { font-family: var(--mono); font-size: 0.85em; color: #7a5b00; font-weight: 700; }
+    .wd-card .wd-u { font-family: var(--mono); font-size: 0.55em; color: var(--muted); }
+    .wd-card .wd-n { font-size: 0.45em; color: var(--accent); font-weight: 600; }
+
+    /* slide 20: pairs + Mentimeter */
+    .pairs-grid { display: grid; grid-template-columns: 1fr 380px; gap: 56px; align-items: start; }
+
+    /* slide 29: three question tabs */
+    .qtabs { display: flex; gap: 14px; margin: 0 0 0.7em; }
+    .reveal .qtab { font: inherit; font-size: 0.7em; font-weight: 600; color: var(--ink-2); background: var(--surface); border: 0; border-radius: 999px;
+      padding: 0.45em 1.1em 0.45em 0.5em; display: flex; align-items: center; gap: 0.6em; cursor: pointer; transition: background .3s, color .3s; }
+    .reveal .qtab span { width: 1.7em; height: 1.7em; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--ink); font-weight: 700; }
+    .reveal .slides section:has(.qp1.current-fragment) .qt1, .reveal .slides section:has(.qp2.current-fragment) .qt2,
+    .reveal .slides section:has(.qp3.current-fragment) .qt3 { background: var(--accent); color: #fff; }
+    .reveal .slides section:has(.qp1.current-fragment) .qt1 span, .reveal .slides section:has(.qp2.current-fragment) .qt2 span,
+    .reveal .slides section:has(.qp3.current-fragment) .qt3 span { color: var(--accent); }
+    .reveal .r-stack.qpanels { justify-items: stretch; align-items: start; }
+    .reveal .qpanels p.q-intro { font-size: 0.9em; color: var(--muted); margin: 0.3em 0 0; max-width: none; }
+    .reveal .qpanel p.q-human { font-size: 1.1em; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; margin: 0 0 0.55em; max-width: none; color: var(--ink); }
+    .reveal .demo-slide .qpanel pre.code { font-size: 22px; margin: 0; max-width: none; min-width: 0; overflow: hidden; padding: 50px 36px 26px; }
+    .qpanel .q-body { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 36px; align-items: start; }
+    .reveal .r-stack.qpanels { grid-template-columns: minmax(0, 1fr); }
+    .reveal .r-stack.qpanels > * { margin: 0; width: 100%; align-self: start; justify-self: stretch; }
+    .qpanel { min-width: 0; }
+    .qpanel .q-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding-top: 8px; }
+    .reveal .qpanel p.q-res { margin: 0; font-size: 0.7em; color: var(--ink-2); max-width: none; line-height: 1.5; }
+    .reveal .qpanel a.btn { white-space: nowrap; font-size: 0.68em; }
+    .reveal .qpanel a.small-btn { font-size: 0.85em; padding: 0.35em 0.9em; margin-top: 0.5em; }
+
+
+    /* slide 8: the two key words light up in yellow on click */
+    .reveal mark.hl { color: inherit; padding: 0 0.08em; background: linear-gradient(transparent 55%, #ffe14a 55%) no-repeat 0 0 / 0% 100%;
+      transition: background-size 0.8s var(--ease); }
+    .reveal mark.hl.hl-2 { transition-delay: 0.45s; }
+    .reveal .slides section.names-slide:has(.hl-step.visible) mark.hl { background-size: 100% 100%; }
+
+    /* shared names already exist */
+    .reveal .src-slide p.src-lead { margin: 0 0 1em; max-width: none; }
+    .src-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; align-items: stretch; }
+    .reveal .card.namesrc { font-size: 0.85em; display: flex; flex-direction: column; text-align: left; }
+    .reveal .card.namesrc h3 { font-size: 1.35em; margin: 0 0 0.4em; }
+    .reveal .card.namesrc h3 .rn { font-size: 0.5em; color: var(--accent); font-weight: 600; }
+    .reveal .card.namesrc p.ex { color: var(--ink); }
+    .reveal .card.namesrc code { font-family: var(--mono); color: #7a5b00; font-weight: 700; }
+    .reveal .card.namesrc a.site { margin-top: auto; font-size: 0.8em; font-weight: 600; }
+
+    /* shared names: the same box on slide 18, in the top bar and on "Linking our data to the world" */
+    .wb { display: inline-flex; flex-direction: column; align-items: center; background: #fff; border: 2.5px solid #7fb0dc; border-radius: 999px;
+      padding: 0.32em 1.15em 0.38em; font-family: var(--font); font-size: 22px; line-height: 1.2; white-space: nowrap; box-sizing: border-box; }
+    .wb b { font-size: 1em; font-weight: 600; color: #1d1d1f; letter-spacing: -0.01em; }
+    .wb span { font-size: 0.64em; font-weight: 600; letter-spacing: 0.06em; color: #0a6fb8; margin-top: 0.12em; }
+    .namesrc .wb-col { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 0.7em 0 1em; }
+    .namesrc .wb.gone { visibility: hidden; }
+    .reveal .slides > .uri-tray { position: absolute; top: 30px; right: var(--side); display: flex; align-items: center; gap: 10px; z-index: 20; pointer-events: none; }
+    .uri-tray .wb { font-size: 14px; opacity: 0; transition: opacity 0.35s ease; }
+    .uri-tray .wb.on { opacity: 1; }
+    svg.kgm .wbox.landing { opacity: 0; }
+    .fly-clone { position: fixed !important; left: 0; top: 0; margin: 0; z-index: 9999; pointer-events: none; transform-origin: 0 0; will-change: transform; }
+
+    /* competency questions */
+    .reveal .cq { margin-top: 1.2em; background: var(--accent-soft); border-radius: 16px; padding: 0.8em 1.1em; }
+    .reveal .cq p { margin: 0; font-size: 0.75em; line-height: 1.45; color: var(--ink); max-width: none; }
+    .reveal .cq p.cq-h { font-size: 1em; font-weight: 500; margin-bottom: 0.3em; }
+    .reveal .cq p.cq-h b { color: var(--accent); font-weight: 700; }
+    .reveal .cq .rn { color: var(--accent); font-size: 0.6em; font-weight: 600; }
+    .cq-flow { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 1em; }
+    .cq-flow .st { font-size: 0.7em; font-weight: 600; color: var(--ink); background: #fff; border: 1.5px solid var(--hairline); border-radius: 999px; padding: 0.35em 0.9em; }
+    .cq-flow .st.ok { border-color: var(--accent); color: var(--accent); }
+    .cq-flow .ar { color: var(--muted); font-weight: 700; }
+    .reveal p.cq-next { margin-top: 1em; font-size: 0.75em; color: var(--muted); }
+
+    /* Placeholder notes for unfinished parts */
+    .todo {
+      display: inline-block; margin-top: 0.8em; padding: 0.3em 0.8em; font-size: 0.45em; font-weight: 500;
+      background: #fff8e1; color: #8a6d00; border-radius: 999px;
+    }
+
+    /* =========================================================
+       Mentimeter interaction slides
+       ========================================================= */
+    .menti-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 3em; align-items: start; margin-top: 0.4em; }
+    .menti-join { text-align: center; font-size: 0.55em; color: var(--muted); }
+    .menti-join img, .menti-join .qr-placeholder {
+      width: 320px; height: 320px; margin: 0 auto 0.8em; display: block; background: #fff;
+      border-radius: var(--radius); padding: 18px; box-sizing: border-box;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 12px 32px rgba(0,0,0,0.08);
+    }
+    .menti-join .qr-placeholder { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.75em; text-align: center; }
+    .menti-join strong { display: block; font-size: 1.9em; font-weight: 700; letter-spacing: 0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .menti-big .menti-join img, .menti-big .menti-join .qr-placeholder { width: 400px; height: 400px; }
+
+    /* the join code, always visible: a small pill top right (looks like a button, but is not one) */
+    .menti-footer {
+      position: fixed; right: 22px; top: 18px; z-index: 30; pointer-events: none; user-select: none;
+      font-family: var(--font); font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: -0.005em;
+      background: rgba(255, 255, 255, 0.85); border: 1px solid var(--hairline); border-radius: 999px; padding: 6px 13px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.05);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .menti-footer strong { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    /* full reference at the foot of the slide that cites it */
+    .reveal .slides section .slide-ref {
+      position: absolute; left: var(--side); right: var(--side); bottom: 52px;
+      border-top: 1px solid var(--hairline); padding-top: 14px;
+    }
+    .reveal .slides section .slide-ref p {
+      position: relative; margin: 0 0 4px; padding-left: 40px; max-width: none;
+      font-size: 15px; line-height: 1.45; color: var(--muted);
+    }
+    .reveal .slides section .slide-ref .n { position: absolute; left: 0; color: var(--accent); font-weight: 600; }
+    .reveal .slides section .slide-ref a { color: var(--muted); text-decoration: underline; text-decoration-color: var(--hairline); }
+
+    /* =========================================================
+       reveal.js chrome
+       ========================================================= */
+    .reveal .progress { height: 3px; color: var(--accent); background: transparent; }
+    .reveal .controls { color: var(--muted); }
+    .reveal .slide-number {
+      background: transparent; color: var(--muted); font-family: var(--font);
+      font-size: 13px; font-weight: 500; right: 24px; bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+  <div class="uri-tray" aria-label="Shared names kept for later"><div class="wb" data-w="fib"><b>fibulae</b><span>GETTY AAT · 300209303</span></div><div class="wb" data-w="cu"><b>copper alloy</b><span>GETTY AAT · 300010942</span></div><div class="wb" data-w="rba"><b>Recent Bronze Age</b><span>PERIODO · ITALY · 1350–1200 BC</span></div><div class="wb" data-w="fba"><b>Final Bronze Age</b><span>PERIODO · ITALY · 1200–975 BC</span></div><div class="wb" data-w="gm"><b>Gaggio Montano</b><span>WIKIDATA · Q94876</span></div></div>
+  <div class="deck-logo"><img src="img/logo-unibo-disci.png" onerror="this.style.visibility='hidden'" alt="University of Bologna, Department of History and Cultures"></div>
+
+  <!-- ============ OPENING (≈6′) ============ -->
+  <section class="title-slide">
+    <h1>Knowledge Graphs<br>for Archaeologists</h1>
+    <p class="subtitle">A first encounter with the Semantic Web</p>
+    <p class="byline"><strong>Hüseyin Erdoğan</strong></p>
+    <p class="byline-2 muted">Digital Archaeology · Prof. Cristiano Putzolu · 15/12/2026</p>
+    <aside class="notes">Welcome (≈30″). Thank Cristiano. One hour, no prior knowledge, no programming needed.
+      CLICK: the University logo moves to the top of the page and stays there.</aside>
+  </section>
+
+  <section class="menti menti-big" data-background-color="#f5f5f7">
+    <h2>Grab your phone</h2>
+    <div class="menti-grid">
+      <div>
+        <p class="menti-tag">Join in</p>
+        <p class="small muted">Anonymous · no app or account needed.<br>You can also send questions at any time.</p>
+        <p style="margin-top:1em">Scan the code or go to <strong>menti.com</strong></p>
+      </div>
+      <div class="menti-join">
+        <img class="menti-qr" src="img/mentimeter_qr_code.png" alt="QR code for Mentimeter">
+        <p>menti.com · <strong class="menti-code"></strong></p>
+      </div>
+    </div>
+    <aside class="notes">≈1′. Leave this up while people join; wait for most of the room. Mention the anonymous Q&amp;A.</aside>
+  </section>
+
+  <section class="example-slide">
+    <h2 class="r-stack title-swap">
+      <span class="fragment fade-out" data-fragment-index="0">Describe this object in one or two words</span>
+      <span class="fragment fade-in" data-fragment-index="0">Our example for today</span>
+    </h2>
+    <div class="cols object-cols">
+      <div>
+        <figure class="photo stage">
+          <img class="fragment fade-out" data-fragment-index="0" src="img/fibula.png" alt="Leaf-bow fibula from Monte della Croce, seen from above and from the side, with a 2 cm scale bar">
+          <div class="fragment fade-in model-wrap" data-fragment-index="0"><iframe class="model3d" data-src="img/fibula-animation.html?fit=1.8" title="3D model of the fibula: its parts light up one after another" tabindex="-1"></iframe></div>
+        </figure>
+        <p class="credit r-stack credit-swap">
+          <span class="fragment fade-out" data-fragment-index="0">Fig. 6 from [1]</span>
+          <span class="fragment fade-in" data-fragment-index="0">3D reconstruction based on fig. 6 of [1]</span>
+        </p>
+      </div>
+      <div class="r-stack swap-col">
+      <figure class="fragment fade-out paper" data-fragment-index="0"><div class="pages"><img class="pg-cover" src="img/articolo-p1.png" alt="Cover of Ocnus 33 (2025)"><img class="pg-article" src="img/articolo-p35.png" alt="First page of the article on Monte della Croce [1]"></div><figcaption><em>Ocnus</em> 33 (2025), p. 35 and cover [1]</figcaption></figure>
+      <div class="fragment fade-in facts museum-label" data-fragment-index="0">
+        <h3 class="row" style="--i:0">Leaf-bow fibula</h3>
+        <p class="row lbl-sub" style="--i:1"><em>Fibula ad arco foliato</em></p>
+        <p class="row lbl-meta" style="--i:2">Late Bronze Age (late BR – early BF)<br>
+          Copper alloy<br>
+          Monte della Croce, Gaggio Montano (Bologna) · Excavations 2023–2024</p>
+        <p class="row lbl-text" style="--i:3">Leaf-shaped bow with <span class="mk" data-stop="0" style="--c:rgba(255,122,89,0.38)">two knobs</span> and <span class="mk" data-stop="1" style="--c:rgba(76,201,240,0.38)">a symmetrical triangular catch plate</span>.
+          Decorated with <span class="mk mk-long" data-stop="3" style="--c:rgba(242,193,78,0.45)">a double row of dots between continuous lines along the edge, and a central row of slightly larger dots</span>.
+          <span class="mk" data-stop="2" style="--c:rgba(232,107,255,0.32)">The spring and the pin are missing</span>.</p>
+        <p class="row lbl-text" style="--i:4">Closely comparable to a fibula, now lost, from Poggio della Gaggiola.</p>
+        <p class="row lbl-credit" style="--i:5">Text after C. Cavazzuti <em>et al.</em> 2025 [1], p. 40 · Fig. 6</p>
+      </div>
+      </div>
+    </div>
+    <div class="slide-ref"><p><span class="n">[1]</span>C. Cavazzuti, C. Putzolu, F. I. Debandi, M. Carra, A. Curci, A. Gaucci, E. Zanotti, S. Fiorini, S. Severi, N. Branchesi, S. Malavasi, G. Vicenzi, N. Morin, and D. Masini, “Upland Archaeology a Monte della Croce (Gaggio Montano, Bologna),” <em>Ocnus</em>, vol. 33, no. 7, pp. 35–44, Dec. 2025, doi: <a href="https://doi.org/10.12876/OCNUS3303" target="_blank">10.12876/OCNUS3303</a>, url: <a href="https://cris.unibo.it/handle/11585/1045974" target="_blank">https://cris.unibo.it/handle/11585/1045974</a>.</p></div>
+    <aside class="notes">≈3′. Do not say what it is yet. Students answer on Mentimeter (press R to show the live word cloud).
+      Expect: fibula, brooch, spilla, safety pin, leaf, bronze… “Same object, many descriptions. You understood each other; a computer would not.”
+      CLICK: the photo becomes the 3D model, which starts by itself and lights up the parts: knobs, catch plate,
+      missing spring and pin, decoration. On the right, the object label (as in a museum).</aside>
+  </section>
+
+  <section class="article-slide">
+    <h2>In the article, it is one paragraph</h2>
+    <div class="article-cols">
+      <figure class="article rise" style="--i:0">
+        <svg viewBox="0 70 594 760" role="img" aria-label="Page 40 of the article: the paragraph describing the fibula" xmlns="http://www.w3.org/2000/svg"><image href="img/da-articolo.png" x="0" y="0" width="594" height="1146"/><g class="hls"><rect class="hl c-thing" style="--d:0" x="88" y="600" width="256" height="31" rx="4"/>
+<rect class="hl c-thing" style="--d:1" x="309" y="662" width="269" height="31" rx="4"/>
+<rect class="hl c-rel" style="--d:2" x="350" y="600" width="140" height="31" rx="4"/>
+<rect class="hl c-rel" style="--d:3" x="150" y="631" width="167" height="31" rx="4"/>
+<rect class="hl c-rel" style="--d:4" x="9" y="693" width="178" height="31" rx="4"/>
+<rect class="hl c-rel" style="--d:5" x="439" y="724" width="138" height="31" rx="4"/>
+<rect class="hl c-rel" style="--d:6" x="512" y="446" width="65" height="31" rx="4"/>
+<rect class="hl c-place" style="--d:7" x="494" y="600" width="83" height="31" rx="4"/>
+<rect class="hl c-place" style="--d:8" x="9" y="631" width="138" height="31" rx="4"/>
+<rect class="hl c-place" style="--d:9" x="190" y="693" width="267" height="31" rx="4"/>
+<rect class="hl c-mat" style="--d:10" x="151" y="106" width="143" height="31" rx="4"/>
+<rect class="hl c-date" style="--d:11" x="9" y="755" width="360" height="31" rx="4"/>
+<rect class="hl c-cond" style="--d:12" x="9" y="477" width="246" height="31" rx="4"/></g><defs><linearGradient id="artfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><rect x="0" y="790" width="594" height="40" fill="url(#artfade)"/></svg>
+      </figure>
+      <div class="article-text">
+        <p class="kicker rise" style="--i:1">[1], p. 40</p>
+        <p class="say who-line rise" style="--i:2"><svg class="who-ic" viewBox="-40 -44 80 84" aria-hidden="true"><circle cx="0" cy="-20" r="18" fill="#424245"/><path d="M-32,34 C-32,6 -18,-2 0,-2 C18,-2 32,6 32,34 z" fill="#424245"/></svg><span>For a human, it is easy to understand.</span></p>
+        <p class="say muted who-line rise" style="--i:3"><svg class="who-ic" viewBox="-54 -40 108 80" aria-hidden="true"><rect x="-38" y="-30" width="76" height="50" rx="5" fill="#fff" stroke="#86868b" stroke-width="4"/><path d="M-50,26 H50 L44,34 H-44 z" fill="#86868b"/><path d="M-22,-12 h26 M-22,0 h40" stroke="#b3412b" stroke-width="4" stroke-linecap="round"/></svg><span>For a computer, it is just words.</span></p>
+        <div class="fragment hl-trigger">
+          <p class="say-small">The words that will become our graph</p>
+          <ul class="hl-legend">
+          <li style="--d:0"><span class="sw c-thing"></span><b>Things</b><em>fibula ad arco foliato</em></li>
+          <li style="--d:2"><span class="sw c-rel"></span><b>Relations</b><em>rinvenuta a, databili alle, privo</em></li>
+          <li style="--d:7"><span class="sw c-place"></span><b>Places</b><em>Monte della Croce</em></li>
+          <li style="--d:10"><span class="sw c-mat"></span><b>Material</b><em>lega di rame</em></li>
+          <li style="--d:11"><span class="sw c-date"></span><b>Date</b><em>BR / BF</em></li>
+          <li style="--d:12"><span class="sw c-cond"></span><b>Condition</b><em>della molla e dell’ago</em></li>
+          </ul>
+        </div>
+        <p class="fragment lesson-q"><span class="qmark" aria-hidden="true">?</span><span>How can we turn this information into a simpler structure that a computer can understand?</span></p>
+      </div>
+    </div>
+    <div class="slide-ref"><p><span class="n">[1]</span>C. Cavazzuti, C. Putzolu, F. I. Debandi, M. Carra, A. Curci, A. Gaucci, E. Zanotti, S. Fiorini, S. Severi, N. Branchesi, S. Malavasi, G. Vicenzi, N. Morin, and D. Masini, “Upland Archaeology a Monte della Croce (Gaggio Montano, Bologna),” <em>Ocnus</em>, vol. 33, no. 7, pp. 35–44, Dec. 2025, doi: <a href="https://doi.org/10.12876/OCNUS3303" target="_blank">10.12876/OCNUS3303</a>, url: <a href="https://cris.unibo.it/handle/11585/1045974" target="_blank">https://cris.unibo.it/handle/11585/1045974</a>.</p></div>
+    <aside class="notes">≈1′30″. “In the article all of this is one paragraph of text, on page 40. For a human, it is easy to understand; for a computer, it is just words.”
+      CLICK: the words light up, one colour per kind: things, relations (the verbs: rinvenuta a, databili alle), places, material, date, condition.
+      CLICK: the question of today’s lesson.</aside>
+  </section>
+
+  <section>
+    <h2>Today's plan</h2>
+    <div class="plan-cols">
+  <ol class="agenda">
+        <li>Why archaeological data is hard to share <span class="min">7′</span></li>
+        <li>What is a Knowledge Graph? <span class="min">7′</span></li>
+        <li>Triples and RDF <span class="min">16′</span></li>
+        <li>Vocabularies and ontologies <span class="min">10′</span></li>
+        <li>Why all this work? Asking a graph <span class="min">8′</span></li>
+        <li>Wrap-up and questions <span class="min">6′</span></li>
+      </ol>
+      <div class="plan-art"><canvas class="net-canvas" width="1400" height="1240" aria-hidden="true"></canvas></div>
+    </div>
+    <aside class="notes">≈30″. By the end: explain a knowledge graph in one sentence; turn a sentence into triples; recognise the main heritage vocabularies.</aside>
+  </section>
+
+  <section>
+    <section class="section-title">
+      <p class="kicker">Part 1</p>
+      <h2>Why archaeological data is hard to share</h2>
+      <aside class="notes"></aside>
+    </section>
+        <section class="silo-slide">
+    <h2>Data everywhere. But how is it connected?</h2>
+    <div class="scatter">
+      <svg class="links fragment" data-fragment-index="7" viewBox="0 0 1560 560" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="siloA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#aeaeb2"/></marker></defs>
+<g class="att" style="--a:0"><line class="ln" x1="280" y1="128" x2="497" y2="122" pathLength="1" marker-end="url(#siloA)"/><path class="x" d="M506,113 L524,131 M524,113 L506,131"/></g>
+<g class="att" style="--a:1"><line class="ln" x1="285" y1="399" x2="351" y2="378" pathLength="1" marker-end="url(#siloA)"/><path class="x" d="M359,363 L377,381 M377,363 L359,381"/></g>
+<g class="att" style="--a:2"><line class="ln" x1="600" y1="332" x2="802" y2="335" pathLength="1" marker-end="url(#siloA)"/><path class="x" d="M811,327 L829,345 M829,327 L811,345"/></g>
+<g class="att" style="--a:3"><line class="ln" x1="890" y1="117" x2="1092" y2="120" pathLength="1" marker-end="url(#siloA)"/><path class="x" d="M1101,112 L1119,130 M1119,112 L1101,130"/></g>
+<g class="att" style="--a:4"><line class="ln" x1="1285" y1="408" x2="1224" y2="388" pathLength="1" marker-end="url(#siloA)"/><path class="x" d="M1198,373 L1216,391 M1216,373 L1198,391"/></g>
+<g class="att" style="--a:5"><line class="ln" x1="265" y1="183" x2="346" y2="234" pathLength="1" marker-end="url(#siloA)"/><path class="x" d="M353,235 L371,253 M371,235 L353,253"/></g>
+      </svg>
+      <div class="item fragment" data-fragment-index="0" style="left:180px; top:130px; --r:-6deg"><svg viewBox="0 0 160 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="38" y="12" width="88" height="98" rx="6" fill="#fff" stroke="#c7c7cc" stroke-width="2"/>
+<rect x="38" y="12" width="14" height="98" rx="5" fill="#b3412b"/>
+<g fill="none" stroke="#86868b" stroke-width="2.5" stroke-linecap="round"><path d="M62 36 q5 -6 10 0 t10 0 t10 0 t10 0 t8 0"/><path d="M62 54 q5 -6 10 0 t10 0 t10 0 t10 0"/><path d="M62 72 q5 -6 10 0 t10 0 t10 0 t10 0 t8 0"/><path d="M62 90 q5 -6 10 0 t10 0 t8 0"/></g></svg><span>Field diary</span></div>
+      <div class="item fragment" data-fragment-index="1" style="left:500px; top:330px; --r:4deg"><svg viewBox="0 0 160 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="34" y="10" width="92" height="102" rx="6" fill="#fff" stroke="#c7c7cc" stroke-width="2"/>
+<path d="M34 16 a6 6 0 0 1 6 -6 h80 a6 6 0 0 1 6 6 v12 h-92 z" fill="#424245"/>
+<g fill="#c7c7cc"><rect x="42" y="38" width="22" height="6" rx="3"/><rect x="42" y="58" width="18" height="6" rx="3"/><rect x="42" y="78" width="24" height="6" rx="3"/></g>
+<g fill="none" stroke="#c7c7cc" stroke-width="2"><rect x="70" y="33" width="48" height="16" rx="3"/><rect x="70" y="53" width="48" height="16" rx="3"/><rect x="70" y="73" width="48" height="16" rx="3"/><rect x="44" y="96" width="9" height="9" rx="2"/><rect x="62" y="96" width="9" height="9" rx="2"/><rect x="80" y="96" width="9" height="9" rx="2"/></g>
+<path d="M62 100 l3 3 l6 -7" fill="none" stroke="#b3412b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Recording form</span></div>
+      <div class="item fragment" data-fragment-index="2" style="left:790px; top:115px; --r:-3deg"><svg viewBox="0 0 160 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="24" y="12" width="112" height="98" rx="5" fill="#fff" stroke="#c7c7cc" stroke-width="2"/>
+<g stroke="#ececf0" stroke-width="1.5"><path d="M24 30 h112 M24 48 h112 M24 66 h112 M24 84 h112 M24 102 h112 M42 12 v98 M60 12 v98 M78 12 v98 M96 12 v98 M114 12 v98"/></g>
+<path d="M50 50 C 58 30, 96 28, 106 46 S 106 88, 82 92 S 44 76, 50 50 z" fill="rgba(179,65,43,0.12)" stroke="#b3412b" stroke-width="2.5"/>
+<path d="M76 58 c6 -6 14 -2 12 6 s-10 8 -14 2" fill="none" stroke="#b3412b" stroke-width="2" stroke-dasharray="3 3"/>
+<path d="M124 20 l5 12 l-5 -3 l-5 3 z" fill="#1d1d1f"/></svg><span>Drawing</span></div>
+      <div class="item fragment" data-fragment-index="3" style="left:1080px; top:340px; --r:5deg"><svg viewBox="0 0 160 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="18" width="120" height="88" rx="6" fill="#fff" stroke="#c7c7cc" stroke-width="2"/>
+<path d="M20 24 a6 6 0 0 1 6 -6 h108 a6 6 0 0 1 6 6 v12 h-120 z" fill="#1f7244"/>
+<g stroke="#d1d1d6" stroke-width="1.5"><path d="M50 36 v70 M80 36 v70 M110 36 v70 M20 54 h120 M20 72 h120 M20 90 h120"/></g>
+<rect x="80" y="54" width="30" height="18" fill="none" stroke="#1f7244" stroke-width="3"/>
+<g fill="#c7c7cc"><rect x="27" y="42" width="16" height="6" rx="3"/><rect x="57" y="60" width="16" height="6" rx="3"/><rect x="27" y="78" width="16" height="6" rx="3"/><rect x="87" y="96" width="16" height="6" rx="3"/></g></svg><span>Spreadsheet</span></div>
+      <div class="item fragment" data-fragment-index="4" style="left:1370px; top:125px; --r:-4deg"><svg viewBox="0 0 160 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M44 28 v64 a36 11 0 0 0 72 0 v-64" fill="#fff" stroke="#c7c7cc" stroke-width="2"/>
+<path d="M44 50 a36 11 0 0 0 72 0 M44 71 a36 11 0 0 0 72 0" fill="none" stroke="#c7c7cc" stroke-width="2"/>
+<ellipse cx="80" cy="28" rx="36" ry="11" fill="#f2f2f5" stroke="#c7c7cc" stroke-width="2"/>
+<g fill="#b3412b"><circle cx="54" cy="66" r="3"/><circle cx="54" cy="87" r="3"/><circle cx="54" cy="45" r="3"/></g></svg><span>Database</span></div>
+      <div class="item fragment" data-fragment-index="5" style="left:1380px; top:440px; --r:3deg"><svg viewBox="0 0 160 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="42" y="14" width="76" height="52" rx="4" fill="#fff" stroke="#c7c7cc" stroke-width="2" transform="rotate(-5 80 40)"/>
+<rect x="38" y="22" width="84" height="52" rx="4" fill="#fff" stroke="#c7c7cc" stroke-width="2"/>
+<g fill="#c7c7cc"><rect x="46" y="30" width="30" height="5" rx="2.5"/><rect x="46" y="40" width="54" height="5" rx="2.5"/></g>
+<rect x="104" y="26" width="12" height="10" rx="2" fill="#b3412b"/>
+<rect x="26" y="56" width="108" height="54" rx="7" fill="#e5e5ea" stroke="#c7c7cc" stroke-width="2"/>
+<rect x="66" y="76" width="28" height="9" rx="4.5" fill="#86868b"/>
+<rect x="68" y="63" width="24" height="9" rx="2" fill="#fff" stroke="#c7c7cc" stroke-width="1.5"/></svg><span>Museum catalogue</span></div>
+      <div class="item fragment" data-fragment-index="6" style="left:190px; top:430px; --r:3deg"><svg viewBox="0 0 160 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M44 10 h54 l22 22 v80 h-76 z" fill="#fff" stroke="#c7c7cc" stroke-width="2" stroke-linejoin="round"/>
+<path d="M98 10 v22 h22" fill="#f2f2f5" stroke="#c7c7cc" stroke-width="2" stroke-linejoin="round"/>
+<g fill="#d1d1d6"><rect x="54" y="42" width="56" height="5" rx="2.5"/><rect x="54" y="52" width="50" height="5" rx="2.5"/><rect x="88" y="80" width="22" height="5" rx="2.5"/><rect x="88" y="90" width="18" height="5" rx="2.5"/></g>
+<rect x="34" y="70" width="48" height="26" rx="5" fill="#d93025"/>
+<text x="58" y="89" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">PDF</text></svg><span>PDF publication</span></div>
+    </div>
+    <div class="r-stack silo-text">
+      <p class="fragment silo-note" data-fragment-index="7">Each record is valuable, but none of them can reach the others → <strong class="accent">data silos</strong></p>
+    </div>
+    <aside class="notes">≈2′. Ask: where is the data of the last excavation you worked on? One CLICK per source: field diary, recording form, drawing,
+      spreadsheet, database (each project with its own fields: they saw this in this course), museum catalogue, PDF publication, like our fibula.
+      CLICK: arrows try to reach the other sources and stop halfway: none of them can talk to the others. Data silos.</aside>
+  </section>
+        <section class="names-slide">
+    <h2>One thing, many representations</h2>
+    <p class="lead-ex">Three examples from our fibula, among many</p>
+    <div class="name-rows">
+      <div class="name-row fragment" data-fragment-index="0"><h3>Objects</h3>
+        <div class="vals"><span class="tag-inline">fibula</span><span class="tag-inline">brooch</span><span class="tag-inline">spilla</span><span class="tag-inline">fibula ad arco foliato</span><span class="tag-inline">leaf-bow fibula</span></div>
+        <p class="note">One object, many words, as in our word cloud.</p></div>
+      <div class="name-row fragment" data-fragment-index="1"><h3>Places</h3>
+        <div class="vals"><span class="tag-inline">Monte della Croce</span><span class="eq">=</span><span class="tag-inline">Santa Maria di Villiana</span></div>
+        <p class="note">Same hill, two names: the second one is used in older publications [1].</p></div>
+      <div class="name-row fragment" data-fragment-index="2"><h3>Periods</h3>
+        <div class="vals"><span class="tag-inline">BR / BF</span><span class="tag-inline">Bronzo Recente, Bronzo Finale</span><span class="tag-inline">Late Bronze Age</span></div>
+        <p class="note">“Late Bronze Age” means other dates elsewhere. To go further: <a href="https://perio.do/" target="_blank">perio.do</a></p></div>
+      <div class="name-row more fragment" data-fragment-index="2"><h3>…</h3>
+        <p class="note">and people, techniques, collections, units of measure: the same problem everywhere.</p></div>
+    </div>
+    <blockquote class="fragment closing-claim" data-fragment-index="3">Human readers resolve ambiguity through context and expertise;
+      machines require <mark class="hl"><strong>unique identifiers</strong></mark> and <mark class="hl hl-2"><strong>explicitly stated relations</strong></mark>.</blockquote>
+    <span class="fragment hl-step" data-fragment-index="4" aria-hidden="true"></span>
+    <div class="slide-ref"><p><span class="n">[1]</span>C. Cavazzuti, C. Putzolu, F. I. Debandi, M. Carra, A. Curci, A. Gaucci, E. Zanotti, S. Fiorini, S. Severi, N. Branchesi, S. Malavasi, G. Vicenzi, N. Morin, and D. Masini, “Upland Archaeology a Monte della Croce (Gaggio Montano, Bologna),” <em>Ocnus</em>, vol. 33, no. 7, pp. 35–44, Dec. 2025, doi: <a href="https://doi.org/10.12876/OCNUS3303" target="_blank">10.12876/OCNUS3303</a>, url: <a href="https://cris.unibo.it/handle/11585/1045974" target="_blank">https://cris.unibo.it/handle/11585/1045974</a>.</p></div>
+    <aside class="notes">≈2′. These are only examples. One CLICK per row: objects (back to the word cloud); places (Monte della Croce = Santa Maria di Villiana);
+      periods, briefly: “this is a topic of its own; if you are interested, look at PeriodO”, and the same happens with people, techniques, collections.
+      CLICK: the closing statement. CLICK: “unique identifiers” and “explicitly stated relations” light up in yellow.</aside>
+  </section>
+    <section>
+    <h2>The FAIR principles</h2>
+    
+    <div class="fragment fair-all">
+    <div class="cards" style="--n:4">
+      <div class="card letter" style="--i:0"><div class="big">F</div><h3>Findable</h3><p>others can discover your data</p></div>
+      <div class="card letter" style="--i:1"><div class="big">A</div><h3>Accessible</h3><p>they can retrieve it, with clear conditions</p></div>
+      <div class="card letter" style="--i:2"><div class="big">I</div><h3>Interoperable</h3><p>it connects with other data</p></div>
+      <div class="card letter" style="--i:3"><div class="big">R</div><h3>Reusable</h3><p>it is documented well enough to use again</p></div>
+    </div>
+    <p class="small muted fair-note" style="--i:4">Wilkinson <em>et al.</em> 2016 [2] · Knowledge Graphs are one practical way to make data FAIR.</p>
+    <div class="fair-quotes">
+      <blockquote style="--i:5">“[…] all components of the research process must be available to ensure transparency, reproducibility, and reusability.” <span class="cite">[2]</span></blockquote>
+      <blockquote style="--i:6">“The FAIR principles, at a minimum, advocate for the inclusion of provenance to accompany data.” <span class="cite">[3]</span>
+        <span class="principle">Principle R1.2: “(meta)data are associated with detailed provenance” [2]</span></blockquote>
+    </div>
+    </div>
+    <div class="slide-ref"><p><span class="n">[2]</span>M. D. Wilkinson <em>et al.</em>, “The FAIR Guiding Principles for scientific data management and stewardship,” <em>Sci. Data</em>, vol. 3, Art. no. 160018, 2016, doi: <a href="https://doi.org/10.1038/sdata.2016.18" target="_blank">10.1038/sdata.2016.18</a>.</p><p><span class="n">[3]</span>C. Nicholson, S. Kansa, N. Gupta, and R. Fernandez, “Will It Ever Be FAIR? Making Archaeological Data Findable, Accessible, Interoperable, and Reusable,” <em>Adv. Archaeol. Pract.</em>, vol. 11, no. 1, pp. 63–75, Feb. 2023, doi: <a href="https://doi.org/10.1017/aap.2022.40" target="_blank">10.1017/aap.2022.40</a>.</p></div>
+    <aside class="notes">≈2′. They have already met FAIR in this course: keep it short. Funders (EU, PNRR) now require FAIR data plans.
+      CLICK: everything appears: the four principles, then two quotations. Wilkinson: every part of the research must be available. Nicholson et al., on archaeology: at a minimum, provenance must travel with the data (principle R1.2).</aside>
+  </section>
+  </section>
+
+
+  <section>
+    <section class="section-title">
+      <p class="kicker">Part 2</p>
+      <h2>What is a Knowledge Graph?</h2>
+      <aside class="notes">“To understand it, let’s start from something you use every day: the Web.”</aside>
+    </section>
+        <section>
+    <h2>The Web we know: a web of documents</h2>
+    <div class="web-cols">
+      <div class="web-art inline"><svg viewBox="-40 0 800 740" class="kg" role="img" aria-label="The Web of documents: a museum website, an excavation project, a photo archive and 3D models, linked page to page" xmlns="http://www.w3.org/2000/svg"><defs><marker id="webA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#aeaeb2"/></marker></defs><g class="fragment edge-frag web-link" data-fragment-index="0" style="--k:0"><path d="M200,66 Q380,8 560,66" class="e" pathLength="1" marker-end="url(#webA)"/><text x="380" y="22" text-anchor="middle" class="el">link</text></g><g class="fragment edge-frag web-link" data-fragment-index="0" style="--k:1"><path d="M705,236 Q800,355 705,470" class="e" pathLength="1" marker-end="url(#webA)"/><text x="768" y="362" class="el">link</text></g><g class="fragment edge-frag web-link" data-fragment-index="0" style="--k:2"><path d="M560,668 Q380,726 200,668" class="e" pathLength="1" marker-end="url(#webA)"/><text x="380" y="728" text-anchor="middle" class="el">link</text></g><g class="fragment edge-frag web-link" data-fragment-index="0" style="--k:3"><path d="M55,470 Q-40,355 55,236" class="e" pathLength="1" marker-end="url(#webA)"/><text x="-8" y="362" text-anchor="end" class="el">link</text></g><line class="w-ln" style="--t:1150" x1="180" y1="160" x2="301" y2="263" pathLength="1"/><line class="w-ln" style="--t:1280" x1="580" y1="160" x2="459" y2="263" pathLength="1"/><line class="w-ln" style="--t:1410" x1="579" y1="491" x2="461" y2="395" pathLength="1"/><line class="w-ln" style="--t:1540" x1="181" y1="491" x2="299" y2="395" pathLength="1"/><g transform="translate(380,330)"><g class="w-pop" style="--t:250"><circle r="92" fill="#fff" stroke="#b3412b" stroke-width="5"/><g fill="none" stroke="#b3412b" stroke-width="3.5"><ellipse rx="40" ry="92"/><path d="M0,-92 V92 M-92,0 H92 M-80,-46 H80 M-80,46 H80"/></g></g></g><g transform="translate(120,110)"><g class="w-pop" style="--t:600"><path d="M-50,-62 h68 l32,32 v92 h-100 z" fill="#fff" stroke="#c7c7cc" stroke-width="2.5" stroke-linejoin="round"/><path d="M18,-62 v32 h32" fill="#f2f2f5" stroke="#c7c7cc" stroke-width="2.5" stroke-linejoin="round"/><path d="M-30,-8 L0,-26 L30,-8 z" fill="#b3412b"/><g fill="#c7c7cc"><rect x="-26" y="-4" width="7" height="30"/><rect x="-3.5" y="-4" width="7" height="30"/><rect x="19" y="-4" width="7" height="30"/></g><rect x="-32" y="28" width="64" height="6" rx="2" fill="#86868b"/><text y="98" text-anchor="middle" font-size="24" font-weight="600" fill="#1d1d1f">Museum website</text></g></g><g transform="translate(640,110)"><g class="w-pop" style="--t:750"><path d="M-50,-62 h68 l32,32 v92 h-100 z" fill="#fff" stroke="#c7c7cc" stroke-width="2.5" stroke-linejoin="round"/><path d="M18,-62 v32 h32" fill="#f2f2f5" stroke="#c7c7cc" stroke-width="2.5" stroke-linejoin="round"/><g fill="none" stroke="#c7c7cc" stroke-width="2"><rect x="-30" y="-24" width="60" height="60"/><path d="M-10,-24 v60 M10,-24 v60 M-30,-4 h60 M-30,16 h60"/></g><rect x="-10" y="-4" width="20" height="20" fill="#b3412b"/><text y="98" text-anchor="middle" font-size="24" font-weight="600" fill="#1d1d1f">Excavation project</text></g></g><g transform="translate(640,540)"><g class="w-pop" style="--t:900"><path d="M-50,-62 h68 l32,32 v92 h-100 z" fill="#fff" stroke="#c7c7cc" stroke-width="2.5" stroke-linejoin="round"/><path d="M18,-62 v32 h32" fill="#f2f2f5" stroke="#c7c7cc" stroke-width="2.5" stroke-linejoin="round"/><g stroke="#424245" stroke-width="2" stroke-linejoin="round"><path d="M0,-26 L28,-12 L0,2 L-28,-12 z" fill="#f2f2f5"/><path d="M-28,-12 L0,2 L0,34 L-28,20 z" fill="#d9d9de"/><path d="M28,-12 L0,2 L0,34 L28,20 z" fill="#b3412b"/></g><text y="98" text-anchor="middle" font-size="24" font-weight="600" fill="#1d1d1f">3D models</text></g></g><g transform="translate(120,540)"><g class="w-pop" style="--t:1050"><path d="M-50,-62 h68 l32,32 v92 h-100 z" fill="#fff" stroke="#c7c7cc" stroke-width="2.5" stroke-linejoin="round"/><path d="M18,-62 v32 h32" fill="#f2f2f5" stroke="#c7c7cc" stroke-width="2.5" stroke-linejoin="round"/><rect x="-32" y="-22" width="64" height="52" rx="4" fill="#f2f2f5" stroke="#c7c7cc" stroke-width="2"/><circle cx="14" cy="-8" r="6" fill="#b3412b"/><path d="M-28,24 L-8,2 L6,14 L14,6 L28,24 z" fill="#86868b"/><text y="98" text-anchor="middle" font-size="24" font-weight="600" fill="#1d1d1f">Photo archive</text></g></g></svg></div>
+      <div class="web-text">
+        <figure class="tbl"><img src="img/tim-berners-lee.webp" alt="Tim Berners-Lee at CERN, next to a computer showing an early web page">
+          <figcaption><b>Tim Berners-Lee</b> invented the World Wide Web at CERN in 1989. Photo: CERN.</figcaption></figure>
+        <p>Pages link to pages.</p>
+        <p>A link says <em>“go there”</em>, but not <em>why</em>.</p>
+      </div>
+    </div>
+    <aside class="notes">≈2′. The pages appear around the Web. One CLICK: all the links appear (museum website → excavation project → 3D models → photo archive → museum website).
+      Made for people to read: a machine only sees that two pages are connected. The photo: Tim Berners-Lee, who invented the Web at CERN in 1989.</aside>
+  </section>
+        <section>
+    <h2>The Semantic Web: a web of data</h2>
+    <div class="diagram"><svg viewBox="0 0 1560 430" class="kg sw" role="img" aria-label="The fibula is found at Monte della Croce, located in Gaggio Montano, located in Italy: so the computer infers that the fibula was found in Italy" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="swA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#aeaeb2"/></marker>
+<marker id="swI" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3412b"/></marker></defs>
+<g class="step edge-step" style="--s:1"><line x1="254" y1="80" x2="446" y2="80" class="e" pathLength="1" marker-end="url(#swA)"/><text x="350" y="64" text-anchor="middle" class="el">found at</text></g>
+<g class="step node-step" style="--s:0"><rect x="52" y="48" width="196" height="64" rx="32" fill="#b3412b"/><text x="150" y="88.6" text-anchor="middle" fill="#fff" font-size="24" font-weight="600">The fibula</text></g>
+<g class="step node-step" style="--s:2"><rect x="454" y="48" width="292" height="64" rx="32" fill="#f2f2f5"/><text x="600" y="88.6" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Monte della Croce</text></g>
+<g class="fragment edge-frag" data-fragment-index="0"><line x1="752" y1="80" x2="896" y2="80" class="e" pathLength="1" marker-end="url(#swA)"/><text x="824" y="64" text-anchor="middle" class="el">located in</text></g>
+<g class="fragment morph" data-fragment-index="0"><rect x="904" y="48" width="252" height="64" rx="32" fill="#f2f2f5"/><text x="1030" y="88.6" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Gaggio Montano</text></g>
+<g class="fragment edge-frag" data-fragment-index="1"><line x1="1162" y1="80" x2="1349" y2="80" class="e" pathLength="1" marker-end="url(#swA)"/><text x="1256" y="64" text-anchor="middle" class="el">located in</text></g>
+<g class="fragment morph" data-fragment-index="1"><rect x="1357" y="48" width="126" height="64" rx="32" fill="#f2f2f5"/><text x="1420" y="88.6" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Italy</text></g>
+<g class="fragment infer-big" data-fragment-index="2">
+<line class="glow" style="--g:0" x1="254" y1="80" x2="440" y2="80" pathLength="1"/>
+<line class="glow" style="--g:1" x1="752" y1="80" x2="890" y2="80" pathLength="1"/>
+<line class="glow" style="--g:2" x1="1162" y1="80" x2="1343" y2="80" pathLength="1"/>
+<rect class="ring-hit" x="1351" y="42" width="138" height="76" rx="38"/>
+<g class="arc"><path d="M150,120 C150,340 1420,340 1420,126" class="e inferred" marker-end="url(#swI)"/>
+<text x="785" y="288" text-anchor="middle" class="el big">found in</text></g>
+<g class="result"><text x="785" y="372" text-anchor="middle" class="res">The fibula was found in <tspan fill="#b3412b">Italy</tspan></text>
+<text x="785" y="414" text-anchor="middle" class="sub">INFERRED · NOBODY WROTE IT</text></g>
+</g>
+</svg></div>
+    <div class="r-stack sw-text">
+      <p class="fragment fade-out" data-fragment-index="2">We link <strong>things</strong>, not pages, and every link has a <strong>meaning</strong> [4].</p>
+      <p class="fragment rule" data-fragment-index="2">The rule: if <em>x</em> is <strong>found at</strong> <em>y</em>, and <em>y</em> is <strong>located in</strong> <em>z</em>, then <em>x</em> is <strong>found in</strong> <em>z</em>.</p>
+    </div>
+    <div class="slide-ref"><p><span class="n">[4]</span>T. Berners-Lee, J. Hendler, and O. Lassila, “The Semantic Web,” <em>Sci. Amer.</em>, vol. 284, no. 5, pp. 34–43, May 2001, doi: <a href="https://doi.org/10.1038/scientificamerican0501-34" target="_blank">10.1038/scientificamerican0501-34</a>.</p></div>
+    <aside class="notes">≈3′. Things, not pages, and links with a meaning: the fibula is found at Monte della Croce.
+      CLICK 1: Monte della Croce is located in Gaggio Montano. CLICK 2: Gaggio Montano is located in Italy.
+      CLICK 3: the computer follows the links one by one (they light up), then draws the dashed arrow and writes the result:
+      the fibula was found in Italy. Nobody wrote it: it comes from the rule, because each link has a precise meaning.</aside>
+  </section>
+    <section class="kg-def">
+    <h2>So, what is a Knowledge Graph?</h2>
+    <blockquote>A network of <span class="kw kw-1">things</span> and the <span class="kw kw-2">relationships</span> between them,
+      described so that <span class="kw kw-3">both people and computers can understand it</span>.&nbsp;<span class="rn">[5]</span></blockquote>
+    <div class="diagram def-graph"><svg viewBox="0 0 1560 330" class="kg" role="img" aria-label="Three things, two relationships, read the same way by people and computers" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="dfA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#aeaeb2"/></marker></defs>
+<g class="fragment edge-frag ing ing-2" data-fragment-index="1"><line x1="430" y1="96" x2="268" y2="214" class="e" pathLength="1" marker-end="url(#dfA)"/><text x="330" y="146" text-anchor="end" class="el">found at</text></g>
+<g class="fragment edge-frag ing" data-fragment-index="1"><line x1="530" y1="96" x2="692" y2="214" class="e" pathLength="1" marker-end="url(#dfA)"/><text x="630" y="146" class="el">dated to</text></g>
+<g class="fragment morph ing ing-1" data-fragment-index="0"><rect x="382" y="32" width="196" height="64" rx="32" fill="#b3412b"/><text x="480" y="72.6" text-anchor="middle" fill="#fff" font-size="24" font-weight="600">The fibula</text></g>
+<g class="fragment morph ing" data-fragment-index="0" style="transition-delay:.15s"><rect x="54" y="216" width="292" height="64" rx="32" fill="#f2f2f5"/><text x="200" y="256.6" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Monte della Croce</text></g>
+<g class="fragment morph ing" data-fragment-index="0" style="transition-delay:.3s"><rect x="627" y="216" width="266" height="64" rx="32" fill="#f2f2f5"/><text x="760" y="256.6" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Late Bronze Age</text></g>
+<g class="fragment ing ing-3" data-fragment-index="2">
+<path d="M1088,92 C1000,92 960,130 930,150" class="e dash" marker-end="url(#dfA)"/>
+<path d="M1088,240 C1000,240 960,200 930,180" class="e dash" marker-end="url(#dfA)"/>
+<g transform="translate(1150,86)"><circle cx="0" cy="-20" r="18" fill="#424245"/><path d="M-32,34 C-32,6 -18,-2 0,-2 C18,-2 32,6 32,34 z" fill="#424245"/></g><text x="1215" y="96" class="who">People</text>
+<g transform="translate(1150,238)"><rect x="-38" y="-30" width="76" height="50" rx="5" fill="#fff" stroke="#424245" stroke-width="4"/><path d="M-50,26 H50 L44,34 H-44 z" fill="#424245"/><path d="M-22,-12 h26 M-22,0 h40" stroke="#b3412b" stroke-width="4" stroke-linecap="round"/></g><text x="1215" y="248" class="who">Computers</text>
+<g transform="translate(1260,167)"><rect x="-96" y="-22" width="192" height="44" rx="22" fill="rgba(179,65,43,0.09)"/><text y="7" text-anchor="middle" class="same">same meaning</text></g>
+</g>
+</svg></div>
+    <div class="r-stack ing-caption">
+      <p class="fragment fade-in-then-out" data-fragment-index="0"><strong>Things</strong>: an object, a site, a person, a period</p>
+      <p class="fragment fade-in-then-out" data-fragment-index="1"><strong>Relationships</strong>: found at, dated to, made of</p>
+      <p class="fragment" data-fragment-index="2"><strong>Shared meaning</strong>: everyone, and every machine, reads them the same way</p>
+    </div>
+    <div class="slide-ref"><p><span class="n">[5]</span>A. Hogan <em>et al.</em>, “Knowledge graphs,” <em>ACM Comput. Surv.</em>, vol. 54, no. 4, Art. no. 71, 2021, doi: <a href="https://doi.org/10.1145/3447772" target="_blank">10.1145/3447772</a>.</p></div>
+    <aside class="notes">≈2′. Read the definition. Then three CLICKS build a small graph, and the matching words light up in the definition:
+      things (the nodes), relationships (the arrows), shared meaning (people and computers read it the same way).
+      [5] Hogan et al., the standard survey on Knowledge Graphs, for anyone who wants the full definition.</aside>
+  </section>
+  </section>
+
+
+  <section>
+    <section class="section-title">
+      <p class="kicker">Part 3</p>
+      <h2>Triples and RDF</h2>
+      <aside class="notes">“Now let’s look at the building blocks.”</aside>
+    </section>
+    <section class="rdf-slide">
+    <h2>RDF: Resource Description Framework</h2>
+    <p class="rdf-sub rise" style="--i:1">The W3C standard for writing data as <strong>triples</strong>: one statement, three parts.</p>
+    <div class="big-triple">
+      <div class="bt s"><span class="bt-node">The fibula</span><span class="bt-lbl fragment" data-fragment-index="0">subject</span></div>
+      <div class="bt p"><span class="bt-edge">found at</span><span class="bt-lbl fragment" data-fragment-index="0">predicate</span></div>
+      <div class="bt o"><span class="bt-node">Monte della Croce</span><span class="bt-lbl fragment" data-fragment-index="0">object</span></div>
+    </div>
+    <p class="rdf-foot rise" style="--i:5">Like a short sentence: <span class="c-s">something</span> · <span class="c-p">relates to</span> · <span class="c-o">something else</span></p>
+    <aside class="notes">≈2′. Read the triple aloud as a sentence. CLICK: the names of the three parts, each in its colour: subject, predicate, object.
+      RDF = Resource Description Framework, the W3C standard; behind the long name it is always subject, predicate, object.</aside>
+  </section>
+    <section class="menti" data-background-color="#f5f5f7">
+    <h2>Your turn: build the triples</h2>
+    <div class="menti-grid">
+      <div>
+        <p class="menti-tag">Mentimeter · Quiz</p>
+        <p class="how-answer big"><b>Four quick questions.</b> Each one shows a sentence and three small graphs. Which graph says it? Answer on your phone: A, B or C.</p>
+      </div>
+      <div class="menti-join">
+        <img class="menti-qr" src="img/mentimeter_qr_code.png" alt="QR code for Mentimeter">
+        <p>menti.com · <strong class="menti-code"></strong></p>
+      </div>
+    </div>
+    <aside class="notes">≈4′. Four quiz questions on Mentimeter, each with an image of three graphs A/B/C (right answers: B, A, C, C). Press R: everything is on Mentimeter. Leaderboard after Q4. Q3: “is a” gives the type of the object, its typology:
+      our fibula is one of the leaf-bow fibulae.</aside>
+  </section>
+    <section>
+    <h2>The graph we built together</h2>
+    <div class="diagram kgm-wrap"><svg viewBox="0 0 1600 710" class="kg kgm" role="img" aria-label="The fibula is a leaf-bow fibula, found at Monte della Croce, made of copper alloy, dated to the Late Bronze Age" xmlns="http://www.w3.org/2000/svg"><defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#aeaeb2"/></marker></defs><g class="step edge-step" style="--s:1"><line x1="618" y1="293" x2="523" y2="130" class="e" pathLength="1" marker-end="url(#mb)"/><text x="585" y="218" text-anchor="start" class="el">is a</text></g><g class="step edge-step" style="--s:2"><line x1="746" y1="354" x2="883" y2="386" class="e" pathLength="1" marker-end="url(#mb)"/><text x="814" y="358" text-anchor="middle" class="el">found at</text></g><g class="step edge-step" style="--s:3"><line x1="603" y1="366" x2="459" y2="507" class="e" pathLength="1" marker-end="url(#mb)"/><text x="517" y="443" text-anchor="end" class="el">made of</text></g><g class="step edge-step" style="--s:4"><line x1="671" y1="367" x2="847" y2="571" class="e" pathLength="1" marker-end="url(#mb)"/><text x="773" y="476" text-anchor="start" class="el">dated to</text></g><g class="step node-step" style="--s:0"><rect x="540" y="298" width="200" height="64" rx="32" fill="#b3412b"/><text x="640" y="338.6" text-anchor="middle" fill="#fff" font-size="24" font-weight="600">The fibula</text></g><g class="step node-step" style="--s:1"><rect x="369" y="58" width="262" height="64" rx="32" fill="#f2f2f5"/><text x="500" y="98.6" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Leaf-bow fibula</text></g><g class="step node-step" style="--s:2"><rect x="884" y="388" width="292" height="64" rx="32" fill="#f2f2f5"/><text x="1030" y="428.6" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Monte della Croce</text></g><g class="step node-step" style="--s:3"><rect x="314" y="513" width="212" height="64" rx="32" fill="#f2f2f5"/><text x="420" y="553.6" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Copper alloy</text></g><g class="step node-step" style="--s:4"><rect x="746" y="578" width="268" height="64" rx="32" fill="#f2f2f5"/><text x="880" y="618.6" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Late Bronze Age</text></g></svg></div>
+    <p class="built-cap">Four triples about the same thing, and we have a graph. Keep it in mind: it will grow.</p>
+    <aside class="notes">≈1′. The triples you chose, all together: the same subject joins them into a graph. This drawing comes back twice in Part 4, always in the same place, and it grows.</aside>
+  </section>
+    <section class="src-slide" data-tray="build18">
+    <h2>Shared names already exist</h2>
+    <p class="src-lead rise" style="--i:1">Before we name things ourselves: three open sources of shared names that archaeologists use.</p>
+    <div class="src-grid">
+      <div class="card namesrc fragment" data-fragment-index="0"><h3>Wikidata <span class="rn">[6]</span></h3>
+        <p>A free, open database of things, from the same community as Wikipedia. Anyone can read it and edit it.</p>
+        <div class="wb-col"><div class="wb" data-w="gm"><b>Gaggio Montano</b><span>WIKIDATA · Q94876</span></div></div>
+        <a class="site" href="https://www.wikidata.org" target="_blank">wikidata.org ↗</a></div>
+      <div class="card namesrc fragment" data-fragment-index="1"><h3>Getty AAT <span class="rn">[7]</span></h3>
+        <p>The Art &amp; Architecture Thesaurus: shared terms for objects, materials and styles, from the Getty Research Institute.</p>
+        <div class="wb-col"><div class="wb" data-w="fib"><b>fibulae</b><span>GETTY AAT · 300209303</span></div><div class="wb" data-w="cu"><b>copper alloy</b><span>GETTY AAT · 300010942</span></div></div>
+        <a class="site" href="https://www.getty.edu/research/tools/vocabularies/aat/" target="_blank">getty.edu · AAT ↗</a></div>
+      <div class="card namesrc fragment" data-fragment-index="2"><h3>PeriodO <span class="rn">[8]</span></h3>
+        <p>A gazetteer of periods: each period with its dates and its region, as an author defined it.</p>
+        <div class="wb-col"><div class="wb" data-w="rba"><b>Recent Bronze Age</b><span>PERIODO · ITALY · 1350–1200 BC</span></div><div class="wb" data-w="fba"><b>Final Bronze Age</b><span>PERIODO · ITALY · 1200–975 BC</span></div></div>
+        <a class="site" href="https://perio.do" target="_blank">perio.do ↗</a></div>
+    </div>
+    <span class="fragment fly-up" data-fragment-index="3" aria-hidden="true"></span>
+    <div class="slide-ref"><p><span class="n">[6]</span>D. Vrandečić and M. Krötzsch, “Wikidata: A free collaborative knowledgebase,” <em>Commun. ACM</em>, vol. 57, no. 10, pp. 78–85, 2014, doi: <a href="https://doi.org/10.1145/2629489" target="_blank">10.1145/2629489</a>.</p><p><span class="n">[7]</span>Getty Research Institute, “Art &amp; Architecture Thesaurus (AAT).” [Online]. Available: <a href="https://www.getty.edu/research/tools/vocabularies/aat/" target="_blank">https://www.getty.edu/research/tools/vocabularies/aat/</a>.</p><p><span class="n">[8]</span>P. Golden and R. Shaw, “Nanopublication beyond the sciences: The PeriodO period gazetteer,” <em>PeerJ Comput. Sci.</em>, vol. 2, Art. no. e44, 2016, doi: <a href="https://doi.org/10.7717/peerj-cs.44" target="_blank">10.7717/peerj-cs.44</a>.</p></div>
+    <aside class="notes">≈2′. A first, short introduction: each source shows the shared names (URIs) that we will use on “Linking our data to the world”.
+      CLICK 1 Wikidata: open, anyone can edit, every thing has a Q-number → Gaggio Montano, Q94876.
+      CLICK 2 Getty AAT: shared terms → fibulae 300209303, copper alloy 300010942.
+      CLICK 3 PeriodO: periods with dates and regions → Recent and Final Bronze Age in Italy (the “Late Bronze Age” problem of slide 8).
+      CLICK 4: the five boxes shrink and go up to the top bar: “we keep them for later”. They come back down, one by one, on “Linking our data to the world”.</aside>
+  </section>
+    <section class="uri-slide" data-tray="on">
+    <h2>Names that never clash: URIs</h2>
+    <div class="uri-grid">
+      <div class="uri-left">
+      <p class="one-lead rise" style="--i:1">One link. It does two jobs.</p>
+      <div class="one-link rise" style="--i:2">
+        <div class="bar uri-bar fragment" data-fragment-index="1"><b>URI</b> · <em>what</em> it is: one unique name for one thing</div>
+        <div class="link-row"><span class="sg g1">http://<i>how</i></span><span class="sg g2">www.wikidata.org<i>which website</i></span><span class="sg g3">/entity/<i>which part</i></span><span class="sg g4">Q31623028<i>which thing</i></span></div>
+        <div class="bar url-bar fragment" data-fragment-index="0"><b>URL</b> · <em>where</em> it is: open it, and your browser goes there</div>
+      </div>
+      <div class="r-stack one-cap">
+        <p class="fragment fade-in-then-out" data-fragment-index="0">As a <b>URL</b>, it is an address: how to go and where to go.</p>
+        <p class="fragment fade-in-then-out" data-fragment-index="1">As a <b>URI</b>, it is a name: this string means <em>one</em> mountain, Monte della Croce, and nothing else in the world.</p>
+        <p class="fragment" data-fragment-index="2">Every URL is a URI. In a Knowledge Graph, every thing gets a URI.</p>
+      </div>
+      <div class="fragment surprise" data-fragment-index="3">
+        <p><strong>But careful:</strong> Q31623028 is a Monte della Croce in <strong>Umbria</strong>, not ours near Gaggio Montano (Bologna).
+          Same name, different URI: for a computer, two different mountains. Ours has no URI yet, so we give it one.</p>
+      </div>
+      </div>
+    </div>
+    <div class="slide-ref"><p><span class="n">[9]</span>D. Miessler, “The Real Difference Between a URL and a URI,” danielmiessler.com, Jan. 28, 2005, updated Oct. 10, 2023. [Online]. Available: <a href="https://danielmiessler.com/blog/difference-between-uri-url" target="_blank">https://danielmiessler.com/blog/difference-between-uri-url</a>.</p></div>
+    <aside class="notes">≈3′. One link only, the Wikidata URI of a mountain. CLICK 1, below: read as a URL it is an address (how: http://, where: the website, the part, the thing); paste it in a browser and you land on the page.
+      CLICK 2, above: read as a URI it is a name: it identifies one thing, the mountain itself. CLICK 3: every URL is a URI; in a Knowledge Graph every thing gets one.
+      CLICK 4: the surprise: this Monte della Croce is in Umbria, not ours. Same name, different URI → different things. If two datasets use the same URI, their data join automatically.
+      The five shared names from the previous slide wait in the top bar until “Linking our data to the world”.</aside>
+  </section>
+  </section>
+
+
+  <section>
+    <section class="section-title" data-tray="on">
+      <p class="kicker">Part 4</p>
+      <h2>Vocabularies and ontologies</h2>
+      <aside class="notes">“How do we agree on the words?”</aside>
+    </section>
+    <section class="agree-slide" data-tray="on">
+    <h2>Agreeing on the words</h2>
+    <p class="agree-lead rise" style="--i:1">Three projects, three words: <em>from</em>, <em>found at</em>, <em>discovered at</em>… If every project invents its own words, the data never meet.</p>
+    <div class="agree-grid">
+      <div class="agree-card fragment" data-fragment-index="0">
+        <p class="agree-k">Vocabulary</p>
+        <p class="agree-d">a shared list of <b>terms</b></p>
+        <div class="chips"><span class="chip term">fibulae</span><span class="chip term">copper alloy</span><span class="chip term">Late Bronze Age</span></div>
+      </div>
+      <div class="agree-card fragment" data-fragment-index="1">
+        <p class="agree-k">Ontology</p>
+        <p class="agree-d">a shared <b>model</b>: the kinds of things and how they relate</p>
+        <div class="chips"><span class="chip cls">Leaf-bow fibula</span><span class="chip cls">Site</span><span class="chip prop">is a</span><span class="chip prop">found at</span><span class="chip prop">made of</span></div>
+      </div>
+    </div>
+    <aside class="notes">≈2′. Use the Mentimeter triples as the example. CLICK: vocabulary = the words. CLICK: ontology = the model: kinds of things (yellow) and links (red).</aside>
+  </section>
+    <section class="onto-slide" data-tray="on">
+    <h2>An ontology in one picture</h2>
+    <div class="diagram kgm-wrap"><svg viewBox="0 0 1600 710" class="kg kgm" role="img" aria-label="Our graph read as an ontology: classes, individuals, properties and terms" xmlns="http://www.w3.org/2000/svg"><defs><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#aeaeb2"/></marker></defs><g class="fragment hl" data-fragment-index="0"><rect class="halo" x="355" y="44" width="290" height="92" rx="26" fill="#ffe39a"/><text class="htag" x="500" y="32" text-anchor="middle" fill="#8a6a00">CLASS</text><rect class="halo" x="1136" y="124" width="148" height="92" rx="26" fill="#ffe39a"/><text class="htag" x="1210" y="112" text-anchor="middle" fill="#8a6a00">CLASS</text></g><g class="fragment hl" data-fragment-index="1"><rect class="halo" x="526" y="284" width="228" height="92" rx="46" fill="#f8d3c9"/><text class="htag" x="512" y="336" text-anchor="end" fill="#8c3322">INDIVIDUAL</text><rect class="halo" x="870" y="374" width="320" height="92" rx="46" fill="#f8d3c9"/><text class="htag" x="1030" y="492" text-anchor="middle" fill="#8c3322">INDIVIDUAL</text></g><g class="fragment hl" data-fragment-index="3"><rect class="halo" x="300" y="499" width="240" height="92" rx="46" fill="#cfe2f6"/><text class="htag" x="420" y="617" text-anchor="middle" fill="#0a5a96">TERM</text><rect class="halo" x="732" y="564" width="296" height="92" rx="46" fill="#cfe2f6"/><text class="htag" x="880" y="682" text-anchor="middle" fill="#0a5a96">TERM</text></g><line x1="618" y1="293" x2="523" y2="130" class="e" pathLength="1" marker-end="url(#mo)"/><text x="585" y="218" text-anchor="start" class="el">is a</text><line x1="746" y1="354" x2="883" y2="386" class="e" pathLength="1" marker-end="url(#mo)"/><text x="814" y="358" text-anchor="middle" class="el">found at</text><line x1="603" y1="366" x2="459" y2="507" class="e" pathLength="1" marker-end="url(#mo)"/><text x="517" y="443" text-anchor="end" class="el">made of</text><line x1="671" y1="367" x2="847" y2="571" class="e" pathLength="1" marker-end="url(#mo)"/><text x="773" y="476" text-anchor="start" class="el">dated to</text><rect x="540" y="298" width="200" height="64" rx="32" fill="#b3412b"/><text x="640" y="338.6" text-anchor="middle" fill="#fff" font-size="24" font-weight="600">The fibula</text><rect x="369" y="58" width="262" height="64" rx="32" fill="#f2f2f5"/><text x="500" y="98.6" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Leaf-bow fibula</text><rect x="884" y="388" width="292" height="64" rx="32" fill="#f2f2f5"/><text x="1030" y="428.6" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Monte della Croce</text><rect x="314" y="513" width="212" height="64" rx="32" fill="#f2f2f5"/><text x="420" y="553.6" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Copper alloy</text><rect x="746" y="578" width="268" height="64" rx="32" fill="#f2f2f5"/><text x="880" y="618.6" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Late Bronze Age</text><g class="fragment" data-fragment-index="0"><line x1="1057" y1="383" x2="1182" y2="209" class="e" pathLength="1" marker-end="url(#mo)"/><text x="1133" y="303" text-anchor="start" class="el">is a</text><rect x="369" y="58" width="262" height="64" rx="12" fill="#fff6e0" stroke="#e6b54a" stroke-width="2.5"/><text x="500" y="98.6" text-anchor="middle" fill="#5c4400" font-size="24" font-weight="600">Leaf-bow fibula</text><rect x="1150" y="138" width="120" height="64" rx="12" fill="#fff6e0" stroke="#e6b54a" stroke-width="2.5"/><text x="1210" y="178.6" text-anchor="middle" fill="#5c4400" font-size="24" font-weight="600">Site</text></g><g class="fragment st-props" data-fragment-index="2"></g></svg></div>
+    <div class="r-stack kgm-cap">
+      <p class="fragment fade-out" data-fragment-index="0">Our graph from before. Now we read it the way an ontology does.</p>
+      <p class="fragment fade-in-then-out" data-fragment-index="0"><b class="k-cl">Classes</b> are kinds of things: <em>Leaf-bow fibula</em>, <em>Site</em>. They can sit anywhere in the graph.</p>
+      <p class="fragment fade-in-then-out" data-fragment-index="1"><b class="k-in">Individuals</b> are real, single things: <em>our</em> fibula, <em>this</em> site.</p>
+      <p class="fragment fade-in-then-out" data-fragment-index="2"><b class="k-pr">Properties</b> are the arrows: a kind of link, always one way, from subject to object.</p>
+      <p class="fragment" data-fragment-index="3"><b class="k-te">Terms</b> come from shared vocabularies. The model says <em>which</em> links exist; the vocabulary gives the words.</p>
+    </div>
+    <aside class="notes">≈3′. Same drawing as “The graph we built together”, same places. Each click highlights one kind of element, wherever it is in the graph:
+      CLICK 1 classes (yellow): Leaf-bow fibula, Site (Monte della Croce is a Site). CLICK 2 individuals (red): our fibula, Monte della Croce.
+      CLICK 3 properties: every arrow turns violet and flows in its direction. CLICK 4 terms (blue): copper alloy, Late Bronze Age.</aside>
+  </section>
+    <section class="world-slide">
+    <h2>Linking our data to the world</h2>
+    <div class="diagram kgm-wrap"><svg viewBox="0 0 1600 710" class="kg kgm" role="img" aria-label="The whole model: our graph linked to Getty AAT, PeriodO and Wikidata" xmlns="http://www.w3.org/2000/svg"><defs><marker id="mw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#aeaeb2"/></marker></defs><g class="hl-static"><rect class="halo" x="355" y="44" width="290" height="92" rx="26" fill="#ffe39a"/><text class="htag" x="500" y="32" text-anchor="middle" fill="#8a6a00">CLASS</text><rect class="halo" x="1136" y="124" width="148" height="92" rx="26" fill="#ffe39a"/><text class="htag" x="1210" y="112" text-anchor="middle" fill="#8a6a00">CLASS</text><rect class="halo" x="526" y="284" width="228" height="92" rx="46" fill="#f8d3c9"/><text class="htag" x="512" y="336" text-anchor="end" fill="#8c3322">INDIVIDUAL</text><rect class="halo" x="870" y="374" width="320" height="92" rx="46" fill="#f8d3c9"/><text class="htag" x="1030" y="492" text-anchor="middle" fill="#8c3322">INDIVIDUAL</text><rect class="halo" x="300" y="499" width="240" height="92" rx="46" fill="#cfe2f6"/><text class="htag" x="420" y="617" text-anchor="middle" fill="#0a5a96">TERM</text><rect class="halo" x="732" y="564" width="296" height="92" rx="46" fill="#cfe2f6"/><text class="htag" x="880" y="682" text-anchor="middle" fill="#0a5a96">TERM</text></g><line x1="618" y1="293" x2="523" y2="130" class="e" pathLength="1" marker-end="url(#mw)"/><text x="585" y="218" text-anchor="start" class="el">is a</text><line x1="746" y1="354" x2="883" y2="386" class="e" pathLength="1" marker-end="url(#mw)"/><text x="814" y="358" text-anchor="middle" class="el">found at</text><line x1="603" y1="366" x2="459" y2="507" class="e" pathLength="1" marker-end="url(#mw)"/><text x="517" y="443" text-anchor="end" class="el">made of</text><line x1="671" y1="367" x2="847" y2="571" class="e" pathLength="1" marker-end="url(#mw)"/><text x="773" y="476" text-anchor="start" class="el">dated to</text><rect x="540" y="298" width="200" height="64" rx="32" fill="#b3412b"/><text x="640" y="338.6" text-anchor="middle" fill="#fff" font-size="24" font-weight="600">The fibula</text><rect x="369" y="58" width="262" height="64" rx="32" fill="#f2f2f5"/><text x="500" y="98.6" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Leaf-bow fibula</text><rect x="884" y="388" width="292" height="64" rx="32" fill="#f2f2f5"/><text x="1030" y="428.6" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Monte della Croce</text><rect x="314" y="513" width="212" height="64" rx="32" fill="#f2f2f5"/><text x="420" y="553.6" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Copper alloy</text><rect x="746" y="578" width="268" height="64" rx="32" fill="#f2f2f5"/><text x="880" y="618.6" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Late Bronze Age</text><line x1="1057" y1="383" x2="1182" y2="209" class="e" pathLength="1" marker-end="url(#mw)"/><text x="1133" y="303" text-anchor="start" class="el">is a</text><rect x="369" y="58" width="262" height="64" rx="12" fill="#fff6e0" stroke="#e6b54a" stroke-width="2.5"/><text x="500" y="98.6" text-anchor="middle" fill="#5c4400" font-size="24" font-weight="600">Leaf-bow fibula</text><rect x="1150" y="138" width="120" height="64" rx="12" fill="#fff6e0" stroke="#e6b54a" stroke-width="2.5"/><text x="1210" y="178.6" text-anchor="middle" fill="#5c4400" font-size="24" font-weight="600">Site</text><g class="fragment edge-frag" data-fragment-index="0"><line x1="363" y1="90" x2="279" y2="90" class="e" pathLength="1" marker-end="url(#mw)"/><text x="321" y="78" text-anchor="middle" class="el">kind of</text><g class="wbox" data-w="fib"><rect x="30" y="48" width="240" height="84" rx="42" fill="#fff" stroke="#7fb0dc" stroke-width="2.5"/><text x="150" y="86" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">fibulae</text><text x="150" y="116" text-anchor="middle" class="sub wsub">GETTY AAT · 300209303</text></g></g><g class="fragment edge-frag" data-fragment-index="1"><line x1="332" y1="579" x2="266" y2="605" class="e" pathLength="1" marker-end="url(#mw)"/><text x="313" y="599" text-anchor="start" class="el">same as</text><g class="wbox" data-w="cu"><rect x="32" y="608" width="236" height="84" rx="42" fill="#fff" stroke="#7fb0dc" stroke-width="2.5"/><text x="150" y="646" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">copper alloy</text><text x="150" y="676" text-anchor="middle" class="sub wsub">GETTY AAT · 300010942</text></g></g><g class="fragment edge-frag" data-fragment-index="2"><line x1="1020" y1="591" x2="1176" y2="569" class="e" pathLength="1" marker-end="url(#mw)"/><text x="1098" y="568" text-anchor="middle" class="el">end of</text><line x1="1020" y1="623" x2="1176" y2="638" class="e" pathLength="1" marker-end="url(#mw)"/><text x="1098" y="661" text-anchor="middle" class="el">start of</text><g class="wbox" data-w="rba"><rect x="1185" y="503" width="330" height="84" rx="42" fill="#fff" stroke="#7fb0dc" stroke-width="2.5"/><text x="1350" y="541" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Recent Bronze Age</text><text x="1350" y="571" text-anchor="middle" class="sub wsub">PERIODO · ITALY · 1350–1200 BC</text></g><g class="wbox" data-w="fba"><rect x="1185" y="613" width="330" height="84" rx="42" fill="#fff" stroke="#7fb0dc" stroke-width="2.5"/><text x="1350" y="651" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Final Bronze Age</text><text x="1350" y="681" text-anchor="middle" class="sub wsub">PERIODO · ITALY · 1200–975 BC</text></g></g><g class="fragment edge-frag" data-fragment-index="3"><line x1="1182" y1="420" x2="1306" y2="420" class="e" pathLength="1" marker-end="url(#mw)"/><text x="1244" y="408" text-anchor="middle" class="el">located in</text><g class="wbox" data-w="gm"><rect x="1315" y="378" width="250" height="84" rx="42" fill="#fff" stroke="#7fb0dc" stroke-width="2.5"/><text x="1440" y="416" text-anchor="middle" fill="#1d1d1f" font-size="24" font-weight="600">Gaggio Montano</text><text x="1440" y="446" text-anchor="middle" class="sub wsub">WIKIDATA · Q94876</text></g></g></svg></div>
+    <div class="r-stack kgm-cap">
+      <p class="fragment fade-out" data-fragment-index="0">The same model. Now we link it to the world: shared URIs, in blue.</p>
+      <p class="fragment fade-in-then-out" data-fragment-index="0">Leaf-bow fibulae are a kind of <b>fibulae</b>, a term of the Getty AAT.</p>
+      <p class="fragment fade-in-then-out" data-fragment-index="1">Our copper alloy is the same as Getty’s <b>copper alloy</b>.</p>
+      <p class="fragment fade-in-then-out" data-fragment-index="2">Our date, late BR – early BF: the end of the <b>Recent</b> and the start of the <b>Final Bronze Age</b>, as PeriodO defines them for Italy.</p>
+      <p class="fragment" data-fragment-index="3">Monte della Croce is in <b>Gaggio Montano</b>, on Wikidata. Four links, and our small graph meets the world.</p>
+    </div>
+    <aside class="notes">≈2′. The same drawing for the last time, right after the ontology: now the whole model. Next slide: where these vocabularies come from. One link per CLICK, every identifier is real.
+      AAT 300209303 = fibulae (leaf-bow fibulae are a kind of them); AAT 300010942 = copper alloy;
+      PeriodO (British Museum periods for Italy): Recent Bronze Age 1350–1200 BC (p08m57hsqg3), Final Bronze Age 1200–975 BC (p08m57hnx6c); Wikidata Q94876 = Gaggio Montano.
+      CLICKS 1–4: each shared name comes down from the top bar into its place. With these links our small dataset is connected to everything else that uses the same identifiers: that is linked data.</aside>
+  </section>
+    <section class="toolbox-slide">
+    <h2>The cultural heritage toolbox</h2>
+    <div class="tb-grid"><div class="card tb" style="--i:0"><h3>CIDOC CRM <span class="rn">[10]</span></h3><p>the international (ISO) reference model for cultural heritage</p><a class="site" href="https://cidoc-crm.org" target="_blank">cidoc-crm.org ↗</a></div><div class="card tb" style="--i:1"><h3>ArCo <span class="rn">[11]</span></h3><p>the Italian cultural heritage Knowledge Graph, from the Ministry of Culture</p><a class="site" href="https://w3id.org/arco" target="_blank">w3id.org/arco ↗</a></div><div class="card tb" style="--i:2"><h3>Getty AAT <span class="rn">[7]</span></h3><p>shared terms for objects, materials, styles and periods</p><a class="site" href="https://www.getty.edu/research/tools/vocabularies/aat/" target="_blank">getty.edu · AAT ↗</a></div><div class="card tb" style="--i:3"><h3>PeriodO <span class="rn">[8]</span></h3><p>periods with their dates and regions, like BR and BF</p><a class="site" href="https://perio.do" target="_blank">perio.do ↗</a></div><div class="card tb" style="--i:4"><h3>Wikidata <span class="rn">[6]</span></h3><p>a free, open Knowledge Graph about almost everything</p><a class="site" href="https://www.wikidata.org" target="_blank">wikidata.org ↗</a></div><div class="card tb" style="--i:5"><h3>Europeana <span class="rn">[12]</span></h3><p>Europe’s digital cultural heritage, in one place</p><a class="site" href="https://www.europeana.eu" target="_blank">europeana.eu ↗</a></div><div class="card tb" style="--i:6"><h3>ARIADNE <span class="rn">[13]</span></h3><p>archaeological datasets from across Europe, linked</p><a class="site" href="https://portal.ariadne-infrastructure.eu" target="_blank">portal.ariadne-infrastructure.eu ↗</a></div></div>
+    <p class="reuse fragment">The message is: <mark>reuse them. Don’t reinvent them.</mark> <span class="rn">[14]</span></p>
+    <div class="slide-ref"><p><span class="n">[6]</span>D. Vrandečić and M. Krötzsch, “Wikidata: A free collaborative knowledgebase,” <em>Commun. ACM</em>, vol. 57, no. 10, pp. 78–85, 2014, doi: <a href="https://doi.org/10.1145/2629489" target="_blank">10.1145/2629489</a>.</p><p><span class="n">[7]</span>Getty Research Institute, “Art &amp; Architecture Thesaurus (AAT).” [Online]. Available: <a href="https://www.getty.edu/research/tools/vocabularies/aat/" target="_blank">https://www.getty.edu/research/tools/vocabularies/aat/</a>.</p><p><span class="n">[8]</span>P. Golden and R. Shaw, “Nanopublication beyond the sciences: The PeriodO period gazetteer,” <em>PeerJ Comput. Sci.</em>, vol. 2, Art. no. e44, 2016, doi: <a href="https://doi.org/10.7717/peerj-cs.44" target="_blank">10.7717/peerj-cs.44</a>.</p><p><span class="n">[10]</span><em>Information and Documentation — A Reference Ontology for the Interchange of Cultural Heritage Information</em>, ISO 21127:2023, 2023. See also CIDOC CRM v7.1.3, Feb. 2024. [Online]. Available: <a href="https://cidoc-crm.org" target="_blank">https://cidoc-crm.org</a>.</p><p><span class="n">[11]</span>V. A. Carriero, A. Gangemi, M. L. Mancinelli, L. Marinucci, A. G. Nuzzolese, V. Presutti, and C. Veninata, “ArCo: The Italian cultural heritage knowledge graph,” in <em>The Semantic Web – ISWC 2019</em> (Lecture Notes in Computer Science, vol. 11779). Cham, Switzerland: Springer, 2019, pp. 36–52, doi: <a href="https://doi.org/10.1007/978-3-030-30796-7_3" target="_blank">10.1007/978-3-030-30796-7_3</a>.</p><p><span class="n">[12]</span>Europeana Foundation, “Europeana: Discover Europe’s digital cultural heritage.” [Online]. Available: <a href="https://www.europeana.eu" target="_blank">https://www.europeana.eu</a>.</p><p><span class="n">[13]</span>N. Aloia <em>et al.</em>, “Enabling European archaeological research: The ARIADNE e-infrastructure,” <em>Internet Archaeol.</em>, no. 43, 2017, doi: <a href="https://doi.org/10.11141/ia.43.11" target="_blank">10.11141/ia.43.11</a>.</p><p><span class="n">[14]</span>M. Katsianis, G. Bruseker, D. Nenova, O. Marlet, F. Hivert, G. Hiebel, C.-E. Ore, P. Derudas, R. Opitz, and E. Uleberg, “Semantic modelling of archaeological excavation data: A review of the current state of the art and a roadmap of activities,” <em>Internet Archaeol.</em>, no. 64, 2023, doi: <a href="https://doi.org/10.11141/ia.64.12" target="_blank">10.11141/ia.64.12</a>.</p></div>
+    <aside class="notes">≈2′. One sentence each; every card links to its web page. CLICK: the message: reuse them, don’t reinvent them. [14] a 2023 review of excavation data: the models already exist; what is missing is easy tools.</aside>
+  </section>
+  </section>
+
+
+  <section>
+    <section class="section-title">
+      <p class="kicker">Part 5</p>
+      <h2>Why all this work?</h2>
+      <p class="sub rise" style="--i:3">What can a Knowledge Graph do for us?</p>
+      <aside class="notes">“Why all this work? What is it for? Because now we can ask the graph questions.”</aside>
+    </section>
+    <section class="menti long-title" data-background-color="#f5f5f7">
+    <h2>If all your excavation data were one graph, what would you ask it?</h2>
+    <div class="menti-grid">
+      <div>
+        <p class="menti-tag">Mentimeter · Open ended</p>
+        <p class="small muted">One question per answer</p>
+        <div class="cq fragment" data-fragment-index="0"><p class="cq-h">These are <b>competency questions</b> <span class="rn">[15]</span></p>
+          <p>In Knowledge Engineering, we start from questions like yours: what the graph must be able to answer. They decide which things and which links go into the graph.</p></div>
+        <div class="cq-flow fragment" data-fragment-index="1"><span class="st">Questions</span><span class="ar">→</span><span class="st">Model</span><span class="ar">→</span><span class="st">Data</span><span class="ar">→</span><span class="st">SPARQL</span><span class="ar">→</span><span class="st ok">Does the graph answer?</span></div>
+        <p class="cq-next fragment" data-fragment-index="2">Next: how a question becomes a query.</p>
+        
+      </div>
+      <div class="menti-join">
+        <img class="menti-qr" src="img/mentimeter_qr_code.png" alt="QR code for Mentimeter">
+        <p>menti.com · <strong class="menti-code"></strong></p>
+      </div>
+    </div>
+    <div class="slide-ref"><p><span class="n">[15]</span>M. Grüninger and M. S. Fox, “Methodology for the design and evaluation of ontologies,” in <em>Proc. IJCAI-95 Workshop on Basic Ontological Issues in Knowledge Sharing</em>, Montreal, Canada, 1995.</p></div>
+    <aside class="notes">≈3′. R for the answers, read two or three.
+      CLICK 1: these are competency questions: in Knowledge Engineering they come first, and decide what the graph must contain [15].
+      CLICK 2: the cycle: questions → model (ontology) → data (triples) → SPARQL queries → does the graph answer? If not, the model or the data are missing something.
+      CLICK 3: “Let’s see how a question becomes a query.”</aside>
+  </section>
+    <section class="sparql-slide">
+    <h2>SPARQL: a question is a pattern</h2>
+    <p class="sq-q">“What else was found at the same site as our fibula, from the same period?”</p>
+    <div class="sq-cols">
+      <pre class="code manual" data-lang="SPARQL"><code><span class="sq sq1"><span class="tok-kw">SELECT</span> <span class="v">?object</span> <span class="tok-kw">WHERE</span> {</span>
+<span class="sq sq2">  <span class="c-s">ex:fibula1</span>  <span class="c-p">ex:foundAt</span>  <span class="v">?site</span> ;</span>
+<span class="sq sq2">              <span class="c-p">ex:datedTo</span>  <span class="v">?period</span> .</span>
+<span class="sq sq3">  <span class="v">?object</span>     <span class="c-p">ex:foundAt</span>  <span class="v">?site</span> ;</span>
+<span class="sq sq3">              <span class="c-p">ex:datedTo</span>  <span class="v">?period</span> .</span>
+<span class="sq sq1">}</span></code></pre>
+      <div class="sq-side">
+        <div class="fills fragment" data-fragment-index="1"><span class="eyebrow">the graph fills in</span>
+          <div class="fill"><span class="v">?site</span> = Monte della Croce</div>
+          <div class="fill"><span class="v">?period</span> = Late Bronze Age</div></div>
+        <div class="answers fragment" data-fragment-index="3"><span class="eyebrow">?object =</span>
+          <div class="answer" style="--i:0">Leaf-bow fibula <span class="muted">(ours)</span></div>
+          <div class="answer" style="--i:1">Twisted-bow fibula (fragment)</div>
+          <div class="answer" style="--i:2">Javelin head</div>
+          <div class="answer" style="--i:3">Amber bead</div>
+          <p class="credit">Finds from [1], p. 40</p></div>
+      </div>
+    </div>
+    <div class="r-stack sq-cap">
+      <p class="fragment fade-out" data-fragment-index="0"><b>SPARQL</b> (say “sparkle”) is the standard language to ask questions to RDF graphs <span class="rn">[16]</span>: a question written as triples, with blanks in it. <code class="exc">ex:</code> marks our own names.</p>
+      <p class="fragment fade-in-then-out sq-t1" data-fragment-index="0"><b>SELECT ?object</b>: what we want. A word with <b>?</b> is a blank: the graph fills it in.</p>
+      <p class="fragment fade-in-then-out sq-t2" data-fragment-index="1">Start from <span class="c-s">our fibula</span>: the graph finds its <b>?site</b> and its <b>?period</b>.</p>
+      <p class="fragment fade-in-then-out sq-t3" data-fragment-index="2">Then every <b>?object</b> found at the same <b>?site</b>, from the same <b>?period</b>.</p>
+      <p class="fragment" data-fragment-index="3">You don’t say <em>how</em> to search. You describe what the answer looks like.</p>
+    </div>
+    <div class="slide-ref"><p><span class="n">[1]</span>C. Cavazzuti, C. Putzolu, F. I. Debandi, M. Carra, A. Curci, A. Gaucci, E. Zanotti, S. Fiorini, S. Severi, N. Branchesi, S. Malavasi, G. Vicenzi, N. Morin, and D. Masini, “Upland Archaeology a Monte della Croce (Gaggio Montano, Bologna),” <em>Ocnus</em>, vol. 33, no. 7, pp. 35–44, Dec. 2025, doi: <a href="https://doi.org/10.12876/OCNUS3303" target="_blank">10.12876/OCNUS3303</a>, url: <a href="https://cris.unibo.it/handle/11585/1045974" target="_blank">https://cris.unibo.it/handle/11585/1045974</a>.</p><p><span class="n">[16]</span>S. Harris and A. Seaborne, Eds., “SPARQL 1.1 Query Language,” W3C Recommendation, Mar. 21, 2013. [Online]. Available: <a href="https://www.w3.org/TR/sparql11-query/" target="_blank">https://www.w3.org/TR/sparql11-query/</a>.</p></div>
+    <aside class="notes">≈3′. Our fibula, a precise question: we do not even need to know the site or the period, the graph finds them.
+      CLICK 1: SELECT = what we want; ? = a blank. CLICK 2: lines 2–3 start from our fibula: ?site = Monte della Croce, ?period = Late Bronze Age.
+      CLICK 3: lines 4–5: everything with the same site and the same period. CLICK 4: the answers, real finds of the same phase from the article (our fibula is in the list too).
+      Background: SPARQL is a W3C standard (1.1, 2013) [16]; every public graph (Wikidata, ArCo, Europeana) has a SPARQL endpoint. The answer is a table, one row per match.
+      The same ?site and ?period on two lines must take the same value: that is how the pattern joins the triples. More in the demo: FILTER (dates), OPTIONAL (a photo if there is one), COUNT/GROUP BY (museums).</aside>
+  </section>
+    <section class="demo-slide">
+    <h2>Live demo: Wikidata</h2>
+    <div class="qtabs"><button class="qtab qt1" data-f="0"><span>1</span>Where?</button><button class="qtab qt2" data-f="1"><span>2</span>In Italy, like ours?</button><button class="qtab qt3" data-f="2"><span>3</span>Bronze, as old as ours</button></div>
+    <div class="r-stack qpanels">
+      <p class="q-intro fragment fade-out" data-fragment-index="0">Three questions to an open Knowledge Graph [6]. Click a number, or press →.</p>
+      <div class="qpanel qp1 fragment fade-in-then-out" data-fragment-index="0">
+        <p class="q-human">Where have fibulae been found?</p>
+        <div class="q-body"><pre class="code" data-lang="SPARQL"><code>#defaultView:Map
+SELECT ?fibula ?fibulaLabel ?coord ?image WHERE {
+  ?fibula wdt:P31/wdt:P279* wd:Q324926 ;   # is a fibula
+          wdt:P189 ?place .                # found at a place
+  ?place  wdt:P625 ?coord .                # the place is on the map
+  OPTIONAL { ?fibula wdt:P18 ?image }      # a photo, if there is one
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,it". }
+}</code></pre>
+        <div class="q-foot"><a class="btn" href="https://query.wikidata.org/#%23defaultView%3AMap%0ASELECT%20%3Ffibula%20%3FfibulaLabel%20%3Fcoord%20%3Fimage%20WHERE%20%7B%0A%20%20%3Ffibula%20wdt%3AP31%2Fwdt%3AP279%2A%20wd%3AQ324926%20%3B%20%20%20%23%20is%20a%20fibula%0A%20%20%20%20%20%20%20%20%20%20wdt%3AP189%20%3Fplace%20.%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20found%20at%20a%20place%0A%20%20%3Fplace%20%20wdt%3AP625%20%3Fcoord%20.%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20the%20place%20is%20on%20the%20map%0A%20%20OPTIONAL%20%7B%20%3Ffibula%20wdt%3AP18%20%3Fimage%20%7D%20%20%20%20%20%20%23%20a%20photo%2C%20if%20there%20is%20one%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%2Cit%22.%20%7D%0A%7D" target="_blank">Open the map ↗</a><p class="q-res">A map: about 270 fibulae, from Syria to Sweden, with their find places and many photos.</p></div></div>
+      </div>
+      <div class="qpanel qp2 fragment fade-in-then-out" data-fragment-index="1">
+        <p class="q-human">Which fibulae found in Italy date to the same period as ours (1350–975 BC)?</p>
+        <div class="q-body"><pre class="code" data-lang="SPARQL"><code>#defaultView:Map
+SELECT ?fibula ?fibulaLabel ?coord ?image WHERE {
+  ?fibula wdt:P31/wdt:P279* wd:Q324926 ;   # is a fibula
+          wdt:P189 ?place ;                # found at a place
+          wdt:P571 ?date .                 # with a date
+  ?place  wdt:P625 ?coord ;
+          wdt:P17 wd:Q38 .                 # in Italy
+  FILTER(YEAR(?date) >= -1350 &amp;&amp; YEAR(?date) &lt;= -975)   # 1350–975 BC
+  OPTIONAL { ?fibula wdt:P18 ?image }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,it". }
+}</code></pre>
+        <div class="q-foot"><a class="btn" href="https://query.wikidata.org/#%23defaultView%3AMap%0ASELECT%20%3Ffibula%20%3FfibulaLabel%20%3Fcoord%20%3Fimage%20WHERE%20%7B%0A%20%20%3Ffibula%20wdt%3AP31%2Fwdt%3AP279%2A%20wd%3AQ324926%20%3B%20%20%20%23%20is%20a%20fibula%0A%20%20%20%20%20%20%20%20%20%20wdt%3AP189%20%3Fplace%20%3B%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20found%20at%20a%20place%0A%20%20%20%20%20%20%20%20%20%20wdt%3AP571%20%3Fdate%20.%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20with%20a%20date%0A%20%20%3Fplace%20%20wdt%3AP625%20%3Fcoord%20%3B%0A%20%20%20%20%20%20%20%20%20%20wdt%3AP17%20wd%3AQ38%20.%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20in%20Italy%0A%20%20FILTER%28YEAR%28%3Fdate%29%20%3E%3D%20-1350%20%26%26%20YEAR%28%3Fdate%29%20%3C%3D%20-975%29%20%20%20%23%201350%E2%80%93975%20BC%0A%20%20OPTIONAL%20%7B%20%3Ffibula%20wdt%3AP18%20%3Fimage%20%7D%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%2Cit%22.%20%7D%0A%7D" target="_blank">Ask it ↗</a><p class="q-res"><b>0 results.</b> Not because there are none: nobody has put them in the graph yet. What Wikidata does know about Italy: 2,375 archaeological sites.<br><a class="btn small-btn" href="https://query.wikidata.org/#%23defaultView%3AMap%0ASELECT%20%3Fsite%20%3FsiteLabel%20%3Fcoord%20WHERE%20%7B%0A%20%20%3Fsite%20wdt%3AP31%20wd%3AQ839954%20%3B%0A%20%20%20%20%20%20%20%20wdt%3AP17%20wd%3AQ38%20%3B%0A%20%20%20%20%20%20%20%20wdt%3AP625%20%3Fcoord%20.%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%2Cit%22.%20%7D%0A%7D" target="_blank">Show them ↗</a></p></div></div>
+      </div>
+      <div class="qpanel qp3 fragment fade-in-then-out" data-fragment-index="2">
+        <p class="q-human">Which bronze fibulae are as old as ours, or a little younger (before 700 BC)? Where are they today?</p>
+        <div class="q-body"><pre class="code" data-lang="SPARQL"><code>#defaultView:ImageGrid
+SELECT ?fibula ?fibulaLabel ?image (MIN(?y) AS ?year) ?museumLabel WHERE {
+  ?fibula wdt:P31/wdt:P279* wd:Q324926 ;   # is a fibula
+          wdt:P186 wd:Q34095 ;             # made of bronze
+          wdt:P571 ?date ;                 # with a date
+          wdt:P18 ?image .                 # with a photo
+  BIND(YEAR(?date) AS ?y)
+  FILTER(?y &lt;= -700)                       # before 700 BC
+  OPTIONAL { ?fibula wdt:P195 ?museum }    # where it is today
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,it". }
+}
+GROUP BY ?fibula ?fibulaLabel ?image ?museumLabel
+ORDER BY ?year</code></pre>
+        <div class="q-foot"><a class="btn" href="https://query.wikidata.org/#%23defaultView%3AImageGrid%0ASELECT%20%3Ffibula%20%3FfibulaLabel%20%3Fimage%20%28MIN%28%3Fy%29%20AS%20%3Fyear%29%20%3FmuseumLabel%20WHERE%20%7B%0A%20%20%3Ffibula%20wdt%3AP31%2Fwdt%3AP279%2A%20wd%3AQ324926%20%3B%20%20%20%23%20is%20a%20fibula%0A%20%20%20%20%20%20%20%20%20%20wdt%3AP186%20wd%3AQ34095%20%3B%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20made%20of%20bronze%0A%20%20%20%20%20%20%20%20%20%20wdt%3AP571%20%3Fdate%20%3B%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20with%20a%20date%0A%20%20%20%20%20%20%20%20%20%20wdt%3AP18%20%3Fimage%20.%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20with%20a%20photo%0A%20%20BIND%28YEAR%28%3Fdate%29%20AS%20%3Fy%29%0A%20%20FILTER%28%3Fy%20%3C%3D%20-700%29%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20before%20700%20BC%0A%20%20OPTIONAL%20%7B%20%3Ffibula%20wdt%3AP195%20%3Fmuseum%20%7D%20%20%20%20%23%20where%20it%20is%20today%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%2Cit%22.%20%7D%0A%7D%0AGROUP%20BY%20%3Ffibula%20%3FfibulaLabel%20%3Fimage%20%3FmuseumLabel%0AORDER%20BY%20%3Fyear" target="_blank">Show the photos ↗</a><p class="q-res">7 fibulae with their photos: the oldest from about 1300 BC, in the Musée Saint-Raymond (Toulouse).</p></div></div>
+      </div>
+    </div>
+    <div class="slide-ref"><p><span class="n">[6]</span>D. Vrandečić and M. Krötzsch, “Wikidata: A free collaborative knowledgebase,” <em>Commun. ACM</em>, vol. 57, no. 10, pp. 78–85, 2014, doi: <a href="https://doi.org/10.1145/2629489" target="_blank">10.1145/2629489</a>.</p></div>
+    <aside class="notes">≈5′. Each tab: read the question in plain words, point at the code (same question, as triples with blanks), open it on Wikidata.
+      1: about 270 fibulae on a map (266 fibulae, checked 10 Dec 2026), click a dot for photo and name.
+      2: our precise question → 0 results: the data are not there yet (publishing FAIR data is how the graph grows); then “Show them”: 2,375 Italian sites with coordinates.
+      3: change the question and the answer exists: 7 bronze fibulae from before 700 BC, with photos (Saint-Raymond, Lancia, Lousoi/Louvre…). [6] is the paper that presents Wikidata.</aside>
+  </section>
+  </section>
+
+
+  <section>
+    <section class="section-title">
+      <p class="kicker">Wrap-up</p>
+      <h2>What we learned today</h2>
+      <aside class="notes"></aside>
+    </section>
+    <section class="menti" data-background-color="#f5f5f7">
+    <h2>A Knowledge Graph, in one word?</h2>
+    <div class="menti-grid">
+      <div>
+        <p class="menti-tag">Mentimeter · Word cloud</p>
+        <p class="small muted">Whatever comes to mind</p>
+        
+      </div>
+      <div class="menti-join">
+        <img class="menti-qr" src="img/mentimeter_qr_code.png" alt="QR code for Mentimeter">
+        <p>menti.com · <strong class="menti-code"></strong></p>
+      </div>
+    </div>
+    <aside class="notes">≈2′. Compare with the opening word cloud.</aside>
+  </section>
+    <section class="three-slide">
+    <h2>Three things to remember</h2>
+    <div class="cards three" style="--n:3">
+      <div class="card letter"><div class="big">1</div><h3>Triples</h3><p>A Knowledge Graph is made of simple statements: subject, predicate, object.</p>
+        <div class="more fragment" data-fragment-index="0">
+          <span class="mt s">The fibula<i>subject</i></span><span class="mt p">found at ↓<i>predicate</i></span><span class="mt o">Monte della Croce<i>object</i></span></div></div>
+      <div class="card letter"><div class="big">2</div><h3>Shared names</h3><p>URIs and shared vocabularies let data from different projects connect.</p>
+        <div class="more fragment" data-fragment-index="1">
+          <span class="mu"><code>aat:300209303</code> fibulae</span><span class="mu"><code>wd:Q94876</code> Gaggio Montano</span><span class="mu"><code>PeriodO</code> Final Bronze Age</span></div></div>
+      <div class="card letter"><div class="big">3</div><h3>FAIR data</h3><p>Connected data is easier to find, reuse and trust, for people and machines.</p>
+        <div class="more fair4 fragment" data-fragment-index="2">
+          <span class="mf"><b>F</b>indable</span><span class="mf"><b>A</b>ccessible</span><span class="mf"><b>I</b>nteroperable</span><span class="mf"><b>R</b>eusable</span></div></div>
+    </div>
+    <aside class="notes">≈1′. One CLICK per column: each grows with its example.</aside>
+  </section>
+    <section class="further-slide">
+    <h2>Explore and read</h2>
+    <div class="xp-row"><a class="xp" href="https://query.wikidata.org" target="_blank"><b>query.wikidata.org ↗</b><span>try queries</span></a><a class="xp" href="https://cidoc-crm.org" target="_blank"><b>cidoc-crm.org ↗</b><span>reference model</span></a><a class="xp" href="https://w3id.org/arco" target="_blank"><b>w3id.org/arco ↗</b><span>ArCo</span></a><a class="xp" href="https://www.getty.edu/research/tools/vocabularies/aat/" target="_blank"><b>Getty AAT ↗</b><span>shared terms</span></a><a class="xp" href="https://perio.do" target="_blank"><b>perio.do ↗</b><span>periods</span></a><a class="xp" href="https://www.europeana.eu" target="_blank"><b>europeana.eu ↗</b><span>heritage data</span></a><a class="xp" href="https://portal.ariadne-infrastructure.eu" target="_blank"><b>ARIADNE portal ↗</b><span>archaeological data</span></a></div>
+    <ol class="refs refs-all">
+      <li><span class="n">[1]</span> C. Cavazzuti, C. Putzolu, F. I. Debandi, M. Carra, A. Curci, A. Gaucci, E. Zanotti, S. Fiorini, S. Severi, N. Branchesi, S. Malavasi, G. Vicenzi, N. Morin, and D. Masini, “Upland Archaeology a Monte della Croce (Gaggio Montano, Bologna),” <em>Ocnus</em>, vol. 33, no. 7, pp. 35–44, Dec. 2025, doi: <a href="https://doi.org/10.12876/OCNUS3303" target="_blank">10.12876/OCNUS3303</a>, url: <a href="https://cris.unibo.it/handle/11585/1045974" target="_blank">https://cris.unibo.it/handle/11585/1045974</a>.</li>
+      <li><span class="n">[2]</span> M. D. Wilkinson <em>et al.</em>, “The FAIR Guiding Principles for scientific data management and stewardship,” <em>Sci. Data</em>, vol. 3, Art. no. 160018, 2016, doi: <a href="https://doi.org/10.1038/sdata.2016.18" target="_blank">10.1038/sdata.2016.18</a>.</li>
+      <li><span class="n">[3]</span> C. Nicholson, S. Kansa, N. Gupta, and R. Fernandez, “Will It Ever Be FAIR? Making Archaeological Data Findable, Accessible, Interoperable, and Reusable,” <em>Adv. Archaeol. Pract.</em>, vol. 11, no. 1, pp. 63–75, Feb. 2023, doi: <a href="https://doi.org/10.1017/aap.2022.40" target="_blank">10.1017/aap.2022.40</a>.</li>
+      <li><span class="n">[4]</span> T. Berners-Lee, J. Hendler, and O. Lassila, “The Semantic Web,” <em>Sci. Amer.</em>, vol. 284, no. 5, pp. 34–43, May 2001, doi: <a href="https://doi.org/10.1038/scientificamerican0501-34" target="_blank">10.1038/scientificamerican0501-34</a>.</li>
+      <li><span class="n">[5]</span> A. Hogan <em>et al.</em>, “Knowledge graphs,” <em>ACM Comput. Surv.</em>, vol. 54, no. 4, Art. no. 71, 2021, doi: <a href="https://doi.org/10.1145/3447772" target="_blank">10.1145/3447772</a>.</li>
+      <li><span class="n">[6]</span> D. Vrandečić and M. Krötzsch, “Wikidata: A free collaborative knowledgebase,” <em>Commun. ACM</em>, vol. 57, no. 10, pp. 78–85, 2014, doi: <a href="https://doi.org/10.1145/2629489" target="_blank">10.1145/2629489</a>.</li>
+      <li><span class="n">[7]</span> Getty Research Institute, “Art &amp; Architecture Thesaurus (AAT).” [Online]. Available: <a href="https://www.getty.edu/research/tools/vocabularies/aat/" target="_blank">https://www.getty.edu/research/tools/vocabularies/aat/</a>.</li>
+      <li><span class="n">[8]</span> P. Golden and R. Shaw, “Nanopublication beyond the sciences: The PeriodO period gazetteer,” <em>PeerJ Comput. Sci.</em>, vol. 2, Art. no. e44, 2016, doi: <a href="https://doi.org/10.7717/peerj-cs.44" target="_blank">10.7717/peerj-cs.44</a>.</li>
+      <li><span class="n">[9]</span> D. Miessler, “The Real Difference Between a URL and a URI,” danielmiessler.com, Jan. 28, 2005, updated Oct. 10, 2023. [Online]. Available: <a href="https://danielmiessler.com/blog/difference-between-uri-url" target="_blank">https://danielmiessler.com/blog/difference-between-uri-url</a>.</li>
+      <li><span class="n">[10]</span> <em>Information and Documentation — A Reference Ontology for the Interchange of Cultural Heritage Information</em>, ISO 21127:2023, 2023. See also CIDOC CRM v7.1.3, Feb. 2024. [Online]. Available: <a href="https://cidoc-crm.org" target="_blank">https://cidoc-crm.org</a>.</li>
+      <li><span class="n">[11]</span> V. A. Carriero, A. Gangemi, M. L. Mancinelli, L. Marinucci, A. G. Nuzzolese, V. Presutti, and C. Veninata, “ArCo: The Italian cultural heritage knowledge graph,” in <em>The Semantic Web – ISWC 2019</em> (Lecture Notes in Computer Science, vol. 11779). Cham, Switzerland: Springer, 2019, pp. 36–52, doi: <a href="https://doi.org/10.1007/978-3-030-30796-7_3" target="_blank">10.1007/978-3-030-30796-7_3</a>.</li>
+      <li><span class="n">[12]</span> Europeana Foundation, “Europeana: Discover Europe’s digital cultural heritage.” [Online]. Available: <a href="https://www.europeana.eu" target="_blank">https://www.europeana.eu</a>.</li>
+      <li><span class="n">[13]</span> N. Aloia <em>et al.</em>, “Enabling European archaeological research: The ARIADNE e-infrastructure,” <em>Internet Archaeol.</em>, no. 43, 2017, doi: <a href="https://doi.org/10.11141/ia.43.11" target="_blank">10.11141/ia.43.11</a>.</li>
+      <li><span class="n">[14]</span> M. Katsianis, G. Bruseker, D. Nenova, O. Marlet, F. Hivert, G. Hiebel, C.-E. Ore, P. Derudas, R. Opitz, and E. Uleberg, “Semantic modelling of archaeological excavation data: A review of the current state of the art and a roadmap of activities,” <em>Internet Archaeol.</em>, no. 64, 2023, doi: <a href="https://doi.org/10.11141/ia.64.12" target="_blank">10.11141/ia.64.12</a>.</li>
+      <li><span class="n">[15]</span> M. Grüninger and M. S. Fox, “Methodology for the design and evaluation of ontologies,” in <em>Proc. IJCAI-95 Workshop on Basic Ontological Issues in Knowledge Sharing</em>, Montreal, Canada, 1995.</li>
+      <li><span class="n">[16]</span> S. Harris and A. Seaborne, Eds., “SPARQL 1.1 Query Language,” W3C Recommendation, Mar. 21, 2013. [Online]. Available: <a href="https://www.w3.org/TR/sparql11-query/" target="_blank">https://www.w3.org/TR/sparql11-query/</a>.</li>
+    </ol>
+    <aside class="notes">≈1′. Every link and every reference is clickable. IEEE style; all DOIs checked. [1] is open access on IRIS (the DOI only leads to the journal homepage). I’ll share the slides with Cristiano after the lesson.</aside>
+  </section>
+    <section class="title-slide thanks-slide">
+      <h1>Thank you</h1>
+      <p class="byline"><strong>Hüseyin Erdoğan</strong></p>
+      <p class="byline-2 muted">PhD student in Historical and Archaeological Sciences<br>Department of History and Cultures · Alma Mater Studiorum – University of Bologna</p>
+      <p class="byline-2"><a class="mail" href="mailto:huseyin.erdogan@unibo.it">huseyin.erdogan@unibo.it</a></p>
+      <a class="slides-qr" href="https://e-huseyin.github.io/presentations/20261215-knowledge-graphs-for-archaeologists/index.html" target="_blank">
+        <img src="img/slides_qr_code.png" alt="QR code: the slides of this lecture">
+        <span class="sq-k">The slides</span><span class="sq-u">e-huseyin.github.io/presentations</span></a>
+      <aside class="notes">“Thank you very much. Now it’s your turn: ask me anything. And if questions come to you later, write to me.”</aside>
+    </section>
+  </section>
+
+
+</div>
+</div>
+
+<!-- Small join reminder, visible on every slide -->
+<div class="menti-footer">menti.com · <strong class="menti-code"></strong></div>
+
+<script>
+  /* ---- Mentimeter settings: change these two lines only ---- */
+  const MENTI_CODE = '2956 4256';      // the code Mentimeter shows on your presentation
+  const MENTI_RESULTS = '';            // leave empty (free plan): R shows a live view of the Mentimeter tab instead
+  /* QR code: download it from Mentimeter (Share → Download QR) and save it as img/mentimeter_qr_code.png */
+
+  document.querySelectorAll('.menti-code').forEach(el => el.textContent = MENTI_CODE);
+  document.querySelectorAll('img.menti-qr').forEach(img => {
+    const fallback = () => {
+      const ph = document.createElement('div');
+      ph.className = 'qr-placeholder';
+      ph.textContent = 'QR code → img/mentimeter_qr_code.png';
+      img.replaceWith(ph);
+    };
+    if (img.complete && img.naturalWidth === 0) fallback();
+    else img.addEventListener('error', fallback);
+  });
+</script>
+
+<script>
+  /* ---- Chapter label on every content slide (from the section dividers) ---- */
+  (function () {
+    const slides = document.querySelector('.reveal .slides');
+    const label = (kicker, title) => {
+      const div = document.createElement('div');
+      div.className = 'chapter';
+      div.innerHTML = kicker.startsWith('Part')
+        ? `<b>${kicker}</b><span>${title}</span><span class="rule"></span>`
+        : `<b>${kicker}</b><span class="rule"></span>`;
+      return div;
+    };
+    const skip = s => s.matches('.title-slide, .section-title, .statement');
+    for (const top of slides.children) {
+      if (top.tagName !== 'SECTION') continue;
+      const children = [...top.children].filter(c => c.tagName === 'SECTION');
+      if (children.length) {
+        const div = children.find(c => c.classList.contains('section-title'));
+        const kicker = div ? div.querySelector('.kicker').textContent.trim() : '';
+        const title = div ? div.querySelector('h2').textContent.trim() : '';
+        children.filter(c => !skip(c)).forEach(c => c.prepend(label(kicker, title)));
+      } else if (!skip(top)) {
+        top.prepend(label('Introduction', ''));
+      }
+    }
+  })();
+
+  /* ---- Entry animations: blocks rise one after another when a slide appears ---- */
+  (function () {
+    const SEL = ['.title-slide > *', '.section-title > .kicker', '.section-title > h2', '.statement > *',
+      '.cards > .card', '.cols > .card', 'ol.agenda > li', '.tag-inline', '.triple > span', '.photo', '.credit',
+      'ol.refs > li', 'ul > li', '.sources > .src', 'blockquote', 'pre.code', 'a.btn', '.menti-tag', '.menti-grid p', '.menti-join',
+      'section > p', '.cols > div > p', '.cols > div > h3', '.diagram + p'].join(',');
+    document.querySelectorAll('.reveal .slides section:not(.stack)').forEach(sec => {
+      const picked = [];
+      sec.querySelectorAll(SEL).forEach(el => {
+        if (el.closest('section') !== sec || el.closest('.fragment, aside, .chapter')) return;
+        if (picked.some(p => p.contains(el))) return;
+        el.classList.add('rise'); el.style.setProperty('--i', Math.min(picked.length, 12)); picked.push(el);
+      });
+      sec.querySelectorAll('.answers').forEach(a => a.querySelectorAll('.answer').forEach((x, i) => x.style.setProperty('--i', i)));
+    });
+  })();
+
+  /* ---- Mentimeter live results, free: R shows a live view of the Mentimeter window over the slide ----
+     The browser captures the window where Mentimeter is presenting (like sharing a window in Meet or Zoom).
+     A window, not a tab: tab sharing puts a "Stop sharing" bar on top of the slides that cannot be hidden,
+     window sharing shows a small floating bar with a "Hide" button.
+     First R: the browser asks which window to show → pick the Mentimeter window. Next R: the results open at once.
+     R, Esc, an arrow key or the clicker close them (without changing slide). */
+  (function () {
+    const ov = document.createElement('div');
+    ov.className = 'menti-overlay';
+    ov.innerHTML = '<div class="frame"></div>';
+    document.body.appendChild(ov);
+    const frame = ov.querySelector('.frame');
+    const pill = document.querySelector('.menti-footer');
+    const video = document.createElement('video');
+    video.muted = true; video.autoplay = true; video.playsInline = true;
+    let stream = null, iframe = null;
+
+    const stop = () => { stream = null; video.srcObject = null; pill && pill.classList.remove('live'); close(); };
+    async function connect() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) return false;
+      try {
+        stream = await navigator.mediaDevices.getDisplayMedia({
+          video: { displaySurface: 'window', frameRate: 30 }, audio: false,
+          selfBrowserSurface: 'exclude', surfaceSwitching: 'include', preferCurrentTab: false
+        });
+      } catch (e) { stream = null; return false; }           /* the presenter cancelled the picker */
+      video.srcObject = stream;
+      stream.getVideoTracks()[0].addEventListener('ended', stop);   /* "Stop sharing" in the browser */
+      pill && pill.classList.add('live');
+      return true;
+    }
+    const isOpen = () => ov.classList.contains('open');
+    const close = () => ov.classList.remove('open');
+    window.toggleMentiResults = async open => {
+      open = open ?? !isOpen();
+      if (!open) return close();
+      if (MENTI_RESULTS) {                                    /* paid plan: embedded results page */
+        if (!iframe) {
+          iframe = document.createElement('iframe');
+          iframe.src = MENTI_RESULTS; iframe.title = 'Mentimeter live results'; iframe.allow = 'fullscreen';
+          frame.replaceChildren(iframe);
+        }
+      } else {                                                /* free: live view of the Mentimeter window */
+        if (!stream && !(await connect())) return;
+        if (video.parentNode !== frame) frame.replaceChildren(video);
+        video.play().catch(() => {});
+      }
+      ov.classList.add('open');
+    };
+    ov.addEventListener('click', close);
+    /* while the results are open, any navigation key (or a presenter clicker) just closes them */
+    const NAV = ['Escape', 'ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'PageDown', 'PageUp', ' ', 'r', 'R'];
+    document.addEventListener('keydown', e => {
+      if (isOpen() && NAV.includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); close(); }
+    }, true);
+  })();
+
+  /* ---- Minimal highlighting for Turtle / SPARQL ---- */
+  document.querySelectorAll('pre.code:not(.manual) code').forEach(code => {
+    const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const re = /(<[^>\s]*>)|(#[^\n]*)|("[^"]*"(?:@[a-z]+)?)|(\?[A-Za-z_]\w*)|(@prefix|\b(?:SELECT|WHERE|PREFIX|FILTER|OPTIONAL|DISTINCT|LIMIT|SERVICE)\b|(?<![\w:-])a(?=\s))|(?:\b([a-z][\w-]*))?:([A-Za-z_][\w-]*)?|([;.{}])/g;
+    const src = code.textContent.replace(/^\n+|\s+$/g, '');
+    let out = '', last = 0, m;
+    while ((m = re.exec(src))) {
+      out += esc(src.slice(last, m.index));
+      if (m[1]) out += `<span class="tok-iri">${esc(m[1])}</span>`;
+      else if (m[2]) out += `<span class="tok-com">${esc(m[2])}</span>`;
+      else if (m[3]) out += `<span class="tok-str">${esc(m[3])}</span>`;
+      else if (m[4]) out += `<span class="tok-var">${m[4]}</span>`;
+      else if (m[5]) out += `<span class="tok-kw">${m[5]}</span>`;
+      else if (m[8]) out += `<span class="tok-pun">${m[8]}</span>`;
+      else out += `<span class="tok-pfx">${m[6] || ''}:</span>${m[7] || ''}`;
+      last = re.lastIndex;
+    }
+    code.innerHTML = out + esc(src.slice(last));
+  });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    controls: false,
+    width: 1920,
+    height: 1080,
+    margin: 0.04,
+    transition: 'fade',
+    backgroundTransition: 'fade',
+    center: false,
+    navigationMode: 'linear',
+    plugins: [ RevealNotes ]
+  });
+
+
+  /* shared names: shown on slide 18, kept in the top bar, landing on "Linking our data to the world" */
+  (() => {
+    const chips = Object.fromEntries([...document.querySelectorAll('.uri-tray .wb')].map(c => [c.dataset.w, c]));
+    const src = document.querySelector('section[data-tray="build18"]');
+    const srcBoxes = src ? [...src.querySelectorAll('.wb')] : [];
+    const world = document.querySelector('section.world-slide');
+    const wbox = k => world && world.querySelector(`.wbox[data-w="${k}"]`);
+    const shown = (f) => f && f.classList.contains('visible');
+    let busy = new Set();                         /* chips or boxes in flight */
+
+    function sync() {
+      const cur = Reveal.getCurrentSlide(); if (!cur) return;
+      const mode = cur.dataset.tray;
+      const flown = src && shown(src.querySelector('.fly-up'));
+      srcBoxes.forEach(b => b.classList.toggle('gone', !!flown));
+      for (const [k, c] of Object.entries(chips)) {
+        let on = false;
+        if (mode === 'on') on = true;
+        else if (mode === 'build18') on = !!flown;
+        else if (cur === world) { const g = wbox(k); on = g && !shown(g.closest('.fragment')); }
+        if (!busy.has(k)) c.classList.toggle('on', !!on);
+      }
+    }
+    function fly(fromEl, toEl, k, delay, done) {
+      const fr = fromEl.getBoundingClientRect(), tr = toEl.getBoundingClientRect();
+      const clone = chips[k].cloneNode(true);
+      clone.classList.remove('on'); clone.classList.add('fly-clone'); clone.style.opacity = 1;
+      document.body.appendChild(clone);
+      const w0 = clone.offsetWidth, h0 = clone.offsetHeight;
+      const at = r => { const sc = r.width / w0; return `translate(${r.left}px, ${r.top + (r.height - h0 * sc) / 2}px) scale(${sc})`; };
+      busy.add(k);
+      const anim = clone.animate([{ transform: at(fr) }, { transform: at(tr) }],
+        { duration: 950, delay, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'both' });
+      let ended = false;
+      const end = () => { if (ended) return; ended = true; busy.delete(k); clone.remove(); flights.delete(end); done && done(); sync(); };
+      flights.add(end);
+      anim.onfinish = end;
+      setTimeout(end, 950 + delay + 400);         /* never stay stuck, even if the page was in the background */
+    }
+    const flights = new Set();
+    Reveal.on('slidechanged', () => [...flights].forEach(f => f()));
+    Reveal.on('fragmentshown', e => {
+      const f = e.fragment;
+      if (src && f.classList.contains('fly-up')) {           /* slide 18: the boxes go up */
+        srcBoxes.forEach((b, i) => {
+          const k = b.dataset.w; chips[k].classList.remove('on');
+          fly(b, chips[k], k, i * 90, () => chips[k].classList.add('on'));
+          b.classList.add('gone');
+        });
+        return;
+      }
+      if (world && f.closest('section') === world) {        /* slide 23: they come down */
+        f.querySelectorAll('.wbox').forEach((g, i) => {
+          const k = g.dataset.w; if (!chips[k].classList.contains('on')) return;
+          g.classList.add('landing'); chips[k].classList.remove('on');
+          fly(chips[k], g.querySelector('rect'), k, 150 + i * 120, () => g.classList.remove('landing'));
+        });
+      }
+    });
+    ['ready', 'slidechanged', 'fragmenthidden'].forEach(ev => Reveal.on(ev, sync));
+    Reveal.on('fragmentshown', () => setTimeout(sync, 0));
+  })();
+
+  /* every reference is clickable as a whole (opens its DOI or web page) */
+  document.querySelectorAll('.slide-ref p, ol.refs li').forEach(el => {
+    const links = [...el.querySelectorAll('a[href]')];
+    const a = links.find(l => /doi\.org/.test(l.href)) || links[0];
+    if (!a) return;
+    el.classList.add('ref-click'); el.title = a.href;
+    el.addEventListener('click', e => { if (!e.target.closest('a')) window.open(a.href, '_blank'); });
+  });
+
+  /* slide 5: a living network, drawn only while its slide is on screen */
+  (() => {
+    const cv = document.querySelector('canvas.net-canvas'); if (!cv) return;
+    const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const nodes = [];
+    while (nodes.length < 46) {
+      const x = 90 + rnd() * (W - 180), y = 90 + rnd() * (H - 180);
+      const dx = (x - W / 2) / (W / 2), dy = (y - H / 2) / (H / 2);
+      if (dx * dx + dy * dy > 1.05) continue;
+      if (nodes.some(n => Math.hypot(n.x - x, n.y - y) < 120)) continue;
+      const hub = nodes.length < 6;
+      nodes.push({ x, y, bx: x, by: y, r: hub ? 17 : 6 + rnd() * 7, hub, ph: rnd() * 6.28, sp: 0.25 + rnd() * 0.35, glow: 0, t0: rnd() * 0.9 });
+    }
+    const edges = [], seen = new Set();
+    nodes.forEach((n, i) => {
+      nodes.map((m, j) => [j, Math.hypot(m.bx - n.bx, m.by - n.by)]).filter(([j]) => j !== i)
+        .sort((p, q) => p[1] - q[1]).slice(0, n.hub ? 5 : 2 + (rnd() < 0.5 ? 1 : 0))
+        .forEach(([j]) => { const k = i < j ? i + '-' + j : j + '-' + i; if (!seen.has(k)) { seen.add(k); edges.push({ a: i, b: j, hot: 0 }); } });
+    });
+    const adj = nodes.map((_, i) => edges.filter(e => e.a === i || e.b === i));
+    let pulses = [], start = 0, running = false, last = 0;
+    const fire = (i, depth) => {
+      const opts = adj[i]; if (!opts.length) return;
+      const e = opts[Math.floor(Math.random() * opts.length)];
+      pulses.push({ e, from: i, to: e.a === i ? e.b : e.a, t: 0, depth });
+    };
+    const frame = now => {
+      if (!running) return;
+      const t = (now - start) / 1000, dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+      ctx.clearRect(0, 0, W, H);
+      nodes.forEach(n => { n.x = n.bx + Math.sin(t * n.sp + n.ph) * 14; n.y = n.by + Math.cos(t * n.sp * 0.8 + n.ph) * 14; });
+      const vis = n => Math.max(0, Math.min(1, (t - 0.2 - n.t0) / 0.6));
+      edges.forEach(e => {
+        const A = nodes[e.a], B = nodes[e.b], v = Math.min(vis(A), vis(B));
+        if (!v) return;
+        e.hot = Math.max(0, e.hot - dt * 0.9);
+        ctx.strokeStyle = e.hot > 0 ? `rgba(179,65,43,${0.25 + e.hot * 0.6})` : `rgba(174,174,178,${0.55 * v})`;
+        ctx.lineWidth = e.hot > 0 ? 3 + e.hot * 2 : 2.2;
+        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+      });
+      if (t > 1.4 && Math.random() < dt * 2.2) fire(Math.floor(Math.random() * 6), 0);
+      pulses = pulses.filter(p => {
+        p.t += dt * 1.25; const A = nodes[p.from], B = nodes[p.to];
+        p.e.hot = Math.max(p.e.hot, 0.8);
+        if (p.t >= 1) { B.glow = 1; if (p.depth < 3 && Math.random() < 0.8) fire(p.to, p.depth + 1); return false; }
+        const x = A.x + (B.x - A.x) * p.t, y = A.y + (B.y - A.y) * p.t;
+        ctx.fillStyle = 'rgba(179,65,43,0.18)'; ctx.beginPath(); ctx.arc(x, y, 18, 0, 6.29); ctx.fill();
+        ctx.fillStyle = '#b3412b'; ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.29); ctx.fill();
+        return true;
+      });
+      nodes.forEach(n => {
+        const v = vis(n); if (!v) return;
+        n.glow = Math.max(0, n.glow - dt * 1.4);
+        const r = n.r * (0.4 + 0.6 * v) * (1 + n.glow * 0.35);
+        if (n.glow > 0 || n.hub) { ctx.fillStyle = `rgba(179,65,43,${n.hub ? 0.10 + n.glow * 0.2 : n.glow * 0.25})`; ctx.beginPath(); ctx.arc(n.x, n.y, r * 2.4, 0, 6.29); ctx.fill(); }
+        ctx.fillStyle = n.hub ? '#b3412b' : (n.glow > 0.05 ? '#b3412b' : '#1d1d1f');
+        ctx.globalAlpha = n.hub ? v : (0.35 + 0.65 * Math.max(n.glow, 0.45)) * v;
+        ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 6.29); ctx.fill(); ctx.globalAlpha = 1;
+        if (!n.hub) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
+      });
+      requestAnimationFrame(frame);
+    };
+    const sync = () => {
+      const on = !!cv.closest('section.present');
+      if (on && !running) { running = true; start = last = performance.now(); pulses = []; requestAnimationFrame(frame); }
+      if (!on) running = false;
+    };
+    ['ready', 'slidechanged'].forEach(ev => Reveal.on(ev, sync));
+  })();
+
+
+  /* live demo: the numbers jump to their question */
+  document.querySelectorAll('.qtab').forEach(b => b.addEventListener('click', () => {
+    const { h, v } = Reveal.getIndices(); Reveal.slide(h, v, +b.dataset.f);
+  }));
+
+  Reveal.addKeyBinding({ keyCode: 82, key: 'R', description: 'Mentimeter live results' }, () => toggleMentiResults(true));
+  Reveal.on('slidechanged', () => toggleMentiResults(false));
+
+  /* 3D model on the example slide: loaded (and held still at the start) as soon as the slide appears,
+     so that the click starts it at once; unloaded when you leave, so it always starts from the beginning */
+  /* ---- University logo: large on the title slide, small on all the others ---- */
+  (function () {
+    const reveal = document.querySelector('.reveal');
+    const onTitle = () => { const cur = Reveal.getCurrentSlide(); const end = !!(cur && cur.classList.contains('thanks-slide'));
+      reveal.classList.toggle('on-title', Reveal.getIndices().h === 0 || end); document.body.classList.toggle('no-menti', end); };
+    if (/^#?\/?(0)?\/?$/.test(location.hash)) reveal.classList.add('on-title');
+    ['ready', 'slidechanged'].forEach(ev => Reveal.on(ev, onTitle));
+  })();
+
+  const modelShown = f => f.closest('.fragment').classList.contains('visible');
+  const modelReady = w => { try { return !!(w.__tl && w.__tl()); } catch (e) { return false; } };
+  function modelControl(f, play) {
+    const w = f.contentWindow, src = f.getAttribute('src');
+    const go = () => {
+      if (f.getAttribute('src') !== src || f.contentWindow !== w) return;          // the frame changed meanwhile
+      if (!modelReady(w)) return setTimeout(go, 50);
+      w.__seek(0);                                                                // back to the start, paused
+      if (play) w.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));  // … and run
+    };
+    go();
+  }
+  function syncModels() {
+    document.querySelectorAll('iframe.model3d').forEach(f => {
+      const want = f.closest('section') === Reveal.getCurrentSlide() ? f.dataset.src : 'about:blank';
+      if (f.getAttribute('src') !== want) f.setAttribute('src', want);
+    });
+  }
+  document.querySelectorAll('iframe.model3d').forEach(f => f.addEventListener('load', () => {
+    if (f.getAttribute('src') !== 'about:blank') modelControl(f, modelShown(f));
+  }));
+  ['ready', 'slidechanged'].forEach(ev => Reveal.on(ev, syncModels));
+  Reveal.on('fragmentshown', e => document.querySelectorAll('iframe.model3d').forEach(f => { if (e.fragments.includes(f.closest('.fragment'))) modelControl(f, true); }));
+  Reveal.on('fragmenthidden', e => document.querySelectorAll('iframe.model3d').forEach(f => { if (e.fragments.includes(f.closest('.fragment'))) modelControl(f, false); }));
+  /* the model says which part it is showing → the same words light up on the label */
+  const lightLabel = stop => document.querySelectorAll('.museum-label .mk').forEach(m => m.classList.toggle('on', +m.dataset.stop === stop));
+  window.addEventListener('message', e => {
+    if (e.data && typeof e.data.fibulaStop === 'number' && [...document.querySelectorAll('iframe.model3d')].some(f => f.contentWindow === e.source)) lightLabel(e.data.fibulaStop);
+  });
+  Reveal.on('slidechanged', () => lightLabel(-1)); Reveal.on('fragmenthidden', () => lightLabel(-1));
+</script>
+</body>
+</html>

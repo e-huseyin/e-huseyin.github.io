@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fibula 3D presentazione automatica</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+.vitrine{position:fixed;inset:0;background:#000}
+.vitrine canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hide{display:none}
+</style></head><body>
+<div class="vitrine" id="vit"><canvas id="c"></canvas></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>
+// Procedural reconstruction of the "fibula ad arco foliato" (Monte della Croce)
+// Units: millimetres. Measurements taken from the photo (2 cm bar = 285 px).
+function buildFibula(THREE, opt) {
+  opt = opt || {};
+  const TOP = opt.top || 240, BOT = opt.bot || 96;
+  const LEAF_STEP = opt.leafStep || 0.09, ROD_STEP = opt.rodStep || 0.3;
+  const PX = 20 / 285;
+
+  // ---- centreline from the side view (image px) ----
+  const P = [[80,945],[100,900],[150,860],[220,825],[290,805],[400,785],[600,764],[780,757],
+    [950,762],[1100,775],[1193,789],[1289,811],[1352,833],[1387,869],[1398,905],[1396,941],[1389,962],[1379,986]];
+  const pts = P.map(([x, y]) => new THREE.Vector3((x - 740) * PX, -(y - 800) * PX, 0));
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+  curve.arcLengthDivisions = 6000;
+  const total = curve.getLength();
+  // arc length at control points
+  const N = 6000, samp = curve.getSpacedPoints(N);
+  const sAt = i => { let best = 0, bd = 1e9; samp.forEach((p, k) => { const d = p.distanceTo(pts[i]); if (d < bd) { bd = d; best = k; } }); return best / N * total; };
+  const sNL = sAt(4), sNR = sAt(10);
+  const NOD = 2.2;                       // nodule half-length
+  const sL0 = sNL + 1.2, sL1 = sNR - 1.2; // leaf span
+
+  // ---- noise ----
+  const hash = (x, y, z) => { const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return h - Math.floor(h); };
+  const vnoise = (x, y, z) => {
+    const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+    const f = t => t * t * (3 - 2 * t), u = f(xf), v = f(yf), w = f(zf);
+    const L = (a, b, t) => a + (b - a) * t;
+    const c = (i, j, k) => hash(xi + i, yi + j, zi + k);
+    return L(L(L(c(0,0,0), c(1,0,0), u), L(c(0,1,0), c(1,1,0), u), v), L(L(c(0,0,1), c(1,0,1), u), L(c(0,1,1), c(1,1,1), u), v), w);
+  };
+  const fbm = (x, y, z) => vnoise(x, y, z) * 0.6 + vnoise(x * 2.3, y * 2.3, z * 2.3) * 0.3 + vnoise(x * 5.1, y * 5.1, z * 5.1) * 0.1;
+  const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const smax = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * 0.25; };
+
+  // ---- section profile as function of arc length ----
+  function section(s) {
+    let rod = 1.05;
+    if (s < sNL) rod = 0.95 + 0.2 * sstep(0, sNL, s);           // left arm slightly tapering to tip
+    if (s > sNR) rod = 1.15 - 0.1 * sstep(sNR, sNR + 8, s);
+    // leaf
+    const q = (s - sL0) / (sL1 - sL0);
+    let leafA = 0;
+    if (q > 0 && q < 1) leafA = 9.1 * Math.pow(Math.sin(Math.PI * q), 1.15);
+    let a = smax(rod, leafA, 0.8);
+    const lf = sstep(0.3, 3.5, leafA);                 // 0 rod -> 1 leaf
+    let b = rod + (0.36 - rod) * lf;
+    // thicker spine toward the nodules
+    if (q > 0 && q < 1) b += 0.25 * Math.pow(1 - Math.sin(Math.PI * q), 3) * lf;
+    // nodules (biconical)
+    let nod = 0, nodD = 9;
+    for (const c of [sNL, sNR]) {
+      const d = Math.abs(s - c);
+      if (d < NOD) { const t = Math.pow(Math.max(0, 1 - Math.pow(d / NOD, 1.6)), 1.1); nod = Math.max(nod, t); nodD = Math.min(nodD, s - c); }
+    }
+    if (nod > 0) { a = Math.max(a, rod + (2.3 - rod) * nod); b = Math.max(b, rod + (1.85 - rod) * nod); }
+    const leafness = lf * (1 - nod);
+    // end caps
+    let cap = 1;
+    if (s < 1.0) cap = Math.sqrt(Math.max(0, 1 - Math.pow(1 - s / 1.0, 2)));
+    let lump = 0;
+    const eL = total - s;
+    if (eL < 1.0) cap = Math.sqrt(Math.max(0, 1 - Math.pow(1 - eL / 1.0, 2)));
+    a = (a + 1.9 * lump) * cap; b = (b + 1.5 * lump) * cap;
+    return { a, b, leafness, q, nodD, lump, p: 1 - 0.7 * leafness, arch: 0.11 * leafness };
+  }
+
+  // ---- decoration on the leaf top (depth, mm) ----
+  // measured on the close-up: from the edge inward line, dots, line, dots; central row of larger punched dots
+  const ROWS_DOTS = [0.855, 0.665], ROWS_LINES = [0.945, 0.76, 0.57];
+  function decor(s, w, sec) {
+    if (sec.leafness < 0.5 || sec.q <= 0.01 || sec.q >= 0.99) return 0;
+    const a = sec.a; let dep = 0;
+    const along = s - sL0;
+    for (const r of ROWS_LINES) for (const sg of [1, -1]) {
+      const d = Math.abs(w - sg * r) * a, W = 0.12;
+      if (d < W) dep = Math.max(dep, 0.065 * (1 - d / W));
+    }
+    if (a > 1.7) for (const r of ROWS_DOTS) for (const sg of [1, -1]) {
+      const dz = (w - sg * r) * a; if (Math.abs(dz) > 0.4) continue;
+      const sp = 1.42, k = Math.round(along / sp), ds = along - k * sp;
+      const d = Math.hypot(dz, ds), R = 0.33;
+      if (d < R) dep = Math.max(dep, 0.15 * Math.sqrt(1 - (d / R) ** 2));
+    }
+    if (sec.q > 0.245 && sec.q < 0.875) {
+      const dz = w * a, sp = 2.38, o = 0.25 * (sL1 - sL0), k = Math.round((along - o) / sp), ds = along - o - k * sp;
+      const d = Math.hypot(dz, ds), R = 0.62;
+      if (d < R) dep = Math.max(dep, 0.23 * Math.sqrt(1 - (d / R) ** 2));
+    }
+    return dep;
+  }
+
+  // ---- sample positions along the curve ----
+  const S = [];
+  for (let s = 0; s <= total; ) {
+    S.push(s);
+    let st = (s > sL0 - 0.6 && s < sL1 + 0.6) ? LEAF_STEP : ROD_STEP;
+    if (Math.abs(s - sNL) < NOD || Math.abs(s - sNR) < NOD) st = Math.min(st, 0.08);
+    if (s < 1.2 || total - s < 1.2) st = 0.06;
+    if (s + st > total && s < total) st = total - s;
+    if (st <= 1e-6) break;
+    s += st;
+  }
+  const RING = TOP + BOT;
+  const part = new Float32Array(S.length * RING);
+  const pos = new Float32Array(S.length * RING * 3), col = new Float32Array(S.length * RING * 3);
+  const lin = v => Math.pow(v, 2.2);
+  const base1 = [0.22, 0.27, 0.22].map(lin), base2 = [0.36, 0.43, 0.35].map(lin), verd = [0.38, 0.58, 0.48].map(lin);
+  let vi = 0;
+  const Z = new THREE.Vector3(0, 0, 1);
+  for (const s of S) {
+    const u = Math.min(1, s / total);
+    const C = curve.getPointAt(u), T = curve.getTangentAt(u);
+    const Nn = new THREE.Vector3().crossVectors(Z, T).normalize();
+    const sec = section(s);
+    const lam = 1 - 0.8 * sec.leafness;
+    for (let j = 0; j < RING; j++) {
+      let uu, top;
+      if (j < TOP) { uu = 1 - 2 * j / (TOP - 1); top = 1; } else { uu = -1 + 2 * (j - TOP + 1) / (BOT + 1); top = -1; }
+      // w: lateral coordinate in [-1,1]
+      const w = (1 - lam) * uu + lam * Math.sin(Math.PI * uu / 2);
+      const ang = Math.atan2(top * Math.sqrt(Math.max(0, 1 - w * w)), w);
+      let yy = sec.b * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(w), 2 / sec.p)), sec.p / 2);
+      let y = top * yy + sec.arch * (1 - w * w) * Math.min(sec.a, 9);
+      let z = sec.a * w;
+      let dep = 0;
+      if (top > 0) dep = decor(s, w, sec);
+      // notches on nodule ridge
+      if (Math.abs(sec.nodD) < 0.55) {
+        const n = Math.pow(Math.max(0, Math.cos(22 * ang)), 6) * Math.exp(-((sec.nodD / 0.3) ** 2));
+        const r = 0.16 * n; const L = Math.hypot(y, z) || 1; y -= y / L * r; z -= z / L * r;
+      }
+      // corrosion / irregularity
+      const P0 = C.clone().addScaledVector(Nn, y).addScaledVector(Z, z);
+      const nz = fbm(P0.x * 1.3, P0.y * 1.3, P0.z * 1.3);
+      let rough = (nz - 0.5) * 0.05 + sec.lump * (fbm(P0.x * 0.9 + 7, P0.y * 0.9, P0.z * 0.9) - 0.5) * 1.0;
+      y = (y - dep * top) ;
+      const L = Math.hypot(y, z) || 1;
+      y += y / L * rough; z += z / L * rough;
+      const Pp = C.clone().addScaledVector(Nn, y).addScaledVector(Z, z);
+      pos[vi] = Pp.x; pos[vi + 1] = Pp.y; pos[vi + 2] = Pp.z;
+      // colour: bronze patina
+      const m = fbm(P0.x * 0.7 + 3, P0.y * 0.7, P0.z * 0.7 + 5);
+      let c = [0, 1, 2].map(k => base1[k] + (base2[k] - base1[k]) * m);
+      const sp = Math.max(0, fbm(P0.x * 2.2, P0.y * 2.2 + 9, P0.z * 2.2) - 0.62) * 3 + sec.lump * 0.6;
+      c = c.map((v, k) => v + (verd[k] - v) * Math.min(1, sp));
+      const dk = 1 - Math.min(0.45, dep * 3.2);
+      col[vi] = c[0] * dk; col[vi + 1] = c[1] * dk; col[vi + 2] = c[2] * dk;
+      part[vi / 3] = dep > 0.012 ? 4 : (Math.abs(sec.nodD) < NOD ? 2 : (sec.leafness > 0.25 ? 1 : (s < sNL ? 5 : 0)));
+      vi += 3;
+    }
+  }
+  const idx = new Uint32Array((S.length - 1) * RING * 6); let ii = 0;
+  for (let i = 0; i < S.length - 1; i++) for (let j = 0; j < RING; j++) {
+    const a = i * RING + j, b = i * RING + (j + 1) % RING, c = a + RING, d = b + RING;
+    idx[ii++] = a; idx[ii++] = c; idx[ii++] = b; idx[ii++] = b; idx[ii++] = c; idx[ii++] = d;
+  }
+  // end caps (fan to centre)
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('part', new THREE.BufferAttribute(part, 1));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  geo.computeVertexNormals();
+
+  // ---- end plate: flat in the side view, as thick as the wire seen from above ----
+  const OUT = [[1360,966],[1318,974],[1284,992],[1263,1017],[1258,1038],[1263,1044],[1294,1060],[1332,1078],
+    [1353,1089],[1361,1085],[1382,1064],[1402,1028],[1392,1006],[1383,970]];
+  const oc = new THREE.CatmullRomCurve3(OUT.map(([x, y]) => new THREE.Vector3((x - 740) * PX, -(y - 800) * PX, 0)), true, 'centripetal');
+  const NA = 220, NR = 28, H = 1.08;
+  const ring = oc.getSpacedPoints(NA).slice(0, NA);
+  const C0 = ring.reduce((m, p) => m.add(p), new THREE.Vector3()).multiplyScalar(1 / NA);
+  C0.y += 0.6;
+  const PV = [], PC = [], PI = [];
+  const vid = (side, k, i) => side * (NR + 1) * NA + k * NA + i;
+  for (const side of [0, 1]) for (let k = 0; k <= NR; k++) for (let i = 0; i < NA; i++) {
+    const t = k / NR, O = ring[i];
+    let x = C0.x + (O.x - C0.x) * t, y = C0.y + (O.y - C0.y) * t;
+    const low = Math.max(0, Math.min(1, (-y - 15.6) / 3.5));          // broken lower part
+    let zz = H * Math.pow(Math.max(0, 1 - Math.pow(t, 5)), 0.32) * (1 + 0.1 * (1 - t * t)) * (1 - 0.15 * low * t);
+    const n = fbm(x * 1.4 + 11, y * 1.4, side * 3.1);
+    zz += (n - 0.5) * 0.28 * t + (fbm(x * 4, y * 4, side) - 0.5) * 0.08;
+    x += (fbm(x * 2 + 1, y * 2, 2) - 0.5) * 0.5 * low * t * t; y += (fbm(x * 2, y * 2 + 5, 3) - 0.5) * 0.5 * low * t * t;
+    PV.push(x, y, side ? -zz : zz);
+    const m = fbm(x * 0.7 + 3, y * 0.7, side * 2 + 5);
+    let c = [0, 1, 2].map(q => base1[q] + (base2[q] - base1[q]) * m);
+    const spv = Math.max(0, fbm(x * 2.6, y * 2.6 + 9, side * 4) - 0.55) * 3 + low * t * 0.7;
+    c = c.map((v, q) => v + (verd[q] - v) * Math.min(1, spv));
+    PC.push(...c);
+  }
+  for (const side of [0, 1]) for (let k = 0; k < NR; k++) for (let i = 0; i < NA; i++) {
+    const j = (i + 1) % NA, a = vid(side, k, i), b = vid(side, k, j), c = vid(side, k + 1, i), d = vid(side, k + 1, j);
+    if (side) PI.push(a, b, c, b, d, c); else PI.push(a, c, b, b, c, d);
+  }
+  // weld the two rims
+  for (let i = 0; i < NA; i++) { const a = vid(0, NR, i), b = vid(1, NR, i); PV[b * 3] = PV[a * 3]; PV[b * 3 + 1] = PV[a * 3 + 1]; PV[b * 3 + 2] = PV[a * 3 + 2] = 0; }
+  const pg = new THREE.BufferGeometry();
+  pg.setAttribute('position', new THREE.Float32BufferAttribute(PV, 3));
+  pg.setAttribute('color', new THREE.Float32BufferAttribute(PC, 3));
+  pg.setAttribute('part', new THREE.Float32BufferAttribute(new Float32Array(PV.length / 3).fill(3), 1));
+  pg.setIndex(PI);
+  const pgm = opt.mergeVertices ? opt.mergeVertices(pg, 1e-5) : pg;
+  pgm.computeVertexNormals();
+  const bb = new THREE.Box3().setFromBufferAttribute(geo.attributes.position);
+  bb.union(new THREE.Box3().setFromBufferAttribute(pgm.attributes.position));
+  const c = new THREE.Vector3(); bb.getCenter(c);
+  for (const g of [geo, pgm]) { g.translate(-c.x, -c.y, -c.z); g.computeBoundingBox(); }
+  const size = bb.getSize(new THREE.Vector3());
+  const P3 = v => v.clone().sub(c);
+  const atS = (ss, up) => { const u = ss / total, p = curve.getPointAt(u), T = curve.getTangentAt(u); return P3(p.addScaledVector(new THREE.Vector3(-T.y, T.x, 0), up || 0)); };
+  const anchors = { nodL: atS(sNL, 2), nodR: atS(sNR, 2), tipL: P3(curve.getPointAt(0)), leaf: atS((sL0 + sL1) / 2, 0.6),
+    deco: atS(sL0 + 0.3 * (sL1 - sL0), 0.5).add(new THREE.Vector3(0, 0, 6.7)), plate: P3(C0), plateLow: P3(oc.getPointAt(0.55)) };
+  return { geo, plate: pgm, size, total, sNL, sNR, anchors };
+}
+if (typeof module !== 'undefined') module.exports = { buildFibula };
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+{
+const vit=document.getElementById('vit'),cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=0.55;
+const cam=new THREE.PerspectiveCamera(30,1,1,2000);
+const key=new THREE.DirectionalLight(0xfff1dc,2.4);key.position.set(-60,120,90);scene.add(key);
+const rim=new THREE.DirectionalLight(0xbfe0ff,0.9);rim.position.set(80,-30,-120);scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xdfe8e2,0x1a1f1c,0.5));
+
+// parts: 0 right arm, 1 leaf, 2 knobs, 3 catch plate, 4 decoration, 5 spring-side arm
+const NP=6,COL=['#f2c14e','#f2c14e','#ff7a59','#4cc9f0','#ffe7a0','#e86bff'];
+const U={uHi:{value:new Array(NP).fill(0)},uCol:{value:COL.map(c=>new THREE.Color(c))},uDim:{value:0}};
+const mat=new THREE.MeshStandardMaterial({vertexColors:true,metalness:0.7,roughness:0.5,side:THREE.DoubleSide});
+mat.onBeforeCompile=sh=>{
+  Object.assign(sh.uniforms,U);
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float part;\nvarying float vPart;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPart=part;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vPart;\nuniform float uHi['+NP+'];\nuniform vec3 uCol['+NP+'];\nuniform float uDim;')
+    .replace('#include <color_fragment>',`#include <color_fragment>
+float hh=0.;vec3 hc=vec3(0.);
+for(int i=0;i<${NP};i++){float mk=1.-step(.5,abs(vPart-float(i)));hh+=mk*uHi[i];hc+=mk*uCol[i];}
+diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.6*uDim*(1.-hh)),hc,.62*hh);`)
+    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=hc*hh*.42;');
+};
+const ghostMat=new THREE.MeshStandardMaterial({color:0xe86bff,emissive:0xe86bff,emissiveIntensity:.5,transparent:true,opacity:0,depthWrite:false,roughness:.4});
+
+const D=Math.PI/180;
+// ---------- the flow: free spin -> stop at each part (zoom in) -> spin on -> ... -> free spin, no highlights ----------
+// each stop: model angle (deg, always increasing), camera target (model coords), distance, elevation, parts, hold
+let STOPS,fib,ghost,ready=false;
+const WIDE={dist:130,elev:26};
+function build(){
+  const r=buildFibula(THREE,{mergeVertices}),A=r.anchors;
+  fib=new THREE.Group();fib.add(new THREE.Mesh(r.geo,mat),new THREE.Mesh(r.plate,mat));scene.add(fib);
+  ghost=new THREE.Group();
+  const sc=A.tipL.clone().add(new THREE.Vector3(1.2,-2.4,0)),Rs=2.3,hel=[];
+  for(let i=0;i<=160;i++){const th=i/160*Math.PI*2*3.2;hel.push(new THREE.Vector3(sc.x+Rs*Math.cos(th),sc.y+Rs*Math.sin(th),-2.6+i/160*5.2))}
+  ghost.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hel),240,0.55,10),ghostMat));
+  const p0=new THREE.Vector3(sc.x+0.5,sc.y-Rs,2.6),p1=A.plateLow.clone().add(new THREE.Vector3(-1.5,1.2,0)),dir=p1.clone().sub(p0);
+  const pin=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.55,dir.length(),12),ghostMat);
+  pin.position.copy(p0).addScaledVector(dir,.5);pin.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),dir.clone().normalize());
+  ghost.add(pin);ghost.visible=false;fib.add(ghost);
+  STOPS=[
+    {ang:345,tgt:new THREE.Vector3(0,2,0),dist:104,elev:22,parts:[2],hold:1.9},                       // two knobs
+    {ang:385,tgt:A.plate.clone().add(new THREE.Vector3(-1,2,0)),dist:58,elev:18,parts:[3],hold:2.0},                                 // catch plate
+    {ang:540,tgt:new THREE.Vector3(-2,-4,0),dist:108,elev:12,parts:[5],ghost:1,hold:2.3},              // spring & pin missing
+    {ang:720,tgt:new THREE.Vector3(0,1,0),dist:100,elev:70,parts:[4],hold:2.3}                         // dots & lines
+  ];
+  // timeline
+  let t=2.2;                                   // free spin first
+  STOPS.forEach((s,i)=>{s.move=i===0?2.4:(s.ang-STOPS[i-1].ang)/95+1.0;s.t0=t;s.t1=t+s.move;s.t2=s.t1+s.hold;t=s.t2});
+  END0=t;ready=true;
+}
+const FIT=+new URLSearchParams(location.search).get('fit')||1.95;   // framing: smaller = closer (the slide passes ?fit=1.8)
+const SPIN=55;           // deg/s free spin
+const START=345-SPIN*2.2-SPIN*2.4/2;   // so the first stop lands at 330
+let END0=0;
+const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x), smt=x=>x<=0?0:x>=1?1:x*x*x*(x*(6*x-15)+10);
+function angleAt(t){
+  const a=STOPS[0];
+  if(t<a.t0)return START+SPIN*t;
+  if(t<a.t1){const u=(t-a.t0)/a.move;return START+SPIN*a.t0+SPIN*a.move*(u-u*u/2)}   // ease-out into first stop
+  for(let i=0;i<STOPS.length;i++){const s=STOPS[i];
+    if(t<=s.t2&&t>=s.t1)return s.ang;
+    const n=STOPS[i+1];if(n&&t>s.t2&&t<n.t1)return s.ang+(n.ang-s.ang)*smt((t-n.t0)/n.move)}
+  const last=STOPS[STOPS.length-1],e=t-last.t2,ER=2.0;                               // ease back into free spin
+  return e<ER?last.ang+SPIN*(e*e/(2*ER)):last.ang+SPIN*ER/2+SPIN*(e-ER);
+}
+const rotY=(v,a)=>v.clone().applyAxisAngle(new THREE.Vector3(0,1,0),a*D);
+function camAt(t){
+  // returns {tgt(world),dist,elev}: wide -> stop -> wide-ish -> next stop ... -> wide
+  const W={tgt:new THREE.Vector3(),dist:WIDE.dist,elev:WIDE.elev};
+  const S=s=>({tgt:rotY(s.tgt,s.ang),dist:s.dist,elev:s.elev});
+  const mix=(a,b,k)=>({tgt:a.tgt.clone().lerp(b.tgt,k),dist:a.dist+(b.dist-a.dist)*k,elev:a.elev+(b.elev-a.elev)*k});
+  for(let i=0;i<STOPS.length;i++){const s=STOPS[i];
+    if(t<s.t0)return i===0?W:null;
+    if(t<s.t1){const u=smt((t-s.t0)/s.move);
+      if(i===0)return mix(W,S(s),u);
+      const p=S(STOPS[i-1]),m=mix(mix(p,W,1),mix(S(s),W,1),.5);         // ease out a little, then in
+      return u<.5?mix(p,m,sm(u*2)):mix(m,S(s),sm(u*2-1));}
+    if(t<=s.t2)return S(s);
+    const n=STOPS[i+1];if(n&&t<n.t0)return S(s);
+  }
+  const last=STOPS[STOPS.length-1];return mix(S(last),W,smt((t-last.t2)/2.2));
+}
+function hiAt(t){
+  const h=new Array(NP).fill(0);let g=0,dim=0;
+  for(const s of STOPS){const k=sm((t-(s.t1-.7))/.7)*(1-sm((t-s.t2)/.6));
+    for(const p of s.parts)h[p]=Math.max(h[p],k);if(s.ghost)g=Math.max(g,k);dim=Math.max(dim,k)}
+  return {h,g,dim};
+}
+
+// keyboard (invisible): space pause, arrows jump between parts
+let clock=0,paused=false;
+window.__seek=x=>{clock=x;paused=true};window.__tl=()=>STOPS&&STOPS.map(s=>[s.t0,s.t1,s.t2]);
+addEventListener('keydown',e=>{
+  if(!ready)return;
+  if(e.code==='Space'){e.preventDefault();paused=!paused}
+  else if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();const n=STOPS.find(s=>s.t1>clock+.05);clock=n?n.t1-.01:END0}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();const p=[...STOPS].reverse().find(s=>s.t1<clock-.3);clock=p?p.t1-.01:0}
+  else if(e.key==='Home'){clock=0}
+});
+
+function size(){const w=vit.clientWidth,h=vit.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1?50:30;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(vit);size();
+setTimeout(build,30);
+let last=performance.now(),pulseT=0,lastAct=-2;
+R.setAnimationLoop(()=>{
+  const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;pulseT+=dt;
+  if(!ready)return;
+  if(!paused)clock+=dt;
+  fib.rotation.y=angleAt(clock)*D;
+  const c=camAt(clock),fit=Math.max(1,FIT/cam.aspect);
+  const d=c.dist*fit;
+  cam.position.set(0,Math.sin(c.elev*D),Math.cos(c.elev*D)).multiplyScalar(d).add(c.tgt);
+  cam.lookAt(c.tgt);
+  const {h,g,dim}=hiAt(clock),pulse=.85+.15*Math.sin(pulseT*4);
+  const act=STOPS.findIndex(s=>clock>=s.t1-.7&&clock<=s.t2+.3);   // tell the slide (if any) which part is lit
+  if(act!==lastAct){lastAct=act;if(parent!==window)parent.postMessage({fibulaStop:act},'*')}
+  for(let p=0;p<NP;p++)U.uHi.value[p]=h[p]*pulse;
+  U.uDim.value=dim;
+  ghostMat.opacity=g*.85;ghost.visible=g>.01;
+  R.render(scene,cam);
+});
+}
+</script>
+</body></html>
